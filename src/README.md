@@ -3,10 +3,11 @@
 Shared code for all three papers. The evaluation protocol is defined in
 [`../docs/RESEARCH_PLAN.md`](../docs/RESEARCH_PLAN.md#shared-evaluation-protocol-all-three-papers).
 
-First modules to add:
+Done: `build_inventory.py` parses filenames and writes
+`data/inventory/` (images, subjects, SHA-256).
 
-- Parse `OAS1_####` from filenames; write an inventory (subjects per class,
-  slices and `mpr` repeats per subject) and its hash.
+Next modules:
+
 - Join public OASIS-1 demographics (age, sex, CDR, MMSE, nWBV, eTIV).
 - Repeated, stratified, subject-grouped k-fold (default 5 folds × 5 repeats).
   Write committed fold assignment files (subject id → repeat, fold). Tuning

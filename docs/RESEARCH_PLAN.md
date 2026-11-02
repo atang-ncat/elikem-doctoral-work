@@ -19,49 +19,121 @@ the final experiments or the final text.
 
 ## What the data actually is
 
-Local copy: `drive-folder/TestAT/Data/` (gitignored; download may still be
-running).
+Local copy: `drive-folder/TestAT/Data/` (gitignored; the Drive download was
+still running on 2026-11-02). The full file list is recoverable from the
+saved run’s `predictions.csv`, which covers all 86,437 images.
 
-| Fact | Implication |
+**Inventory (verified 2026-11-02).** `data/inventory/` holds `images.csv`
+(one row per image), `subjects.csv` (one row per subject), and the SHA-256
+of `images.csv`. Rebuild with `python src/build_inventory.py`. Every run
+records that hash.
+
+| Class | Subjects | Images |
+|---|---:|---:|
+| Non-Demented | 266 | 67,222 |
+| Very Mild Dementia | 58 | 13,725 |
+| Mild Dementia | 21 | 5,002 |
+| Moderate Dementia | 2 | 488 |
+| **Total** | **347** | **86,437** |
+
+| Fact (verified) | Implication |
 |---|---|
-| Files are 496×248 JPEGs, not NIfTI volumes | 2D slice models on this copy; volumes are obtainable (see below) |
-| Name pattern `OAS1_0268_MR1_mpr-3_127.jpg` | Subject, visit, repeat acquisition, slice index are recoverable |
-| All files are `MR1` | One visit per person; no progression labels |
-| `mpr-1`–`mpr-4` | Repeats of the same visit, not later years |
-| Slice indices 100–160 (61 positions) | Fixed index range, not anatomy; many slices are not hippocampal |
-| Four class folders | Non-Demented, Very Mild Dementia, Mild Dementia, Moderate Dementia |
-| Moderate Dementia = 2 subjects | Cannot support a “100% on moderate” headline |
+| JPEGs, 496 wide × 248 high, stored RGB but grayscale content | 2D slice models on this copy; volumes are obtainable (see below) |
+| Raw axial slices: not skull-stripped (eyes, scalp visible), not registered to a template, rotated (anterior to the right) | Models can learn head size, position, and non-brain tissue; see Data decisions |
+| Name pattern `OAS1_0268_MR1_mpr-3_127.jpg` | Subject, session, repeat run, slice index are recoverable; every file matches |
+| 19 Non-Demented subjects also have an `MR2` session (4,636 images) | OASIS-1 reliability rescans of the same person days apart, not follow-up. Same subject, same fold |
+| Runs per subject: 2–4 normally; `OAS1_0254` has 6; `MR2` subjects have 8 | Subjects carry unequal image counts; scoring must be per subject |
+| Every run has exactly 61 slices, indices 100–160 | Fixed index range, not anatomy; slice 130 is at the lateral ventricles in at least one subject, not the hippocampus |
+| Repeats of one slice correlate r ≈ 0.93; different people at the same index r ≈ 0.33 | Repeats are near-duplicates; splitting them is leakage |
 | No subject appears in two classes | Labels are exclusive |
-| No age, sex, or CDR table in the JPEGs | Join public OASIS-1 demographics on `OAS1_####` before reporting |
-| Notebooks saw 56,069 then 86,437 images | 86,437 matches the public Kaggle “OASIS Alzheimer’s” release |
+| Subject IDs run 0001–0382; OASIS-1 runs to 0457 (416 people) | The release is a subset of OASIS-1; report that and why it may matter |
+| No age, sex, or CDR in the JPEGs | Join public OASIS-1 demographics on `OAS1_####` before reporting |
 
-A finished subject is typically 61 slices × up to 4 repeats ≈ 244 near-copy
-images of one brain. Scoring slices as independent cases inflates N and leaks
-identity.
+Every design decision below assumes counts this small: a 15% hold-out would
+contain about 3 Mild and 9 Very Mild people.
 
-**Expected subject counts (verify in the inventory).** The Kaggle release
-has about 67.2k / 13.7k / 5.0k / 488 images per class. At ≈244 images per
-subject that is roughly **275 Non-Demented, 56 Very Mild, 21 Mild,
-2 Moderate**. Every design decision below assumes counts this small. If the
-inventory disagrees, revise this section first.
+**Age structure (to confirm with the demographics table).** From memory of
+the OASIS-1 description, CDR is recorded for about 235 people (≈135 CDR 0,
+70 CDR 0.5, 28 CDR 1, 2 CDR 2), and about 180 younger adults have no CDR.
+266 Non-Demented here is far more than 135, so this class very likely
+includes the young, unrated adults. If confirmed, roughly half of
+Non-Demented is under 60 and age alone separates much of it from the
+dementia classes. It also means “Non-Demented” is partly an assumption, not
+a CDR rating.
 
-**Age structure.** OASIS-1 includes young adults (18–59) who are effectively
-all CDR 0. Dementia classes are 60+ only. Age alone will therefore separate
-much of Non-Demented from the other classes.
+**The 99.4% run, reproduced.** `TestAT/main.py` builds an `ImageFolder` and
+calls `random_split(seed=42, val 20%)` on images, then resizes to 160×160
+(distorting the 2:1 aspect). Rebuilding that split from the saved file list
+reproduces its per-class validation counts and its 0.9936 accuracy exactly.
+In that split:
 
-The saved `TestAT` run reports 99.4% validation accuracy with a random slice
-split. The manuscript says evaluation was subject-level. Every notebook uses
-`random_split` on images. Those two statements cannot both stand.
+- all 347 validation subjects also appear in training;
+- 98.7% of validation images have the same slice of the same person, from
+  another repeat run, in training.
+
+The manuscript says evaluation was subject-level. It was not. This is a
+reported finding in Paper 1, not only a correction.
 
 **Original volumes.** OASIS-1 is openly downloadable from oasis-brains.org
 without a data use agreement. Obtaining the volumes is cheap and enables
 anatomy-based slice selection and a 3D ablation. OASIS-3 and ADNI need a DUA
 and are the only realistic external test sets.
 
+## Data decisions (fix before any training)
+
+Each item is decided once, written into the pre-registration, and applied to
+every model and paper.
+
+1. **Labels.** Folder name is the label. Once the demographics table is
+   joined, confirm the mapping Non-Demented = CDR 0 or missing,
+   Very Mild = 0.5, Mild = 1, Moderate = 2, and count how many Non-Demented
+   subjects have no CDR. Report any mismatches; do not silently relabel.
+2. **Unrated subjects.** Primary analysis: all 266 Non-Demented, as released
+   (this is what the literature uses). Secondary: Non-Demented restricted to
+   CDR 0 and age ≥ 60. Both are reported.
+3. **Grouping unit.** `OAS1_####`. `MR1` and `MR2` sessions and all repeat
+   runs of a subject go to the same fold.
+4. **Subject weighting.** Training samples subjects, not images, so that
+   `OAS1_0254` (6 runs) and the `MR2` subjects (8 runs) do not dominate.
+   Default: each epoch draws a fixed number of images per subject.
+5. **Class imbalance.** Class-weighted loss on subject counts. No
+   oversampling of individual images.
+6. **Geometry.** Keep the 2:1 aspect ratio: crop to the head bounding box,
+   pad to square, then resize (224 for ImageNet backbones). No squashing.
+7. **Intensity.** Per-image z-score inside the head mask. Grayscale
+   replicated to three channels for pretrained backbones.
+8. **Skull and position.** Primary analysis on the JPEGs as released (the
+   literature’s condition). Sensitivity analysis: brain-masked images, to
+   test whether models depend on scalp, eyes, or head size. If OASIS-1
+   volumes are used, take the skull-stripped, atlas-registered images from
+   the same release.
+9. **Slices.** Primary: all 61 indices with subject-level aggregation.
+   Ablations: a fixed central band; and, with the volumes, slices chosen
+   through the medial temporal lobe after registration.
+10. **Augmentation.** Small rotation, translation, and intensity jitter
+    only. No horizontal flips until checked (left–right asymmetry may carry
+    signal).
+11. **Leaked-protocol control.** Reproduce `main.py`’s image-level
+    `random_split` with the same preprocessing as items 6–10, so the
+    leaked-vs-grouped gap measures only the split.
+
+## Training budget and compute
+
+- Per model, per fold: fixed epoch cap (default 30) with early stopping on
+  inner-validation subject-level macro-F1 (patience 5). AdamW, cosine
+  schedule; learning rate and weight decay chosen by a small grid in the
+  inner split, identical grid for every model.
+- Runs: 4 deep models × 25 outer folds × 2 protocols = 200 training runs,
+  plus the SNN if kept, plus sensitivity runs. Estimate GPU-hours on one
+  fold of each model before committing to 5 × 5; if the budget does not
+  allow it, drop to 5 × 3 repeats and say so in the pre-registration.
+- Non-imaging baselines and Paper 3 linear probes are CPU-cheap; run them on
+  every fold.
+
 ## Shared evaluation protocol (all three papers)
 
-This replaces the earlier single frozen train/val/test split. With ~21 Mild
-and ~56 Very Mild subjects, a 15% test set holds about 3 Mild and 8 Very Mild
+This replaces the earlier single frozen train/val/test split. With 21 Mild
+and 58 Very Mild subjects, a 15% test set holds about 3 Mild and 9 Very Mild
 people; one subject moves Mild recall by ~33 points, and five-model
 comparisons on that set are not separable.
 
@@ -218,7 +290,7 @@ chapter rather than forcing a standalone paper.
 
 | Idea | Why not now |
 |---|---|
-| World model of disease progression | Every file is `MR1`. Repeats are `mpr-*`, not follow-up visits. Needs OASIS-2/3 or ADNI. |
+| World model of disease progression | One timepoint per person. `MR2` is a same-week reliability rescan and `mpr-*` are repeat runs, not follow-up visits. Needs OASIS-2/3 or ADNI. |
 | Full 3D CNN study | Needs volumes. A small 3D ablation in Paper 1 is allowed once OASIS-1 volumes are downloaded. |
 | LoRA / Optuna as their own papers | Tuning lives inside the nested CV of Paper 1, not as separate studies. |
 | GRAD-CAM-only paper | Figures inside Paper 1. |
@@ -240,22 +312,33 @@ study.
 
 ## Order of work
 
-1. Finish the Drive copy. Inventory subjects per class and slices per
-   subject; confirm the expected counts above. Join OASIS-1 demographics
-   (age, sex, CDR, MMSE, nWBV, eTIV).
-2. Write the `src` subject-level dataset, repeated grouped fold files, and
-   the age / age + nWBV / eTIV baselines. Commit the evaluation protocol
-   (pre-registration) before any deep model is trained.
-3. Start Paper 2 screening now, in parallel with everything below.
-4. LaTeX skeletons for the three papers (results tables empty).
-5. Paper 1: train every model under both the leaked slice split and the
+Done (2026-11-02): subject inventory from the saved file list
+(`data/inventory/`), reproduction of the leaked 99.4% split.
+
+1. **Blocker:** obtain the OASIS-1 demographics table
+   (`oasis_cross-sectional.csv`: age, sex, CDR, MMSE, nWBV, eTIV). The old
+   oasis-brains.org file URLs return 404; get it from the current OASIS site
+   or the Kaggle “MRI and Alzheimers” dataset and record its source and hash
+   in `data/README.md`. Then resolve Data decisions 1–2 (labels, unrated
+   subjects) and confirm the age structure.
+2. Finish the Drive copy; rerun `src/build_inventory.py --data-dir` and check
+   the hash matches the committed inventory.
+3. Write the `src` subject-level dataset (Data decisions 3–10), repeated
+   grouped fold files, and the age / age + nWBV + eTIV baselines.
+4. Time one fold of each model; fix the repeat count and grid. Commit the
+   pre-registration (Data decisions, training budget, evaluation protocol)
+   before any deep model is trained.
+5. Start Paper 2 screening now, in parallel with everything below.
+6. LaTeX skeletons for the three papers (results tables empty).
+7. Paper 1: train every model under both the leaked image split and the
    subject-grouped folds. Decide on the SNN (justify with measured cost, or
-   drop).
-6. Optional: download OASIS-1 volumes for anatomy-based slices / 3D ablation.
-   Request OASIS-3 or ADNI access early if an external test set is wanted.
-7. Paper 3 linear probes and zero-shot on the same folds.
-8. Fill results and discussion. Do not copy notebook accuracy into the
-   manuscripts.
+   drop). Then the skull/position and slice sensitivity runs.
+8. Optional: download OASIS-1 volumes for brain-masked / registered images
+   and medial-temporal slices. Request OASIS-3 or ADNI access early if an
+   external test set is wanted.
+9. Paper 3 linear probes and zero-shot on the same folds.
+10. Fill results and discussion. Do not copy notebook accuracy into the
+    manuscripts.
 
 ## Key references
 
