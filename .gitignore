@@ -1,0 +1,50 @@
+# Local Drive dump (images, checkpoints, duplicate PDFs)
+drive-folder/
+
+# Raw and derived data
+data/raw/
+data/processed/
+*.jpg
+*.jpeg
+*.png
+*.nii
+*.nii.gz
+
+# Model weights and run dumps
+*.pt
+*.pth
+*.ckpt
+*.onnx
+wandb/
+runs/
+results/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+
+# Jupyter
+.ipynb_checkpoints/
+
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
