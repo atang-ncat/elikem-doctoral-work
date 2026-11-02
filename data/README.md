@@ -24,12 +24,21 @@ Rebuild with `python src/build_inventory.py --data-dir ../drive-folder/TestAT/Da
 70/15/15 split.** Group by `OAS1_####`: all `MR1`/`MR2` sessions and repeat
 runs of a subject go in one fold.
 
-## Demographics (missing)
+## Demographics
 
-The public OASIS-1 table (`oasis_cross-sectional.csv`: age, sex, CDR, MMSE,
-nWBV, eTIV) is needed before labels and baselines can be checked. When it is
-added, record its source URL, download date, and SHA-256 here. MMSE is
-never a baseline feature.
+`oasis_cross-sectional.csv`: public OASIS-1 clinical table (one row per
+session: ID, M/F, Hand, Age, Educ, SES, MMSE, CDR, eTIV, nWBV, ASF, Delay).
+
+- Source: Kaggle `jboysen/mri-and-alzheimers` (CC0-1.0), downloaded
+  2026-11-02 with the Kaggle CLI.
+- SHA-256: `059f0c5ea237a20e1455c2a22decac1224f542bf108d7befd0e12a9b48abfe57`
+- 436 rows = 416 `MR1` sessions + 20 `MR2` reliability rescans. All 347
+  released subjects match on `OAS1_####`; use the `MR1` row.
+- Original citation: Marcus et al. (2007), *J. Cognitive Neuroscience*
+  19(9), 1498–1507. OASIS terms require citing it.
+
+MMSE is never a baseline feature. `oasis_longitudinal.csv` (OASIS-2) came in
+the same download; it is not used and not committed.
 
 `raw/` and `processed/` are gitignored. OASIS-1 volumes are available from
 the OASIS project site.

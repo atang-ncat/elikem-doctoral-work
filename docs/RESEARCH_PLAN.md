@@ -46,20 +46,34 @@ records that hash.
 | Every run has exactly 61 slices, indices 100–160 | Fixed index range, not anatomy; slice 130 is at the lateral ventricles in at least one subject, not the hippocampus |
 | Repeats of one slice correlate r ≈ 0.93; different people at the same index r ≈ 0.33 | Repeats are near-duplicates; splitting them is leakage |
 | No subject appears in two classes | Labels are exclusive |
-| Subject IDs run 0001–0382; OASIS-1 runs to 0457 (416 people) | The release is a subset of OASIS-1; report that and why it may matter |
-| No age, sex, or CDR in the JPEGs | Join public OASIS-1 demographics on `OAS1_####` before reporting |
+| Release contains every OASIS-1 subject with ID ≤ 0382 and none above (69 omitted: 16 CDR 0, 12 CDR 0.5, 7 CDR 1, 34 unrated) | Truncated by ID, not by label. Report it; the omitted CDR 0.5/1 subjects are lost early-stage cases |
+| No age, sex, or CDR in the JPEGs | Joined from `data/oasis_cross-sectional.csv`; all 347 subjects match |
 
 Every design decision below assumes counts this small: a 15% hold-out would
 contain about 3 Mild and 9 Very Mild people.
 
-**Age structure (to confirm with the demographics table).** From memory of
-the OASIS-1 description, CDR is recorded for about 235 people (≈135 CDR 0,
-70 CDR 0.5, 28 CDR 1, 2 CDR 2), and about 180 younger adults have no CDR.
-266 Non-Demented here is far more than 135, so this class very likely
-includes the young, unrated adults. If confirmed, roughly half of
-Non-Demented is under 60 and age alone separates much of it from the
-dementia classes. It also means “Non-Demented” is partly an assumption, not
-a CDR rating.
+**Labels and age (verified 2026-11-02 against `oasis_cross-sectional.csv`).**
+Every folder label matches the subject’s CDR:
+
+| Class | Subjects | CDR | Age range (median) | Under 60 |
+|---|---:|---|---|---:|
+| Non-Demented | 266 | 0: 119; **not rated: 147** | 18–94 (43.5) | **181** |
+| Very Mild | 58 | 0.5 | 62–90 (77) | 0 |
+| Mild | 21 | 1 | 65–96 (78) | 0 |
+| Moderate | 2 | 2 | 78, 86 | 0 |
+
+- In OASIS-1, every subject without a CDR is under 60, and the release
+  files all 147 such people as Non-Demented. “Non-Demented” is therefore
+  more than half assumed, not rated.
+- 181 of 266 Non-Demented are under 60; no dementia subject is under 62.
+  A rule “age < 60 → Non-Demented” is correct for 181 of 347 subjects
+  (52%) without looking at an image. The age confound is confirmed, not
+  hypothetical.
+- Age ≥ 60 cohort: 85 Non-Demented (all CDR 0, median age 74), 58 Very Mild,
+  21 Mild, 2 Moderate.
+- Normalised whole-brain volume (nWBV) median: Non-Demented 0.824 overall
+  but 0.754 at age ≥ 60; Very Mild 0.727; Mild 0.695. Much of the
+  Non-Demented “signal” in the full cohort is youth.
 
 **The 99.4% run, reproduced.** `TestAT/main.py` builds an `ImageFolder` and
 calls `random_split(seed=42, val 20%)` on images, then resizes to 160×160
@@ -84,13 +98,14 @@ and are the only realistic external test sets.
 Each item is decided once, written into the pre-registration, and applied to
 every model and paper.
 
-1. **Labels.** Folder name is the label. Once the demographics table is
-   joined, confirm the mapping Non-Demented = CDR 0 or missing,
-   Very Mild = 0.5, Mild = 1, Moderate = 2, and count how many Non-Demented
-   subjects have no CDR. Report any mismatches; do not silently relabel.
-2. **Unrated subjects.** Primary analysis: all 266 Non-Demented, as released
-   (this is what the literature uses). Secondary: Non-Demented restricted to
-   CDR 0 and age ≥ 60. Both are reported.
+1. **Labels. Resolved.** Folder name is the label; it matches CDR for all
+   347 subjects (Non-Demented = CDR 0 or not rated, Very Mild = 0.5,
+   Mild = 1, Moderate = 2). No relabelling.
+2. **Unrated subjects. Open: decide with Elikem.** Recommended: primary
+   analysis on the age ≥ 60 cohort (85 CDR-0 Non-Demented, all rated), since
+   it is the clinically meaningful comparison; full released cohort (266
+   Non-Demented, 147 unrated) reported alongside as the literature’s
+   condition. Alternative: the reverse. Either way both are reported.
 3. **Grouping unit.** `OAS1_####`. `MR1` and `MR2` sessions and all repeat
    runs of a subject go to the same fold.
 4. **Subject weighting.** Training samples subjects, not images, so that
@@ -313,14 +328,12 @@ study.
 ## Order of work
 
 Done (2026-11-02): subject inventory from the saved file list
-(`data/inventory/`), reproduction of the leaked 99.4% split.
+(`data/inventory/`), reproduction of the leaked 99.4% split, demographics
+join.
 
-1. **Blocker:** obtain the OASIS-1 demographics table
-   (`oasis_cross-sectional.csv`: age, sex, CDR, MMSE, nWBV, eTIV). The old
-   oasis-brains.org file URLs return 404; get it from the current OASIS site
-   or the Kaggle “MRI and Alzheimers” dataset and record its source and hash
-   in `data/README.md`. Then resolve Data decisions 1–2 (labels, unrated
-   subjects) and confirm the age structure.
+1. Done (2026-11-02): demographics joined (`data/oasis_cross-sectional.csv`,
+   Kaggle `jboysen/mri-and-alzheimers`); labels verified; age structure
+   confirmed. Remaining: settle Data decisions 2 and 8 with Elikem.
 2. Finish the Drive copy; rerun `src/build_inventory.py --data-dir` and check
    the hash matches the committed inventory.
 3. Write the `src` subject-level dataset (Data decisions 3–10), repeated

@@ -48,3 +48,4 @@ venv/
 Thumbs.db
 .idea/
 .vscode/
+data/oasis_longitudinal.csv
