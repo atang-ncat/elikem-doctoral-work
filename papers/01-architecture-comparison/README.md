@@ -1,10 +1,19 @@
-# Paper 1 — Architecture comparison
+# Paper 1 — Leakage, age, and the early-stage ceiling
 
-Subject-level staging of OASIS-1 MRI JPEGs with five models: ResNet18,
-DenseNet121, EfficientNet-B0, snnTorch SNN, and ViT-B/16.
+Question: how much of reported OASIS-1 staging performance is explained by
+slice leakage and by age, per architecture and per class, and what remains
+for Very Mild once both are removed?
 
-Classes scored: Non-Demented, Very Mild Dementia, Mild Dementia. Moderate
-Dementia is two subjects and is reported as cases.
+- Models: ResNet18, DenseNet121, EfficientNet-B0, ViT-B/16; the snnTorch SNN
+  only with measured compute/energy cost, otherwise dropped.
+- Every model is trained under both the leaked slice split and the
+  subject-grouped repeated k-fold protocol.
+- Baselines: age only, and age + nWBV + eTIV, on the same folds.
+- Classes scored: Non-Demented, Very Mild, Mild (plus binary CDR 0 vs ≥ 0.5).
+  Moderate Dementia is two subjects and is reported as cases.
+- Results for the full cohort and an age ≥ 60 cohort.
 
-LaTeX and the empty results table go in this directory. Do not train until
-`src/` can emit a frozen subject split.
+Prior work to go beyond: Yagis et al. 2021; Wen et al. 2020.
+
+LaTeX and the empty results tables go in this directory. Do not train until
+`src/` emits committed fold files.

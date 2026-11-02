@@ -1,8 +1,12 @@
-# Paper 3 — Vision-language models
+# Paper 3 — Foundation-model features vs task-trained CNNs
 
-Same subjects, classes, and split as Paper 1.
+Same subjects, classes, and folds as Paper 1.
 
-Conditions: frozen CLIP + linear head, frozen medical VLM encoder + linear
-head, and a zero-shot prompt. One prediction per subject.
+Conditions: frozen CLIP + linear head, frozen BiomedCLIP + linear head,
+frozen DINOv2 + linear head, and a zero-shot prompt (floor). One prediction
+per subject. Compare which Very Mild subjects are missed, not only how many.
 
-Do not start until Paper 1’s split files exist.
+Linear probes are the main experiment; a near-chance zero-shot result is
+expected. If all results are null, this becomes a dissertation chapter.
+
+Do not start until Paper 1’s fold files exist.

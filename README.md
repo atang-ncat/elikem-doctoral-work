@@ -7,13 +7,12 @@ not the publication record.
 
 ## Papers
 
-1. **Architecture comparison** — ResNet18, DenseNet121, EfficientNet-B0, a
-   spiking network, and ViT-B/16, scored one prediction per subject.
-2. **Evaluation review** — how Alzheimer’s MRI papers split data, report
-   early-stage performance, and test outside the training set. Not a generic
-   census of deep learning for Alzheimer’s.
-3. **Vision-language models** — CLIP, a medical vision-language encoder, and
-   a zero-shot prompt on the same subjects and classes as Paper 1.
+1. **Leakage, age, and Very Mild** — leaked slice split vs subject-grouped
+   CV, plus age / nWBV baselines. Not a five-model bake-off.
+2. **After Wen 2020** — Kaggle OASIS papers, transformers, and whether
+   early-stage and external validation improved after the leakage warnings.
+3. **Frozen probes** — CLIP, a medical VLM, DINOv2, and a zero-shot floor,
+   on the same folds as Paper 1. Plan for a negative result.
 
 The plan, data limits, and what is out of scope are in
 [`docs/RESEARCH_PLAN.md`](docs/RESEARCH_PLAN.md).
@@ -36,6 +35,6 @@ into `data/`.
 
 ## First engineering step
 
-Build a subject-level split from OASIS filenames (`OAS1_####_MR1_mpr-*_slice.jpg`)
-before any model is retrained. Slice-level `random_split` is how the current
-notebooks leak.
+Write subject-grouped **fold assignment files** (not a single train/val/test
+split) from OASIS filenames, then fit the age / nWBV / eTIV baselines.
+No imaging training until those files are committed.
