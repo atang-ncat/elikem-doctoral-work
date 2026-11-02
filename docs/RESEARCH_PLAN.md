@@ -93,6 +93,30 @@ without a data use agreement. Obtaining the volumes is cheap and enables
 anatomy-based slice selection and a 3D ablation. OASIS-3 and ADNI need a DUA
 and are the only realistic external test sets.
 
+## Non-imaging baselines (done 2026-11-02)
+
+`src/baselines.py` on the committed folds (`data/folds/folds.csv`,
+5 folds × 5 repeats, stratified by class × age ≥ 60). Logistic regression,
+class-weighted, C tuned in an inner 5-fold split. Mean over repeats
+[95% bootstrap CI over subjects]. Full tables: `reports/baselines/summary.md`.
+
+| Task / cohort | Age only | Age + nWBV + eTIV |
+|---|---|---|
+| Binary, full (n=347): AUC | 0.84 [0.80, 0.88] | 0.89 [0.85, 0.92] |
+| Binary, full: balanced acc | 0.83 | 0.85 |
+| Binary, age ≥ 60 (n=166): AUC | 0.38 (no signal) | **0.72** [0.65, 0.80] |
+| Binary, age ≥ 60: balanced acc | 0.45 | **0.68** |
+| 3-class, full: balanced acc / VMD recall | 0.59 / 0.43 | 0.64 / 0.51 |
+| 3-class, age ≥ 60: balanced acc / VMD recall | 0.36 / 0.29 | **0.51 / 0.29** |
+
+- Age alone gives AUC 0.84 on the full cohort. Any image result on the full
+  cohort is read against this number.
+- Within age ≥ 60, age has no signal (in-sample AUC 0.51); the
+  below-chance CV value is the known artefact of a null feature, not a bug.
+- The bar for the image models is the age ≥ 60 column: AUC 0.72, 3-class
+  balanced accuracy 0.51, Very Mild recall 0.29.
+- Both Moderate subjects are predicted Mild by the regression baselines.
+
 ## Data decisions (fix before any training)
 
 Each item is decided once, written into the pre-registration, and applied to
@@ -336,8 +360,10 @@ join.
    confirmed. Remaining: settle Data decisions 2 and 8 with Elikem.
 2. Finish the Drive copy; rerun `src/build_inventory.py --data-dir` and check
    the hash matches the committed inventory.
-3. Write the `src` subject-level dataset (Data decisions 3–10), repeated
-   grouped fold files, and the age / age + nWBV + eTIV baselines.
+2b. Done (2026-11-02): fold files (`src/make_folds.py`) and non-imaging
+   baselines (`src/baselines.py`, results above).
+3. Write the `src` subject-level image dataset and preprocessing
+   (Data decisions 3–10).
 4. Time one fold of each model; fix the repeat count and grid. Commit the
    pre-registration (Data decisions, training budget, evaluation protocol)
    before any deep model is trained.
