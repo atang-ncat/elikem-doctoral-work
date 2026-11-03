@@ -273,6 +273,13 @@ exactly this, so Paper 1 must say it plainly.
 level splitting,” and Moderate Dementia as a reliable class. Those numbers
 come from leaked slices and two people.
 
+**Reuse of the draft.** Full review in `legacy/manuscript_review.md`
+(2026-11-03). About 30% of the text carries over: intro ¶2–3, background
+§2.1–2.3, and discussion §6.1–6.2, after verifying their cited statistics.
+Abstract, dataset, methods, results, §6.3, and conclusions are rewritten.
+The draft also wrongly calls OASIS-1 longitudinal, claims identical
+preprocessing across models, and promises energy results it never reports.
+
 **First code.** `src/` subject parser, inventory, and fold files. No
 training until those exist.
 
@@ -300,7 +307,9 @@ and a flow diagram, focused on evaluation practice:
 - transformer and foundation-model papers as a separate stratum
 
 Use the seven-paper notes (`synthesis`, `contradiction_analysis`,
-`methodology_comparison`, `research_gaps`) as the seed set. Widen only along
+`methodology_comparison`, `research_gaps`) and the draft manuscript’s §6.4–7
+(contradictions table, rigour scores, five gaps; see
+`legacy/manuscript_review.md`) as the seed set. Widen only along
 that question. The IEEE “Targeted publications” files are recommender
 printouts, not articles. The file `Alzheimer's ML lit review .docx` has no
 body text.
@@ -329,6 +338,11 @@ they make the same errors?
    folds: a non-medical, non-language reference point.
 4. Zero-shot prompt over the class descriptions; no OASIS training (floor).
 
+Optional, decided when Paper 3 is designed: frozen features from a
+pretrained diffusion model (e.g. a diffusion-transformer or latent-diffusion
+backbone) + the same linear head and folds, as one more encoder. Cheap; it
+is a representation comparison, not image generation.
+
 Score one prediction per subject with the shared protocol. Compare error
 overlap with Paper 1 models on Very Mild subjects (which people are missed,
 not only how many). A generative report model (LLaVA-Med) is later work, and
@@ -350,11 +364,22 @@ chapter rather than forcing a standalone paper.
 | GRAD-CAM-only paper | Figures inside Paper 1. |
 | sMRI+fMRI, amyloid-PET, MCI conversion | Not in this folder. Dissertation future work. |
 | Other disease folders (calculus, thyroid, hypertension) | Not this project. |
+| Diffusion transformers in Paper 1 | Generative, not a classifier. Adding them dilutes the protocol finding, and synthetic augmentation would need a generator trained inside each of 25 training folds on ≈15–45 VMD/MD people. See below. |
 
 Slice-sequence prediction (infer the next axial cut) is 3D context, not a
 world model. It may be an ablation in Paper 1. A video-model encoder used as
 a frozen backbone is another encoder in Paper 3. Neither is a progression
 study.
+
+**Diffusion models: future work (after Papers 1–3).** The question worth
+asking is “does synthetic early-stage data help when evaluation is
+honest?”: a generator trained only on each training fold’s subjects, with
+Very Mild recall measured under the grouped protocol against the committed
+baselines. It is better done on the OASIS-1 3D volumes, starting from a
+pretrained brain-MRI latent diffusion model (Pinaya et al. 2022, trained on
+UK Biobank; check licence and availability) than on unregistered JPEG
+slices. The same generator could produce counterfactuals (“this brain at
+CDR 0”) for interpretability. Not started until Papers 1–3 exist.
 
 ## Dissertation mapping
 
