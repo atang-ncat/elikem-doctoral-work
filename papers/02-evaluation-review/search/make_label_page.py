@@ -1,12 +1,14 @@
 """Build a local, offline labelling page for a calibration round.
 
-Usage: python -I papers/02-evaluation-review/search/make_label_page.py round1
-Reads  search/processed/calibration_<round>.csv
-Writes search/processed/calibration_<round>.html (gitignored: embeds abstracts)
+Usage: python -I papers/02-evaluation-review/search/make_label_page.py <name>
+  <name> = round1 / round2 (calibration) or a screening batch such as
+           screen_2018-2020_b1
+Reads  search/processed/<name>.csv (or calibration_<name>.csv)
+Writes search/processed/<name>.html (gitignored: embeds abstracts)
 
 Open the HTML file in a browser on this machine. Answers are kept in the
 browser while you work and saved with "Save CSV", which downloads
-calibration_<round>_labels.csv (same columns as the input CSV).
+<name>_labels.csv (same columns as the input CSV).
 """
 
 import csv
@@ -17,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PROCESSED = HERE / "processed"
 
-PAGE = r"""<!doctype html><meta charset="utf-8"><title>Calibration __ROUND__</title>
+PAGE = r"""<!doctype html><meta charset="utf-8"><title>__ROUND__</title>
 <style>
 body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f6f4;color:#1d1d1b}
 main{max-width:860px;margin:0 auto;padding:20px 16px 80px}
@@ -48,7 +50,7 @@ kbd{border:1px solid #bbb;border-bottom-width:2px;border-radius:3px;padding:0 4p
 <li><b>task</b>: classifies AD, dementia stage, or MCI vs another class?</li></ol>When unsure: include and tick uncertain. Full rules: screening_guide.md.</details>
 </main>
 <script>
-const R=__DATA__, ROUND="__ROUND__", KEY="calib_"+ROUND, REASONS=["design","publication","population","input","method","task"];
+const R=__DATA__, ROUND="__ROUND__", KEY="label_"+ROUND, REASONS=["design","publication","population","input","method","task"];
 let L={};try{L=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 let i=0;const $=id=>document.getElementById(id);
 REASONS.forEach((r,k)=>{const b=document.createElement("button");b.textContent=(k+1)+" "+r;b.onclick=()=>{set("reason",r);set("inc",0)};b.dataset.r=r;$("reasons").appendChild(b)});
@@ -72,7 +74,7 @@ const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
 $("save").onclick=()=>{const h=["order","record_id","title","abstract","year","venue","include (1/0)","exclusion_reason_if_0","uncertain (1/0)","notes"];
 const rows=R.map(r=>{const l=L[r.record_id]||{};return [r.order,r.record_id,r.title,r.abstract,r.year,r.venue,l.inc===""||l.inc==null?"":l.inc,l.reason||"",l.unc?1:0,l.notes||""].map(q).join(",")});
 const blob=new Blob(["﻿"+h.map(q).join(",")+"\n"+rows.join("\n")+"\n"],{type:"text/csv"});
-const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="calibration_"+ROUND+"_labels.csv";a.click();
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=ROUND+"_labels.csv";a.click();
 const left=R.length-R.filter(complete).length;$("msg").textContent=left?("saved; "+left+" still unlabelled"):"saved — all 100 labelled";};
 let first=R.findIndex(r=>!complete(r));i=first<0?0:first;draw();
 </script>
@@ -80,11 +82,12 @@ let first=R.findIndex(r=>!complete(r));i=first<0?0:first;draw();
 
 
 def main():
-    rnd = sys.argv[1] if len(sys.argv) > 1 else "round1"
-    rows = list(csv.DictReader((PROCESSED / f"calibration_{rnd}.csv").open(encoding="utf-8")))
+    arg = sys.argv[1] if len(sys.argv) > 1 else "round1"
+    rnd = arg if (PROCESSED / f"{arg}.csv").exists() else f"calibration_{arg}"
+    rows = list(csv.DictReader((PROCESSED / f"{rnd}.csv").open(encoding="utf-8")))
     data = [{k: r[k] for k in ["order", "record_id", "title", "abstract", "year", "venue"]} for r in rows]
     js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    out = PROCESSED / f"calibration_{rnd}.html"
+    out = PROCESSED / f"{rnd}.html"
     out.write_text(PAGE.replace("__DATA__", js).replace("__ROUND__", rnd), encoding="utf-8")
     print(out)
 

@@ -1,6 +1,6 @@
 # Screening guide (title and abstract)
 
-Companion to `protocol.md` §3 and §6. Version 1, 2026-11-03. If a case comes
+Companion to `protocol.md` §3 and §6. Version 2, 2026-11-03 (random-sample screening). If a case comes
 up that this guide does not settle, decide it, write the ruling under
 “Rulings added during screening” with the record ID, and apply it the same
 way from then on.
@@ -69,36 +69,29 @@ Use these exact words: `design`, `publication`, `population`, `input`,
    `calibration_round2.csv` (same records, different order).
 3. Tell Claude; κ is computed and any disagreements are reviewed against
    this guide. Clarifications go into the guide (new version, dated)
-   before ASReview screening starts.
+   before the main screening starts.
 
-## ASReview set-up (after calibration and OSF registration)
+## Main screening: random sample in a fixed order (protocol §6.2)
 
-1. Start the server: `papers/02-evaluation-review/asreview_lab.sh`, tunnel
-   port 5000, open http://127.0.0.1:5000.
-2. New project → import `search/processed/asreview_import.csv`.
-3. Prior knowledge, **relevant** (search by title): the three seed papers
-   in `search/asreview_prior_knowledge.csv`:
-   - *DeepCurvMRI: Deep convolutional curvelet transform-based MRI
-     approach for early detection of Alzheimer’s disease* (2023)
-   - *ML-driven Alzheimer’s disease prediction: A deep ensemble modeling
-     approach* (2025)
-   - *An integrated predictive model for Alzheimer’s disease progression
-     from cognitively normal subjects using generated MRI and
-     interpretable AI* (2025)
-4. Prior knowledge, **irrelevant**: three records you excluded with
-   certainty in calibration round 1, chosen at random by Claude.
-5. Keep the default model and write down what ASReview shows (feature
-   extractor, classifier, query strategy) for the methods section.
-6. Use the same six questions; in ASReview, add the reason code and
-   “uncertain” as a note on the record.
+Two lists, one per period, each shuffled once and fixed in
+`search/screening_order.csv`. Work down a list **in order, never skipping**.
 
-## Stopping rule (protocol §6.2), tally as you go
+1. **Title/abstract batch.** Open the batch page in Chrome, e.g.
+   `search/processed/screen_2018-2020_b1.html` (positions 1–160) or
+   `screen_2021-2026_b1.html` (positions 1–130). Label every record with the
+   same six questions. **Save CSV** downloads `screen_…_b1_labels.csv`.
+2. **Full text, in the same order.** For each title/abstract inclusion,
+   get the PDF and decide eligibility against §3 (full-text reasons add
+   `duplicate` and `not retrievable`). Claude keeps the full-text log
+   (`search/labels/fulltext_<period>.csv`); you give the decision, reason,
+   and uncertain flag per record.
+3. **Stop a period at 50 eligible full texts.** If a batch runs out first,
+   Claude makes the next batch (b2, b3, …), continuing from the next
+   position.
+4. Uncertain full-text decisions are re-assessed at least 7 days later.
 
-- [ ] At least 10% screened (≥ 690 records)
-- [ ] 200 consecutive irrelevant records
-- [ ] Switch model; 50 further consecutive irrelevant records
-- [ ] Random check of 200 unscreened records (Claude draws them): none
-      relevant. If any is relevant, go back to the 200-in-a-row step.
+Expected: about 150 records (2018–2020) and 120 (2021–2026) at
+title/abstract, about 130 full texts in total.
 
 ## Working habits
 

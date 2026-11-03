@@ -360,14 +360,15 @@ dataset used, and do leakage-prone studies report higher accuracy? The
 - Sources: PubMed, Scopus, Web of Science, IEEE Xplore, plus a Kaggle
   supplementary search. PubMed scoping count: 1,575 records (2018–2026);
   expect ≈4,000–6,000 after deduplication across sources.
-- Screening in ASReview LAB (active learning) with a pre-registered
-  stopping rule, by a single reviewer (A. Tang). Safeguards: test–retest
-  calibration on 100 records, liberal inclusion, delayed re-assessment of
-  uncertain full-text decisions; single-reviewer design reported as a
-  limitation.
-- The existing ≈24-paper collection is not the sample. In-scope papers are
-  split into 3 ASReview seed papers and a held-out set that the search must
-  retrieve (known-item recall check: 12/12 after merging).
+- Screening: random sample of records in a fixed, committed order per
+  period, title/abstract then full text, until 50 eligible studies per
+  period (≈270 records screened instead of 6,894). Single reviewer
+  (A. Tang); test–retest calibration on 100 records; single-reviewer design
+  reported as a limitation. Number of eligible studies is estimated, not
+  counted.
+- The existing ≈24-paper collection is not the sample; its 15 in-scope
+  papers are the known items the search must retrieve (12/12 validation
+  papers retrieved after merging).
 - Full text: random sample of 100 eligible studies, 50 from 2018–2020 and
   50 from 2021–2026 (before/after Wen et al. 2020).
 - Extraction form of 17 items mapped to TRIPOD+AI; 20% re-extracted after
@@ -479,10 +480,9 @@ join.
    pre-registration (Data decisions, training budget, evaluation protocol)
    before any deep model is trained.
 5. Paper 2, in parallel with everything below (single reviewer, A. Tang):
-   protocol v0.8; searches run, merged and deduplicated (6,894 records to
-   screen; 12/12 known-item recall); ASReview LAB 3.0.8 installed
-   (2026-11-03). Next: calibration round 1, round 2 ≥ 7 days later, OSF
-   registration, then screening.
+   protocol v0.9; searches merged (6,894 records); calibration round 1
+   done 2026-11-03; screening order fixed. Next: calibration round 2
+   (≥ 2026-11-10), OSF registration, then random-sample screening.
 6. LaTeX skeletons for the three papers (results tables empty).
 7. Paper 1: train every model under both the leaked image split and the
    subject-grouped folds. Decide on the SNN (justify with measured cost, or

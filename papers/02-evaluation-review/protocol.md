@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** Draft v0.8, 2026-11-03. Not yet registered. To be registered on
+**Status.** Draft v0.9, 2026-11-03. Not yet registered. To be registered on
 OSF before any screening; every later change goes in the amendment log at the
 end of this file, dated, with its reason.
 
@@ -208,8 +208,9 @@ lit review articles/`, about 24 unique papers, assembled before this
 protocol) is first classified against §3. The
 in-scope papers are split at random into:
 
-- **Seed set** (3 papers): used as ASReview prior knowledge (§6.2);
-- **Validation set** (the rest): never shown to ASReview as labels.
+- **Seed set** (3 papers) and **validation set** (the rest). The split was
+  made for active-learning screening; under random-sample screening
+  (v0.9, §6.2) all 15 serve as known items for the search check.
 
 The search must retrieve every validation paper that is indexed in the
 searched databases. Any miss is investigated and the strings revised before
@@ -253,43 +254,40 @@ retrieved 7 of 7 for +7% records (1,629 → 1,748). Broadening to
    criteria wording is clarified, and a further 50 records go through both
    rounds. The final κ and the clarified wording are reported.
 
-### 6.2 Title and abstract screening (ASReview LAB)
+### 6.2 Random-sample screening (title/abstract, then full text)
 
-- **Tool:** ASReview LAB (van de Schoot et al. 2021), version recorded at
-  installation, default active-learning model unless the pilot simulation
-  (below) shows a clear reason to change it. Model choice is frozen at
-  registration.
-- **Prior knowledge:** the 3 seed papers (§5.1), plus 3 clearly irrelevant
-  records chosen at random from the pilot exclusions.
-- **One project:** the reviewer screens in a single ASReview project on
-  the project server (`asreview_lab.sh`). The project file is exported and
-  archived.
-- **Liberal inclusion:** a record is included for full text whenever
-  eligibility cannot be ruled out from the title and abstract.
-- **Stopping rule** (fixed in advance, following the logic of the SAFE
-  procedure; Boetje & van de Schoot 2024):
-  1. screen at least 10% of records; **and**
-  2. continue until 200 consecutive records are labelled irrelevant; **then**
-  3. switch to a different model and continue until 50 further
-     consecutive irrelevant records; **then**
-  4. screen a random sample of 200 unscreened records. If any of them is
-     relevant, return to step 2.
-- **Simulation check (optional, before registration):** run ASReview
-  simulation mode on the pilot labels to estimate how many records the rule
-  needs.
-- **Reported:** records screened vs left unscreened at the stopping point,
-  and validation-set recall at the stopping point.
+The analysis needs a random sample of eligible studies, not a census, so
+records are screened in random order and screening stops once the sample
+is complete. This replaces screening every record.
 
-### 6.3 Sampling for full text
+- **Sampling frame:** the 6,894 deduplicated records in the date range,
+  minus the 100 calibration records already seen by the reviewer:
+  **6,794 records** — 661 published 2018–2020 and 6,133 published
+  2021–2026 (online-first records dated 2027 belong to the second stratum).
+- **Order:** within each stratum the records are shuffled once with a fixed
+  seed (`search/make_sample.py`, seed 20261103) and the order is committed
+  (`search/screening_order.csv`) before screening starts.
+- **Procedure:** the reviewer works down each stratum’s list in order.
+  Each record gets a title/abstract decision (§3, `screening_guide.md`;
+  liberal inclusion, uncertain flag). Each title/abstract inclusion goes to
+  full-text assessment (§6.4). No record may be skipped; a record whose
+  full text cannot be obtained counts as “not retrievable”.
+- **Stopping:** a stratum stops when **50 studies are eligible at full
+  text**. Every record up to that point counts as screened.
+- **Expected effort** (from calibration round 1: 56% included at
+  title/abstract; assuming ≈75% pass full text): about 150 records in
+  2018–2020 and 120 in 2021–2026.
+- **Estimated number of eligible studies** (reported, not a census): per
+  stratum, the stratum size × the proportion of screened records found
+  eligible, with a 95% Wilson interval; summed over strata.
+- **No active-learning tool** is used. Relevance ranking would make the
+  screened records a non-random sample.
 
-A random sample of **100 eligible studies** is drawn from the
-title/abstract inclusions, stratified by publication period: **50 from
-2018–2020** (the window audited by Wen et al. 2020) and **50 from
-2021–2026**. Records are drawn in random order within each stratum (seed
-fixed and reported) and full-text screened until each target of 50
-*eligible* studies is reached. Full texts excluded in this process are
-counted with reasons. If a stratum has fewer than 50 eligible studies, all
-of them are included.
+### 6.3 Sample size and precision
+
+**100 eligible studies: 50 from 2018–2020** (the window audited by Wen et
+al. 2020) **and 50 from 2021–2026.** If a stratum has fewer than 50
+eligible studies, all of them are included.
 
 Precision at this size: about ±10 percentage points for a pooled
 proportion, about ±14 per stratum; a between-period difference of roughly
@@ -351,8 +349,8 @@ al. 2024). The mapping is reported in a supplementary table.
 
 - **RQ1–RQ4:** proportions with 95% Wilson intervals, overall and per
   period stratum. Because the full-text sample is stratified by period,
-  pooled 2018–2026 estimates are weighted by each stratum’s share of
-  title/abstract inclusions.
+  pooled 2018–2026 estimates weight each stratum by its estimated number
+  of eligible studies (§6.2).
 - **RQ5:** reported headline accuracy (E15) for the most common task (CN
   vs AD) compared across E17 categories. Primary analysis: median
   difference with a bootstrap CI. Secondary: linear regression of accuracy
@@ -370,24 +368,23 @@ al. 2024). The mapping is reported in a supplementary table.
 ## 9. Reporting and sharing
 
 PRISMA 2020 checklist and flow diagram, PRISMA-S for the search, and a
-statement on automation (ASReview version, model, prior knowledge,
-stopping rule, records screened vs not screened).
+statement that screening used a random sample of records in a fixed,
+pre-committed order, with records screened vs not screened per stratum.
 
 Shared in this repository on publication: search strings with dates and
 counts, the deduplicated record file (identifiers only where licences
-require), the ASReview project export, the sampling seed and draw
+require), the screening order and decisions, the sampling seed and draw
 order, the extraction sheet, and analysis code.
 
 ## 10. Timeline (target)
 
 | Step | Duration |
 |---|---|
-| Pilot: search tuning, known-item check, calibration, ASReview simulation | 2 weeks |
+| Pilot: search tuning, known-item check | 2 weeks |
 | OSF registration | — |
 | Final searches and deduplication | 1 week |
 | Calibration rounds 1 and 2 (≥ 7 days apart) | 1–2 weeks |
-| Title/abstract screening (single reviewer) | 5–8 weeks |
-| Full-text sampling and screening | 3–4 weeks |
+| Random-sample screening, title/abstract and full text (≈270 records, ≈130 full texts) | 3–4 weeks |
 | Extraction (100 studies) and 20% re-extraction after ≥ 14 days | 3–4 weeks |
 | Analysis and writing | 4 weeks |
 
@@ -395,10 +392,6 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 
 ## 11. References
 
-- Boetje J., van de Schoot R. (2024). The SAFE procedure: a practical
-  stopping heuristic for active learning-based screening in systematic
-  reviews and meta-analyses. *Systematic Reviews* 13, 81. *(Verify
-  citation details before registration.)*
 - Collins G. S. et al. (2024). TRIPOD+AI statement: updated guidance for
   reporting clinical prediction models that use regression or machine
   learning methods. *BMJ* 385, e078378.
@@ -407,9 +400,6 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 - Rethlefsen M. L. et al. (2021). PRISMA-S: an extension to the PRISMA
   statement for reporting literature searches in systematic reviews.
   *Systematic Reviews* 10, 39.
-- van de Schoot R. et al. (2021). An open source machine learning framework
-  for efficient and transparent systematic reviews. *Nature Machine
-  Intelligence* 3, 125–133.
 - Wen J. et al. (2020). Convolutional neural networks for classification of
   Alzheimer’s disease: overview and reproducible evaluation. *Medical Image
   Analysis* 63, 101694.
@@ -426,6 +416,7 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 0.3 | Scopus string: wildcards removed from quoted phrases | Scopus returned an error for `"…network*"`-style phrases |
 | 2026-11-03 | 0.4 | Dataset-name supplementary search replaces the Kaggle-only search; search log added | Main search missed a validation paper that names only “ADNI dataset” |
 | 2026-11-03 | 0.5 | IEEE Xplore: top 1,500 of 3,151 by relevance rank exported and screened | Export limited to 100 records per page; team decision; low expected impact (18% IEEE-unique) |
+| 2026-11-03 | 0.9 | Random-sample screening in a fixed order until 50 eligible per stratum replaces full ASReview screening; calibration records excluded from the frame | Calibration showed 56% title/abstract inclusion, so active learning would require screening most of 6,894 records; the analysis needs only a random sample of eligible studies |
 | 2026-11-03 | 0.8 | Single reviewer (A. Tang) for all stages; test–retest calibration, delayed re-assessment and re-extraction replace dual screening and double extraction | Team decision |
 | 2026-11-03 | 0.7 | Search completed and merged; PubMed used for scoping/validation only | Coverage by Scopus + Web of Science; 12/12 known-item recall |
 | 2026-11-03 | 0.6 | Full-text sample: 100 studies, 50 per period (2018–2020, 2021–2026), replacing 3 × 100 | Team decision on workload; keeps the before/after-Wen comparison |

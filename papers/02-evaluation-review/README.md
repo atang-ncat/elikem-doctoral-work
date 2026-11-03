@@ -6,11 +6,12 @@ and MCI from structural MRI, 2018–2026: split unit and its verifiability,
 early-stage reporting, external validation, and whether leakage-prone
 studies report higher accuracy.
 
-- Screening guide: [`screening_guide.md`](screening_guide.md) (criteria, borderline cases, ASReview set-up, stopping-rule tally)
-- Protocol: [`protocol.md`](protocol.md) (draft v0.8, not yet registered)
+- Screening guide: [`screening_guide.md`](screening_guide.md) (criteria, borderline cases, calibration, random-sample procedure)
+- Protocol: [`protocol.md`](protocol.md) (draft v0.9, not yet registered)
 - Reviewer: A. Tang (sole reviewer, all stages)
-- Screening: ASReview LAB 3.0.8 via [`asreview_lab.sh`](asreview_lab.sh) on
-  the project server (localhost only; SSH tunnel to port 5000)
+- Screening: random sample in a fixed, committed order
+  (`search/screening_order.csv`) until 50 eligible studies per period,
+  using offline labelling pages built by `search/make_label_page.py`
 - Known items: [`known_items.csv`](known_items.csv), the existing
   collection classified against the criteria (15 in scope: 3 seed,
   12 validation)
