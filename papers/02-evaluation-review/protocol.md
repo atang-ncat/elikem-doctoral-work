@@ -243,7 +243,10 @@ retrieved 7 of 7 for +7% records (1,629 → 1,748). Broadening to
 2. Deduplicate by DOI, then by normalised title + year + first author;
    check borderline pairs by hand. Record counts per source and after
    deduplication.
-3. **Test–retest calibration.** The reviewer labels 100 random records
+3. **Screening guide.** Decisions follow `screening_guide.md` (the §3
+   criteria as six ordered questions, borderline rulings, reason codes).
+   Rulings added during screening are logged there with dates.
+4. **Test–retest calibration.** The reviewer labels 100 random records
    against §3 (round 1), then labels the same 100 again in a different order
    at least 7 days later without consulting round 1 (round 2). Intra-rater
    Cohen’s κ is computed. If κ < 0.6, the disagreements are reviewed, the
