@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** Draft v1.0, 2026-11-03. Not yet registered. To be registered on
+**Status.** Draft v1.1, 2026-11-03. Not yet registered. To be registered on
 OSF before any screening; every later change goes in the amendment log at the
 end of this file, dated, with its reason.
 
@@ -156,13 +156,60 @@ TITLE-ABS-KEY((alzheimer* OR dementia OR "mild cognitive impairment" OR mci)
 AND PUBYEAR > 2017 AND (DOCTYPE(ar) OR DOCTYPE(cp)) AND LANGUAGE(english)
 ```
 
-**Web of Science:** the same blocks in `TS=(...)`, document types Article
-and Proceedings Paper, 2018–2026.
+**Web of Science** (Topic field, i.e. the `TS=` tag), then filters:
+publication years 2018–2026, document types Article and Proceedings Paper,
+English:
 
-**IEEE Xplore:** the same blocks in the command search (“All Metadata”),
-2018–2026, journals and conferences.
+```
+(alzheimer* OR dementia OR "mild cognitive impairment" OR MCI)
+AND (MRI OR "magnetic resonance" OR neuroimag* OR sMRI)
+AND ("deep learning" OR "convolutional neural network*" OR CNN
+     OR "vision transformer*" OR transformer* OR "spiking neural"
+     OR "neural network*" OR "transfer learning")
+AND (classif* OR diagnos* OR detect* OR staging OR predict*)
+```
 
-Final strings are tuned in the pilot (§6.1) and frozen at registration.
+**IEEE Xplore** (search box with “All Metadata” selected), then filters:
+years 2018–2026, Journals and Conferences. IEEE limits the number of terms
+and wildcards per query, so this string is shorter: no `MCI`/`sMRI`
+abbreviations, no wildcards except `alzheimer*`, and no task block (nearly
+every record that matches the other three blocks matches it, and screening
+removes the rest):
+
+```
+(alzheimer* OR dementia OR "mild cognitive impairment")
+AND (MRI OR "magnetic resonance" OR neuroimaging)
+AND ("deep learning" OR "neural network" OR CNN OR transformer OR "transfer learning")
+```
+
+**Supplementary dataset-name search (§4)**, same filters per database:
+
+```
+Scopus:
+TITLE-ABS-KEY((alzheimer* OR dementia OR "mild cognitive impairment" OR mci)
+  AND (adni OR oasis OR aibl OR kaggle)
+  AND ("deep learning" OR "convolutional neural network" OR cnn
+       OR "vision transformer" OR transformer* OR "spiking neural"
+       OR "neural network" OR "transfer learning"))
+AND NOT TITLE-ABS-KEY(mri OR "magnetic resonance" OR neuroimag* OR smri)
+AND PUBYEAR > 2017 AND (DOCTYPE(ar) OR DOCTYPE(cp)) AND LANGUAGE(english)
+
+Web of Science (Topic):
+(alzheimer* OR dementia OR "mild cognitive impairment" OR MCI)
+AND (ADNI OR OASIS OR AIBL OR kaggle)
+AND ("deep learning" OR "convolutional neural network*" OR CNN
+     OR "vision transformer*" OR transformer* OR "spiking neural"
+     OR "neural network*" OR "transfer learning")
+NOT (MRI OR "magnetic resonance" OR neuroimag* OR sMRI)
+
+IEEE Xplore (All Metadata):
+(alzheimer* OR dementia OR "mild cognitive impairment")
+AND (ADNI OR OASIS OR AIBL OR kaggle)
+AND ("deep learning" OR "neural network" OR CNN OR transformer OR "transfer learning")
+NOT (MRI OR "magnetic resonance" OR neuroimaging)
+```
+
+These are the strings as executed on 2026-11-03; they are frozen.
 
 ### 5.0 Search log
 
@@ -243,9 +290,10 @@ retrieved 7 of 7 for +7% records (1,629 → 1,748). Broadening to
 ### 6.1 Pilot and calibration (before registration)
 
 1. Run the searches; export RIS with abstracts from each source.
-2. Deduplicate by DOI, then by normalised title + year + first author;
-   check borderline pairs by hand. Record counts per source and after
-   deduplication.
+2. Deduplicate (`search/merge.py`): two records are the same study if
+   their DOIs match, or if their normalised titles (≥ 30 characters) match
+   and their publication years differ by at most 1; matches are merged
+   transitively. Record counts per source and after deduplication.
 3. **Screening guide.** Decisions follow `screening_guide.md` (the §3
    criteria as six ordered questions, borderline rulings, reason codes).
    Rulings added during screening are logged there with dates.
@@ -433,8 +481,9 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 0.3 | Scopus string: wildcards removed from quoted phrases | Scopus returned an error for `"…network*"`-style phrases |
 | 2026-11-03 | 0.4 | Dataset-name supplementary search replaces the Kaggle-only search; search log added | Main search missed a validation paper that names only “ADNI dataset” |
 | 2026-11-03 | 0.5 | IEEE Xplore: top 1,500 of 3,151 by relevance rank exported and screened | Export limited to 100 records per page; team decision; low expected impact (18% IEEE-unique) |
-| 2026-11-03 | 1.0 | Calibration round 2 done by an independent second rater (Elikem) instead of a ≥ 7-day test–retest by the reviewer; κ is inter-rater; the second rater has no other role | Inter-rater agreement tests whether the criteria are applied reproducibly by someone else, and it can be run without the 7-day wait; screening remains single-reviewer |
-| 2026-11-03 | 0.9 | Random-sample screening in a fixed order until 50 eligible per stratum replaces full ASReview screening; calibration records excluded from the frame | Calibration showed 56% title/abstract inclusion, so active learning would require screening most of 6,894 records; the analysis needs only a random sample of eligible studies |
-| 2026-11-03 | 0.8 | Single reviewer (A. Tang) for all stages; test–retest calibration, delayed re-assessment and re-extraction replace dual screening and double extraction | Team decision |
-| 2026-11-03 | 0.7 | Search completed and merged; PubMed used for scoping/validation only | Coverage by Scopus + Web of Science; 12/12 known-item recall |
 | 2026-11-03 | 0.6 | Full-text sample: 100 studies, 50 per period (2018–2020, 2021–2026), replacing 3 × 100 | Team decision on workload; keeps the before/after-Wen comparison |
+| 2026-11-03 | 0.7 | Search completed and merged; PubMed used for scoping/validation only | Coverage by Scopus + Web of Science; 12/12 known-item recall |
+| 2026-11-03 | 0.8 | Single reviewer (A. Tang) for all stages; test–retest calibration, delayed re-assessment and re-extraction replace dual screening and double extraction | Team decision |
+| 2026-11-03 | 0.9 | Random-sample screening in a fixed order until 50 eligible per stratum replaces full ASReview screening; calibration records excluded from the frame | Calibration showed 56% title/abstract inclusion, so active learning would require screening most of 6,894 records; the analysis needs only a random sample of eligible studies |
+| 2026-11-03 | 1.0 | Calibration round 2 done by an independent second rater (Elikem) instead of a ≥ 7-day test–retest by the reviewer; κ is inter-rater; the second rater has no other role | Inter-rater agreement tests whether the criteria are applied reproducibly by someone else, and it can be run without the 7-day wait; screening remains single-reviewer |
+| 2026-11-03 | 1.1 | Executed Web of Science, IEEE Xplore and supplementary strings written out in full (IEEE string is shorter than the other databases'); deduplication rule described as implemented | Registration must show the exact strings; the earlier text said “the same blocks” for IEEE, which was inaccurate |
