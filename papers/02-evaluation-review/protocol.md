@@ -263,6 +263,14 @@ retrieved 7 of 7 for +7% records (1,629 → 1,748). Broadening to
    screening, full-text assessment, or extraction. The final κ and the
    clarified wording are reported.
 
+   **Result (2026-11-03).** Round 1 by A. Tang, round 2 by Elikem,
+   independently, same day. Include/exclude agreement 100/100, Cohen’s
+   κ = 1.00 (both 56% included). Exclusion reasons agreed on 43 of 44
+   shared exclusions; the one difference (a reason-code ordering case)
+   is added as a ruling to `screening_guide.md`. No criteria changes were
+   needed. Labels: `search/labels/calibration_round{1,2}.csv`; script:
+   `search/calibration_kappa.py`.
+
 ### 6.2 Random-sample screening (title/abstract, then full text)
 
 The analysis needs a random sample of eligible studies, not a census, so
