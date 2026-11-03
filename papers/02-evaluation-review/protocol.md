@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** Draft v0.4, 2026-11-03. Not yet registered. To be registered on
+**Status.** Draft v0.5, 2026-11-03. Not yet registered. To be registered on
 OSF before any screening; every later change goes in the amendment log at the
 end of this file, dated, with its reason.
 
@@ -164,13 +164,22 @@ Final strings are tuned in the pilot (§6.1) and frozen at registration.
 |---|---|---|---:|---:|---:|
 | Scopus | main | 2026-11-03 | 5,840 | 5,840 | 5,838 |
 | Web of Science | main | 2026-11-03 | 2,761 (after year filter) | 2,764 (4 batches; cross-batch duplicates) | 2,760 |
-| IEEE Xplore | main | 2026-11-03 | 3,151 | 1,500 (first 15 pages by relevance): **incomplete**, re-export by year slices (2018–2023, 2024–2026) | 1,500 |
+| IEEE Xplore | main | 2026-11-03 | 3,151 | 1,500 (top 1,500 by IEEE relevance rank; deviation, see below) | 1,500 |
 | All three | main, deduplicated (first pass, DOI or normalised title; IEEE partial) | | | | ≈6,700 |
 | PubMed | main (v1) | *at export* | | | |
 | All | supplementary (dataset names) | *pending* | | | |
 
-A partial export is not screened: every record a search retrieves must be
-exported, and per-slice counts must sum to the displayed total.
+**Deviation: IEEE Xplore partial export (decided 2026-11-03).** IEEE
+returned 3,151 records; only the top 1,500 by IEEE’s relevance ranking were
+exported (IEEE exports at most 100 records per page) and screened. Reported
+in the PRISMA flow diagram as “identified 3,151; exported and screened
+1,500 (relevance-ranked)”. Rationale and expected impact: Scopus and Web of
+Science index most IEEE journals and many IEEE conferences; only 271 of the
+1,500 exported IEEE records (18%) were not also retrieved by Scopus or Web
+of Science, and the lower-ranked half is expected to contribute fewer. No
+validation paper depended on IEEE (every validation paper found by IEEE was
+also found by Scopus or Web of Science). A sensitivity statement in the
+limitations section reports this.
 
 Records with a 2027 publication year (Scopus 41, Web of Science 15) are
 online-first articles already available on the search date; they are
@@ -385,3 +394,4 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 0.2 | Known-item classification; PubMed string v1 adds MeSH terms | v0 missed a validation paper whose abstract does not name MRI |
 | 2026-11-03 | 0.3 | Scopus string: wildcards removed from quoted phrases | Scopus returned an error for `"…network*"`-style phrases |
 | 2026-11-03 | 0.4 | Dataset-name supplementary search replaces the Kaggle-only search; search log added | Main search missed a validation paper that names only “ADNI dataset” |
+| 2026-11-03 | 0.5 | IEEE Xplore: top 1,500 of 3,151 by relevance rank exported and screened | Export limited to 100 records per page; team decision; low expected impact (18% IEEE-unique) |
