@@ -1,0 +1,138 @@
+record_id,include,reason,uncertain,notes
+R00736-e2b4f4,0,publication,0,
+R01182-408611,0,input,0,"Primary input is EEG (recurrence-plot CNN); ""imaging features"" are not specified as structural MRI."
+R01334-1e4751,0,task,0,Segmentation only; no AD/MCI classification is reported.
+R01341-0b66a6,0,task,0,"Brain-age regression (MAE), not classification of AD/MCI.                                                                                                                                                                                                                                            
+                                                               "
+R01597-5fb2b7,1,,0,MRI + PET multimodal AD classification with CNN/transformer.  
+R05094-26b392,1,,0,"MRI + PET, deep network, AD stage classification."
+R05058-d7f8f6,1,,0,"MRI + CT, ResNet/EfficientNet, binary AD classification"
+R06701-e2ae7b,0,input,0,"fMRI only (plus snRNA); no structural MRI input.                                                                                                                                                                                                                                                     
+                                                           "
+R01100-6fcd3d,0,input,0, PET only (amyloid PET translation); no structural MRI. First failure is Q4.
+R00451-4a85a4,0,task,0,"MRI-based (SWI/phase) and deep learning, but it detects microbleeds, not AD/MCI classification.                                                                                                                                                                                                      
+                                                                                                     "
+R04346-caa6e1,1,,0,"MRI, UNet + MobileNetV2, binary AD classification"
+R02087-c07cdf,0,design,0,Meta-analysis; no model is trained or evaluated.
+R04354-5af42b,1,,0,"deep features with random-forest classifier and MRI Control/AD classification.                                                                                                                                                                                                             
+                                                                                         "
+R06076-72cc74,1,,0,"MRI, dual-attention ViT, multi-class AD stage diagnosis"
+R05594-df756a,1,,0,"MRI-derived video, CNN + LSTM/GRU, multi-class AD/PD/control (AD class included)"
+R05775-851cdb,1,,1,"Dementia-grade classification with an SE CNN; MRI-based. Flag uncertain because the copyright line suggests a Springer volume, and it's unclear whether that's LNCS/LNNS proceedings (include) or an edited-book chapter (exclude: publication) — per                                                
+     the guide, keep it in for full text. "
+R04178-00fa14,1,,0,"MRI (OASIS), 3D-CNN evaluated alongside classical ML, AD classification."
+R00943-1f57a8,0,input,0,Handwriting-derived images; no structural MRI.  
+R01466-d9506d,1,,0,"segmented MRI/GM, CNN, NC vs MCI vs AD"
+R03717-aaa16a,0,task,0,"Image registration only; no AD/MCI classification.                                                                                                                                                                                                                                                   
+                                                       "
+R06245-09f870,1,,0,"MRI, RegNet CNN, four-stage AD classification.                                                                                                                                                                                                                                             
+                                                      "
+R01557-666639,0,input,0,"DTI/lesion imaging only (post-stroke cognitive impairment, not AD/MCI). First failure is Q4.                                                                                                                                                                                                         
+                                                                                                 "
+R02670-f59a81,1,,0,"T1 MRI input (plus synthesized FDG-PET), GNN/MLP classifiers, AD/MCI/NC classification. "
+R05289-d9bbb5,1,,0,"MRI (Kaggle AD dataset), self-supervised ResNet-50, AD classification."
+R04116-f7a9d2,1,,0,"MRI, fused CNN/self-attention architectures, AD/MCI multi-class. "
+R01473-093709,0,input,0,PET-only modality; no structural MRI.
+R02568-724581,0,input,0,FDG PET only; no structural MRI. 
+R02636-7f370c,1,,0,"MRI, DenseNet, AD vs bvFTD vs healthy classification.                                                                                                                                                                                                                                      
+                                                                    "
+R03734-8e26af,0,input,0,PET-only denoising/reconstruction; no structural MRI input.
+R06093-843d21,1,,0,"MRI, hybrid CNN/graph/transformer, normal/MCI/AD classification.  "
+R06890-4e2ede,0,task,0,MRI–PET fusion only; no AD/MCI classification. 
+R02791-5424f0,0,design,0,"Review article; no model trained or evaluated.                                                                                                                                                                                                                                                       
+                                    "
+R03723-be8b16,0,task,0,Hippocampal segmentation/volume only; no AD/MCI classification. 
+R01686-26980b,0,task,0,"Brain-age regression only; no AD/MCI classification.                                                                                                                                                                                                                                                 
+                                                        "
+R01995-b5d375,1,,0,"MRI, ResNet152V2, AD vs healthy classification."
+R04343-97ba26,1,,0,"sMRI, 3D CNN + transformer, AD/MCI/NC classification. "
+R00967-881ccc,0,design,0,Association study; no model trained or evaluated.  
+R00247-fe060a,1,,1,"Structural connectome (MRI-derived) + CNN, AD vs DLB vs control. Flag uncertain because the connectome may come from diffusion rather than T1 structural MRI; full text settles it.                                                                                                                  
+                                                                                                                                                                               "
+R00609-0e4f47,1,,0,"MRI, 2D+3D deep models, MCI vs HC and MCI vs AD. "
+R02559-72819c,1,,1," MRI, deep features + RVFL classifier, AD/CN/MCI classification. Flag uncertain because the Springer copyright line doesn't make clear whether this is LNCS/LNNS proceedings (include) or an edited-book chapter (exclude: publication).                                                              
+                                                                                                                                          "
+R01792-49da3a,0,task,0, Brain-age gap modeling; no AD/MCI classification.
+R04297-1b296c,0,input,0,"Breast MRI free-text reports; not structural brain MRI. (Task would also fail: BI-RADS, not AD/MCI.)"
+R03963-9562b7,0,method,0,"SVM + Zernike moments; GAN is only augmentation, no deep classifier. (Task would also fail: VLOSLP, not AD/MCI.)                                                                                                                                                                                     
+                                                                                                 "
+R01864-c33fbe,0,method,0,SVM on NMF tensor-decomposition features; no deep neural network.
+R00934-8dd89a,1,,0,"T1 MRI, ResNet50/VGG16/Inception, multi-class AD stage classification.                                                                                                                                                                                                                     
+                                                                               "
+R03270-150dcf,0,task,0,WMH segmentation only; no AD/MCI classification.  
+R02994-26be55,0,input,0,fMRI-derived connectivity only; no structural MRI.  
+R00333-46acbf,0,design,0,Review/comparison of existing classification techniques; no new model trained or evaluated.  
+R00700-6db660,0,design,0,rs-fMRI group analysis; no model trained or evaluated. 
+R03981-17d662,1,,1,"MRI, transfer-learning deep model, AD stage classification. Uncertain only on whether the Springer Singapore volume is conference proceedings or an edited-book chapter.                                                                                                                             
+                                                                                                                                                                                    "
+R01065-6b24fd,0,publication,0,Retracted paper.
+R06860-d259e4,1,,0,CNN on neuroimaging for multi-class AD stage classification.  
+R06439-a33361,1,,0,"MRI, hybrid CNN/BiLSTM/ViT, includes AD classification.                                                                                                                                                                                                                                    
+                                                      "
+R01610-57faa4,1,,0,"T1 MRI, multiplane 2D CNNs, AD/MCI/NC classification.                                                                                                                                                                                                                                      
+                                                         "
+R04830-16ece0,0,method,0,"CNN only segments the hippocampus; classification is LR/SVM/RF/XGBoost on radiomic features, so no deep classifier"
+R02328-e3bef4,0,task,0,Hippocampus segmentation only; no AD/MCI classification. 
+R02157-050d9a,1,,0,"MRI (ADNI), deep learning, AD stage classification.                                                                                                                                                                                                                                        
+                                                          "
+R00383-7da952,0,input,0,Amyloid PET only; no structural MRI. 
+R04744-fab860,1,,0,"MRI, ViT + WGAN-GP, four-stage AD classification"
+R00896-4286e9,1,,0,"MRI (ADNI), fused deep CNNs, AD/MCI/NC classification. "
+R02786-fc6148,1,,0,"MRI, EfficientNetB3, AD detection."
+R01731-b55c4a,1,,0,"MRI, Transformer+CNN, AD classification"
+R03572-97a24a,0,input,0,"Inputs are lifestyle/tabular plus derived lesion markers, with DTI FA as the regression target; no structural MRI input. (Q6 would also fail: FA regression, not AD/MCI classification.) "
+R06209-3ae77c,1,,0,"structural MRI (OASIS-1), fine-tuned CNNs, AD stage classification.  "
+R01899-ed06dd,1,,0,"MRI, deep ResNet-18 features with MSVM classifier, AD/MCI classification (guide: deep features + learned classifier).                                                                                                                                                                      
+                                                                                                                  "
+R06173-0bccb1,1,,0,"MRI, deep denoising ensemble + VGG16, AD classification.                                                                                                                                                                                                                                   
+                                                                   "
+R03929-ed1ed4,1,,0,"T1 MRI, GoogLeNet deep features + VQC classifier, four-stage AD classification. "
+R00146-5bf203,1,,0,"MRI, CNN, control/early-MCI/late-MCI classification. "
+R05325-443344,1,,0,"radiomics morphological brain network (MRI-derived, plus DTI), GCN, early AD classification.  "
+R06605-f27bf9,1,,0,"MRI, tuned CNNs (DenseNet/MobileNetV2), four-class AD severity classification.                                                                                                                                                                                                             
+                                                                                             "
+R04868-b11fad,0,design,0,"Bibliometric analysis; no model trained or evaluated.                                                                                                                                                                                                                                                
+                                                           "
+R06671-251375,1,,0,federated deep learning with Alzheimer's MRI classification evaluated. 
+R04060-fac7ce,1,,0,"MRI-derived gray-matter networks, 1D CNN, AD vs CN classification."
+R01365-9cf34d,1,,0,"MRI, CNN variants, AD classification evaluated.                                                                                                                                                                                                                                            
+                                                              "
+R06019-6b80af,0,task,0,"Predicts continuous CDR-SB decline (regression), not AD/MCI class.                                                                                                                                                                                                                                   
+                                       "
+R06568-695b97,1,,0,"structural MRI + clinical biomarkers, CNN/transformer, four-stage AD classification.  "
+R00328-c3f049,0,design,0,"Group-level DTI/fMRI association analysis; no model trained or evaluated.                                                                                                                                                                                                                            
+                                                                "
+R06870-5fd929,1,,0,"structural MRI + PET, 3D/1D CNNs, AD/MCI/NC classification.                                                                                                                                                                                                                                
+                                                                           "
+R06736-c2a061,0,input,0,"Diffusion MRI-derived connectome; no structural MRI. (Q6 would also fail: age/MMSE regression, not classification.)  "
+R01106-0cac18,1,,0,"T1 MRI, U-net-style deep model, AD/NC/EMCI/LMCI classification. "
+R04150-e07e13,1,,0,"3D MRI (ADNI), attention CNN, AD classification.  "
+R00889-d98878,0,input,0,"Structural brain networks from diffusion MR imaging, not structural MRI.                                                                                                                                                                                                                             
+                                                                "
+R05785-893974,1,,0,"MRI, skull-stripping VAE + KAN deep classifier, AD diagnosis.                                                                                                                                                                                                                              
+                                                                            "
+R03320-2cee91,1,,0,"MRI, AlexNet transfer learning (SVM hybrid), multi-class AD stage classification."
+R00899-1b4bf2,1,,0,"MRI (ADNI), 3D CNN + ensemble, AD vs NC and sMCI vs pMCI.                                                                                                                                                                                                                                  
+                                                                          "
+R05663-b7832b,0,method,0,sMRI histogram/GLCM radiomics with classical ML; no deep neural network.  
+R04310-5b435d,0,task,0,"Brain-age regression only; no AD/MCI classification.                                                                                                                                                                                                                                                 
+                                                         "
+R00856-ab90c6,0,population,0,"AD mouse brains (MOST optical imaging), not human subjects.  "
+R04963-372a27,1,,0,"MRI, lightweight CNN, four-class dementia stage classification.                                                                                                                                                                                                                            
+                                                                                "
+R02876-09662d,1,,0,"OASIS MRI, 19-layer CNN, AD detection and stage classification.                                                                                                                                                                                                                            
+                                                                 "
+R05319-0f4a28,1,,0,"MRI, VGG16+ResNet50 hybrid, demented vs non-demented classification.                                                                                                                                                                                                                       
+                                                                                "
+R01034-31704a,1,,1,"PCA + CNN on ADNI volumetric data, MCI converters vs non-converters. Modality isn't stated (ADNI + volumetric implies MRI); include per guide and check at full text.  "
+R01453-56fa6a,1,,0,"DenseNet features + SNN/ELM/RVFL classifiers; brain-disease classification with AD as the target.                                                                                                                                                                                          
+                                                                                   "
+R05371-4a5459,1,,0,"MRI, optimized pretrained CNNs, AD detection. "
+R02710-41e312,0,input,0,EEG only; no structural MRI. 
+R00475-69252f,0,input,0,"FDG PET only; no structural MRI.                                                                                                                                                                                                                                                                     
+                                        "
+R06766-75a42f,0,design,0,Review article; no model trained or evaluated.  
+R00470-6eb22a,1,,0,"MRI, ResNet50-based hybrid CNN, four-stage AD classification.                                                                                                                                                                                                                              
+                                                                      "
+R01774-82d36f,1,,0,"MRI, CNN, four-stage AD classification.  "
+R04216-1fcabd,0,input,0,"Tau PET only, explicitly MR-free; no structural MRI.  "
