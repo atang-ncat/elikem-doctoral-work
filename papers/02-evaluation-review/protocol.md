@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** Draft v0.1, 2026-11-03. Not yet registered. To be registered on
+**Status.** Draft v0.2, 2026-11-03. Not yet registered. To be registered on
 OSF before any screening; every later change goes in the amendment log at the
 end of this file, dated, with its reason.
 
@@ -115,20 +115,26 @@ Free-text terms in titles and abstracts (and author keywords where the
 database supports it). No dataset names in the main search, so that dataset
 use is a finding, not a filter.
 
-**PubMed** (scoping version, 1,575 records on 2026-11-03):
+**PubMed** (pilot version v1, 1,748 records on 2026-11-03). Free text plus
+MeSH, because some abstracts never name the modality (e.g. “classify
+medical images”) while MEDLINE indexing does:
 
 ```
-(alzheimer*[tiab] OR dementia[tiab] OR "mild cognitive impairment"[tiab] OR MCI[tiab])
-AND (MRI[tiab] OR "magnetic resonance"[tiab] OR neuroimag*[tiab] OR sMRI[tiab])
+(alzheimer*[tiab] OR dementia[tiab] OR "mild cognitive impairment"[tiab] OR MCI[tiab]
+     OR "Alzheimer Disease"[mh])
+AND (MRI[tiab] OR "magnetic resonance"[tiab] OR neuroimag*[tiab] OR sMRI[tiab]
+     OR "Magnetic Resonance Imaging"[mh] OR "Neuroimaging"[mh])
 AND ("deep learning"[tiab] OR "convolutional neural network*"[tiab] OR CNN[tiab]
      OR "vision transformer*"[tiab] OR transformer*[tiab] OR "spiking neural"[tiab]
-     OR "neural network*"[tiab] OR "transfer learning"[tiab])
+     OR "neural network*"[tiab] OR "transfer learning"[tiab]
+     OR "Deep Learning"[mh] OR "Neural Networks, Computer"[mh])
 AND (classif*[tiab] OR diagnos*[tiab] OR detect*[tiab] OR staging[tiab] OR predict*[tiab])
 AND ("2018/01/01"[dp] : "2026/12/31"[dp])
 NOT (review[pt] OR "systematic review"[pt] OR editorial[pt] OR comment[pt])
 ```
 
-**Scopus:**
+**Scopus** (`TITLE-ABS-KEY` already includes indexed keywords such as
+EMTREE/MeSH terms):
 
 ```
 TITLE-ABS-KEY((alzheimer* OR dementia OR "mild cognitive impairment" OR mci)
@@ -160,6 +166,20 @@ in-scope papers are split at random into:
 The search must retrieve every validation paper that is indexed in the
 searched databases. Any miss is investigated and the strings revised before
 registration. Validation recall is reported.
+
+**Classification of the collection (2026-11-03):** `known_items.csv`. Of
+24 unique papers, 15 are in scope; 9 are excluded (4 reviews, kept for
+related work; 2 tabular-only Kaggle clinical datasets; 1 radiomics with
+classical ML; 1 fMRI-only; 1 preprint). Seed set, drawn at random (seed
+20261103): local IDs 4, 5, 24. Validation set: the other 12.
+
+**PubMed check (2026-11-03):** 7 of the 12 validation papers are indexed in
+PubMed (the other 5 are IEEE, Elsevier engineering, or Springer journals,
+which is why Scopus, Web of Science, and IEEE Xplore are searched). The
+free-text-only string (v0) retrieved 6 of 7. The miss (local ID 18, ERAN,
+*PLoS ONE* 2025) never says “MRI” in its abstract. Adding MeSH terms (v1)
+retrieved 7 of 7 for +7% records (1,629 → 1,748). Broadening to
+`image*[tiab]` gave no further gain for +28%, so it was rejected.
 
 ## 6. Study selection
 
@@ -334,3 +354,4 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | Date | Version | Change | Reason |
 |---|---|---|---|
 | 2026-11-03 | 0.1 | First draft | — |
+| 2026-11-03 | 0.2 | Known-item classification; PubMed string v1 adds MeSH terms | v0 missed a validation paper whose abstract does not name MRI |

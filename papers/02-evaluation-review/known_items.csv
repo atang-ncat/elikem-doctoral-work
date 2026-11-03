@@ -1,0 +1,25 @@
+local_id,title,year,doi,decision,reason,role
+3,A fine-tuned convolutional neural network model for accurate Alzheimer's disease classification,2025,10.1038/s41598-025-86635-2,include,CNN; MRI (Kaggle OASIS-derived images),validation
+4,DeepCurvMRI: Deep convolutional curvelet transform-based MRI approach for early detection of Alzheimer's disease,2023,10.1109/ACCESS.2023.3272482,include,CNN; MRI,seed
+5,ML-driven Alzheimer's disease prediction: A deep ensemble modeling approach,2025,10.1016/j.slast.2025.100298,include,"CNN ensemble; MRI (clinic data, Iraq)",seed
+6,Beyond accuracy: Explainable deep learning for Alzheimer's disease detection using structural MRI data,2025,10.3390/info16121058,include,CNN classifiers + interpretability; sMRI,validation
+8,Alzheimer's disease detection and classification using optimized neural network,2025,10.1016/j.compbiomed.2025.109810,include,RNN; MRI (ADNI),validation
+12,Towards practical Alzheimer's disease diagnosis: A lightweight and interpretable spiking neural model,2026,10.1016/j.bspc.2026.109595,include,SNN; MRI (ADNI),validation
+13,Automated classification of Alzheimer's disease and mild cognitive impairment using a single MRI and deep neural networks,2019,10.1016/j.nicl.2018.101645,include,"CNN; sMRI (ADNI, Milan); AD/MCI",validation
+14,Generalizable deep learning model for early Alzheimer's disease detection from structural MRIs,2022,10.1038/s41598-022-20674-x,include,3D CNN; sMRI; external validation,validation
+15,Deep transfer learning for Alzheimer neurological disorder detection,2021,10.1007/s11042-020-10331-8,include,CNN transfer learning; MRI (ADNI),validation
+18,Alzheimer's disease image classification based on enhanced residual attention network,2025,10.1371/journal.pone.0317376,include,CNN + attention; MRI (Kaggle image set),validation
+20,An efficient vision transformer for Alzheimer's disease classification using magnetic resonance images,2025,10.1016/j.bspc.2024.107263,include,ViT; MRI,validation
+21,Lightweight vision transformer with transfer learning for interpretable Alzheimer's disease severity assessment,2025,10.1038/s41598-025-28243-8,include,ViT + CNN; 2D MRI slices,validation
+22,An integrated deep learning model for early and multi-class diagnosis of Alzheimer's disease from MRI scans,2025,10.1038/s41598-025-01845-y,include,Segmentation + classification; MRI,validation
+24,An integrated predictive model for Alzheimer's disease progression from cognitively normal subjects using generated MRI and interpretable AI,2025,10.1038/s41598-025-13478-2,include,Transfer learning; MRI (ADNI); progression classification,seed
+25,Classification of Alzheimer's disease using deep convolutional spiking neural network,2021,10.1007/s11063-021-10514-w,include,Spiking CNN; MRI; AD/MCI/NC,validation
+1,"Deep learning in early Alzheimer's disease's detection: A comprehensive survey of classification, segmentation and feature extraction methods",,,exclude,review/survey (related work),related_work
+2,Explainable machine learning models for early Alzheimer's disease detection using multimodal clinical data,2025,10.1016/j.ijmedinf.2025.106093,exclude,"input: tabular clinical data (Kaggle), no MRI",
+7,Spiking neural networks for multimodal neuroimaging: A comprehensive review of current trends and the NeuCube brain-inspired architecture,2025,,exclude,review (related work),related_work
+9,Review of medical data analysis based on spiking neural networks,2023,,exclude,review (related work),related_work
+10,Alzheimer's disease detection using deep learning and machine learning: a review,,,exclude,review (related work),related_work
+11,MRI-based radiomics and volumetrics for predicting the onset of Alzheimer's disease with explainable machine learning,2026,,exclude,method: radiomics + classical ML (time-to-event); two near-identical PDF copies,
+16,Deep learning analysis of fMRI data for predicting Alzheimer's disease: A focus on convolutional neural networks and model interpretability,2024,10.1371/journal.pone.0312848,exclude,input: fMRI only,
+19,Assessing the efficacy of classical and deep neuroimaging biomarkers in early Alzheimer's disease diagnosis,2024,arXiv:2410.24002,exclude,publication: preprint (related work: classical vs deep features),related_work
+23,Enhancing Alzheimer's disease detection: An explainable machine learning approach with ensemble techniques,2025,10.1016/j.ibmed.2025.100240,exclude,"input: tabular clinical data (Kaggle), no MRI",

@@ -420,10 +420,11 @@ join.
    and rerun `src/preprocess.py`; run the LR grid on repeat 0. Commit the
    pre-registration (Data decisions, training budget, evaluation protocol)
    before any deep model is trained.
-5. Paper 2, in parallel with everything below: protocol drafted
-   (2026-11-03). Next: classify Elikem’s papers against the criteria, run
-   and tune the four searches, calibrate both screeners, register on OSF,
-   then screen.
+5. Paper 2, in parallel with everything below: protocol drafted, known
+   items classified, PubMed string validated (7/7 indexed validation papers),
+   ASReview LAB 3.0.8 installed (2026-11-03). Next: Scopus / Web of Science /
+   IEEE exports (institutional access), deduplication, calibration of both
+   screeners on 100 records, OSF registration, then screening.
 6. LaTeX skeletons for the three papers (results tables empty).
 7. Paper 1: train every model under both the leaked image split and the
    subject-grouped folds. Decide on the SNN (justify with measured cost, or
