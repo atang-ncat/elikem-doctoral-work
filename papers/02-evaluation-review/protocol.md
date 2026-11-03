@@ -162,12 +162,15 @@ Final strings are tuned in the pilot (§6.1) and frozen at registration.
 
 | Source | Search | Date | Shown by database | Exported | Unique in export |
 |---|---|---|---:|---:|---:|
-| Scopus | main | 2026-11-03 | *to record* | 5,840 | 5,838 |
-| Web of Science | main | 2026-11-03 | *to record* | 2,764 (4 batches) | 2,760 |
-| IEEE Xplore | main | 2026-11-03 | *to record* | 1,500 (15 × 100) | 1,500 |
-| All three | main, deduplicated (first pass, DOI or normalised title) | | | | ≈6,700 |
+| Scopus | main | 2026-11-03 | 5,840 | 5,840 | 5,838 |
+| Web of Science | main | 2026-11-03 | 2,761 (after year filter) | 2,764 (4 batches; cross-batch duplicates) | 2,760 |
+| IEEE Xplore | main | 2026-11-03 | 3,151 | 1,500 (first 15 pages by relevance): **incomplete**, re-export by year slices (2018–2023, 2024–2026) | 1,500 |
+| All three | main, deduplicated (first pass, DOI or normalised title; IEEE partial) | | | | ≈6,700 |
 | PubMed | main (v1) | *at export* | | | |
 | All | supplementary (dataset names) | *pending* | | | |
+
+A partial export is not screened: every record a search retrieves must be
+exported, and per-slice counts must sum to the displayed total.
 
 Records with a 2027 publication year (Scopus 41, Web of Science 15) are
 online-first articles already available on the search date; they are
