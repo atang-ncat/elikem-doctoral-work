@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** Draft v0.7, 2026-11-03. Not yet registered. To be registered on
+**Status.** Draft v0.8, 2026-11-03. Not yet registered. To be registered on
 OSF before any screening; every later change goes in the amendment log at the
 end of this file, dated, with its reason.
 
@@ -11,9 +11,13 @@ end of this file, dated, with its reason.
 
 | Role | Person |
 |---|---|
-| Primary screener and extractor | Elikem R. Des-Amekudi |
-| Second screener and extraction verifier | A. Tang |
-| Arbiter for unresolved disagreements | *To be named (advisor)* |
+| Sole reviewer: search, screening, full-text assessment, extraction, analysis | A. Tang |
+
+Screening and extraction are done by a single reviewer. Single-reviewer
+screening misses more eligible studies than dual screening, so the
+protocol adds the safeguards in §6–7 (test–retest calibration, liberal
+inclusion, delayed re-assessment of uncertain decisions, delayed
+re-extraction of a random 20%) and reports the design as a limitation.
 
 ---
 
@@ -199,8 +203,9 @@ eligible.
 
 ### 5.1 Search validation (known items)
 
-Elikem’s existing collection (`drive-folder/Alzheimer's ML lit review
-articles/`, about 24 unique papers) is first classified against §3. The
+The project’s existing literature collection (`drive-folder/Alzheimer's ML
+lit review articles/`, about 24 unique papers, assembled before this
+protocol) is first classified against §3. The
 in-scope papers are split at random into:
 
 - **Seed set** (3 papers): used as ASReview prior knowledge (§6.2);
@@ -238,9 +243,12 @@ retrieved 7 of 7 for +7% records (1,629 → 1,748). Broadening to
 2. Deduplicate by DOI, then by normalised title + year + first author;
    check borderline pairs by hand. Record counts per source and after
    deduplication.
-3. Both screeners independently label the same 100 random records against
-   §3. Cohen’s κ is computed. If κ < 0.6, the criteria wording is clarified
-   and a further 50 records are labelled. The final pilot κ is reported.
+3. **Test–retest calibration.** The reviewer labels 100 random records
+   against §3 (round 1), then labels the same 100 again in a different order
+   at least 7 days later without consulting round 1 (round 2). Intra-rater
+   Cohen’s κ is computed. If κ < 0.6, the disagreements are reviewed, the
+   criteria wording is clarified, and a further 50 records go through both
+   rounds. The final κ and the clarified wording are reported.
 
 ### 6.2 Title and abstract screening (ASReview LAB)
 
@@ -250,10 +258,11 @@ retrieved 7 of 7 for +7% records (1,629 → 1,748). Broadening to
   registration.
 - **Prior knowledge:** the 3 seed papers (§5.1), plus 3 clearly irrelevant
   records chosen at random from the pilot exclusions.
-- **Independent projects:** each screener runs their own ASReview project
-  on the same deduplicated file, blind to the other’s labels. Elikem
-  screens on their own machine; A. Tang on the project server. Project files
-  are exported and archived.
+- **One project:** the reviewer screens in a single ASReview project on
+  the project server (`asreview_lab.sh`). The project file is exported and
+  archived.
+- **Liberal inclusion:** a record is included for full text whenever
+  eligibility cannot be ruled out from the title and abstract.
 - **Stopping rule** (fixed in advance, following the logic of the SAFE
   procedure; Boetje & van de Schoot 2024):
   1. screen at least 10% of records; **and**
@@ -265,9 +274,8 @@ retrieved 7 of 7 for +7% records (1,629 → 1,748). Broadening to
 - **Simulation check (optional, before registration):** run ASReview
   simulation mode on the pilot labels to estimate how many records the rule
   needs.
-- **Reconciliation:** a record goes to full-text review if either screener
-  included it. Agreement (κ) is reported on records both screeners labelled.
-  Validation-set recall at the stopping point is reported.
+- **Reported:** records screened vs left unscreened at the stopping point,
+  and validation-set recall at the stopping point.
 
 ### 6.3 Sampling for full text
 
@@ -287,21 +295,21 @@ inconclusive, not as “no change”.
 
 ### 6.4 Full-text screening
 
-Both screeners independently assess each drawn full text against §3, with
-a single exclusion reason from a fixed list (wrong design, method, task,
-input, population, publication type, duplicate, not retrievable).
-Disagreements are discussed; unresolved cases go to the arbiter. κ is
-reported.
+The reviewer assesses each drawn full text against §3, with a single
+exclusion reason from a fixed list (wrong design, method, task, input,
+population, publication type, duplicate, not retrievable). Decisions the
+reviewer marks as uncertain are re-assessed at least 7 days later; the
+number of uncertain decisions and of changes on re-assessment is reported.
 
 ## 7. Data extraction
 
 ### 7.1 Procedure
 
-A form (§7.2) is piloted by both reviewers on 10 included papers,
-preferably from Elikem’s collection, and revised once. Elikem extracts all
-included studies. A. Tang independently double-extracts a random 20%;
-per-item agreement is reported. If agreement on the split-unit item (E8) is
-below κ 0.7, that item is double-extracted for all studies.
+The form (§7.2) is piloted on 10 papers from the known-item set and
+revised once. The reviewer extracts all included studies. A random 20% are
+re-extracted at least 14 days later without consulting the first
+extraction; per-item intra-rater agreement is reported. If agreement on the
+split-unit item (E8) is below κ 0.7, E8 is re-extracted for all studies.
 
 Authors are not contacted; only what is reported counts. “Not reported” is
 a valid value, not missing data.
@@ -331,7 +339,7 @@ a valid value, not missing data.
 **Leakage-risk rule (E17).** High: E8 is image/slice, or any E10 item is
 present. Low: E8 is subject *and* E9 is better than “stated only” *and* no
 E10 item is present. Unclear: everything else. The rule is applied
-mechanically from E8–E10; both reviewers check the borderline cases.
+mechanically from E8–E10; borderline cases are listed in a supplement.
 
 E1–E16 map onto the analysis and evaluation items of TRIPOD+AI (Collins et
 al. 2024). The mapping is reported in a supplementary table.
@@ -364,7 +372,7 @@ stopping rule, records screened vs not screened).
 
 Shared in this repository on publication: search strings with dates and
 counts, the deduplicated record file (identifiers only where licences
-require), both screeners’ ASReview exports, the sampling seed and draw
+require), the ASReview project export, the sampling seed and draw
 order, the extraction sheet, and analysis code.
 
 ## 10. Timeline (target)
@@ -374,9 +382,10 @@ order, the extraction sheet, and analysis code.
 | Pilot: search tuning, known-item check, calibration, ASReview simulation | 2 weeks |
 | OSF registration | — |
 | Final searches and deduplication | 1 week |
-| Title/abstract screening (both screeners, in parallel) | 4–6 weeks |
+| Calibration rounds 1 and 2 (≥ 7 days apart) | 1–2 weeks |
+| Title/abstract screening (single reviewer) | 5–8 weeks |
 | Full-text sampling and screening | 3–4 weeks |
-| Extraction (100 studies) and 20% double extraction | 2–3 weeks |
+| Extraction (100 studies) and 20% re-extraction after ≥ 14 days | 3–4 weeks |
 | Analysis and writing | 4 weeks |
 
 About 4–5 months in total, running alongside Paper 1. No GPU dependency.
@@ -414,5 +423,6 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 0.3 | Scopus string: wildcards removed from quoted phrases | Scopus returned an error for `"…network*"`-style phrases |
 | 2026-11-03 | 0.4 | Dataset-name supplementary search replaces the Kaggle-only search; search log added | Main search missed a validation paper that names only “ADNI dataset” |
 | 2026-11-03 | 0.5 | IEEE Xplore: top 1,500 of 3,151 by relevance rank exported and screened | Export limited to 100 records per page; team decision; low expected impact (18% IEEE-unique) |
+| 2026-11-03 | 0.8 | Single reviewer (A. Tang) for all stages; test–retest calibration, delayed re-assessment and re-extraction replace dual screening and double extraction | Team decision |
 | 2026-11-03 | 0.7 | Search completed and merged; PubMed used for scoping/validation only | Coverage by Scopus + Web of Science; 12/12 known-item recall |
 | 2026-11-03 | 0.6 | Full-text sample: 100 studies, 50 per period (2018–2020, 2021–2026), replacing 3 × 100 | Team decision on workload; keeps the before/after-Wen comparison |

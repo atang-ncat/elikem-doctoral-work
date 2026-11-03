@@ -361,14 +361,17 @@ dataset used, and do leakage-prone studies report higher accuracy? The
   supplementary search. PubMed scoping count: 1,575 records (2018–2026);
   expect ≈4,000–6,000 after deduplication across sources.
 - Screening in ASReview LAB (active learning) with a pre-registered
-  stopping rule. Two independent screeners: Elikem (primary) and A. Tang
-  (second, on the project server). Agreement reported.
-- Elikem’s existing ≈24 papers are not the sample. In-scope ones are split
-  into 3 ASReview seed papers and a held-out set that the search must
-  retrieve (known-item recall check).
+  stopping rule, by a single reviewer (A. Tang). Safeguards: test–retest
+  calibration on 100 records, liberal inclusion, delayed re-assessment of
+  uncertain full-text decisions; single-reviewer design reported as a
+  limitation.
+- The existing ≈24-paper collection is not the sample. In-scope papers are
+  split into 3 ASReview seed papers and a held-out set that the search must
+  retrieve (known-item recall check: 12/12 after merging).
 - Full text: random sample of 100 eligible studies, 50 from 2018–2020 and
   50 from 2021–2026 (before/after Wen et al. 2020).
-- Extraction form of 17 items mapped to TRIPOD+AI; 20% double extraction;
+- Extraction form of 17 items mapped to TRIPOD+AI; 20% re-extracted after
+  ≥ 14 days (intra-rater agreement);
   mechanical leakage-risk rule (low / high / unclear).
 - No meta-analysis of accuracy; proportions, trends, and the
   accuracy-vs-leakage-risk association.
@@ -462,7 +465,7 @@ join.
 
 1. Done (2026-11-02): demographics joined (`data/oasis_cross-sectional.csv`,
    Kaggle `jboysen/mri-and-alzheimers`); labels verified; age structure
-   confirmed. Remaining: settle Data decisions 2 and 8 with Elikem.
+   confirmed. Data decisions 2 and 8 settled 2026-11-02.
 2. Finish the Drive copy; rerun `src/build_inventory.py --data-dir` and check
    the hash matches the committed inventory.
 2b. Done (2026-11-02): fold files (`src/make_folds.py`) and non-imaging
@@ -475,11 +478,11 @@ join.
    and rerun `src/preprocess.py`; run the LR grid on repeat 0. Commit the
    pre-registration (Data decisions, training budget, evaluation protocol)
    before any deep model is trained.
-5. Paper 2, in parallel with everything below: protocol drafted, known
-   items classified, PubMed string validated (7/7 indexed validation papers),
-   ASReview LAB 3.0.8 installed (2026-11-03). Next: Scopus / Web of Science /
-   IEEE exports (institutional access), deduplication, calibration of both
-   screeners on 100 records, OSF registration, then screening.
+5. Paper 2, in parallel with everything below (single reviewer, A. Tang):
+   protocol v0.8; searches run, merged and deduplicated (6,894 records to
+   screen; 12/12 known-item recall); ASReview LAB 3.0.8 installed
+   (2026-11-03). Next: calibration round 1, round 2 ≥ 7 days later, OSF
+   registration, then screening.
 6. LaTeX skeletons for the three papers (results tables empty).
 7. Paper 1: train every model under both the leaked image split and the
    subject-grouped folds. Decide on the SNN (justify with measured cost, or

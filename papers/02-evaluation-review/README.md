@@ -7,11 +7,14 @@ early-stage reporting, external validation, and whether leakage-prone
 studies report higher accuracy.
 
 - Protocol: [`protocol.md`](protocol.md) (draft v0.1, not yet registered)
-- Screening: ASReview LAB 3.0.8, two independent screeners (Elikem,
-  A. Tang). Second screener runs [`asreview_lab.sh`](asreview_lab.sh) on
+- Reviewer: A. Tang (sole reviewer, all stages)
+- Screening: ASReview LAB 3.0.8 via [`asreview_lab.sh`](asreview_lab.sh) on
   the project server (localhost only; SSH tunnel to port 5000)
-- Known items: [`known_items.csv`](known_items.csv), Elikem’s collection
-  classified against the criteria (15 in scope: 3 seed, 12 validation)
+- Known items: [`known_items.csv`](known_items.csv), the existing
+  collection classified against the criteria (15 in scope: 3 seed,
+  12 validation)
+- Search and screening files: [`search/`](search/) (merge and file-building
+  scripts, PRISMA counts, known-item recall)
 - Seed and related-work notes: local Drive dump, `Papers comparison/`, and
   `../../legacy/manuscript_review.md`
 
