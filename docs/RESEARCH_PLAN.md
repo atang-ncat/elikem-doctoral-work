@@ -290,34 +290,44 @@ splitting and leakage in AD deep-learning papers up to ~2019. Generic PRISMA
 reviews of “deep learning for Alzheimer’s” also exist; copies are in the
 literature folder.
 
-**Question.** Since 2020, in Alzheimer’s MRI deep-learning papers, how is
-data split, how is early-stage (Very Mild / MCI) performance reported, and
-how often is a second dataset used, and did any of this improve after the
-leakage warnings?
+**Design (decided 2026-11-03).** Systematic methodological review
+(meta-research), PRISMA 2020, registered on OSF before screening. Full
+protocol: `papers/02-evaluation-review/protocol.md`.
 
-**Scope and method.** A review with search string, dates, inclusion rules,
-and a flow diagram, focused on evaluation practice:
+**Question.** In deep-learning classification of AD / MCI from structural
+MRI, 2018–2026: what share of studies split by subject, can that be
+verified, is very mild / MCI performance reported separately, is a second
+dataset used, and do leakage-prone studies report higher accuracy? The
+2018–2020 window overlaps Wen et al. (2020) for a before/after comparison.
 
-- slice split vs subject split (and whether the split is stated at all)
-- whether MCI / Very Mild is isolated from overall accuracy
-- external validation vs single-site OASIS/Kaggle numbers
-- papers built on the Kaggle OASIS and Kaggle ADNI-derived image releases,
-  named explicitly in the search strategy (this is where most inflated
-  numbers originate)
-- transformer and foundation-model papers as a separate stratum
+**Method in brief.**
 
-Use the seven-paper notes (`synthesis`, `contradiction_analysis`,
-`methodology_comparison`, `research_gaps`) and the draft manuscript’s §6.4–7
-(contradictions table, rigour scores, five gaps; see
-`legacy/manuscript_review.md`) as the seed set. Widen only along
-that question. The IEEE “Targeted publications” files are recommender
-printouts, not articles. The file `Alzheimer's ML lit review .docx` has no
-body text.
+- Sources: PubMed, Scopus, Web of Science, IEEE Xplore, plus a Kaggle
+  supplementary search. PubMed scoping count: 1,575 records (2018–2026);
+  expect ≈4,000–6,000 after deduplication across sources.
+- Screening in ASReview LAB (active learning) with a pre-registered
+  stopping rule. Two independent screeners: Elikem (primary) and A. Tang
+  (second, on the project server). Agreement reported.
+- Elikem’s existing ≈24 papers are not the sample. In-scope ones are split
+  into 3 ASReview seed papers and a held-out set that the search must
+  retrieve (known-item recall check).
+- Full text: stratified random sample of 100 eligible studies per period
+  (2018–2020, 2021–2023, 2024–2026) if inclusions exceed 300.
+- Extraction form of 17 items mapped to TRIPOD+AI; 20% double extraction;
+  mechanical leakage-risk rule (low / high / unclear).
+- No meta-analysis of accuracy; proportions, trends, and the
+  accuracy-vs-leakage-risk association.
+
+Seed and related-work material: the seven-paper notes (`synthesis`,
+`contradiction_analysis`, `methodology_comparison`, `research_gaps`) and the
+draft manuscript’s §6.4–7 (see `legacy/manuscript_review.md`). The IEEE
+“Targeted publications” files are recommender printouts, not articles. The
+file `Alzheimer's ML lit review .docx` has no body text.
 
 If the screening load is too large this year, publish the same argument as a
 critical review of 25–40 papers and do not call it systematic.
 
-This is the lowest-risk publication and does not wait on GPUs. Start it now.
+This is the lowest-risk publication and does not wait on GPUs.
 
 ### Paper 3 — Foundation-model features vs task-trained CNNs
 
@@ -410,7 +420,10 @@ join.
    and rerun `src/preprocess.py`; run the LR grid on repeat 0. Commit the
    pre-registration (Data decisions, training budget, evaluation protocol)
    before any deep model is trained.
-5. Start Paper 2 screening now, in parallel with everything below.
+5. Paper 2, in parallel with everything below: protocol drafted
+   (2026-11-03). Next: classify Elikem’s papers against the criteria, run
+   and tune the four searches, calibrate both screeners, register on OSF,
+   then screen.
 6. LaTeX skeletons for the three papers (results tables empty).
 7. Paper 1: train every model under both the leaked image split and the
    subject-grouped folds. Decide on the SNN (justify with measured cost, or

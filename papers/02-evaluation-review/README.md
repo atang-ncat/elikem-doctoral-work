@@ -1,13 +1,14 @@
 # Paper 2 — Evaluation review
 
-Narrow question: since 2020, how Alzheimer’s MRI deep-learning papers split
-data, report early-stage / MCI performance, and validate on a second
-dataset, and whether this improved after the leakage warnings (Wen et al.
-2020; Yagis et al. 2021).
+Systematic methodological review (PRISMA 2020, OSF-registered) of
+evaluation practice in deep-learning classification of Alzheimer’s disease
+and MCI from structural MRI, 2018–2026: split unit and its verifiability,
+early-stage reporting, external validation, and whether leakage-prone
+studies report higher accuracy.
 
-Not a generic systematic review of deep learning for Alzheimer’s. The search
-names the Kaggle OASIS and ADNI-derived image releases explicitly and treats
-transformer / foundation-model papers as a separate group.
+- Protocol: [`protocol.md`](protocol.md) (draft v0.1, not yet registered)
+- Screening: ASReview LAB, two independent screeners (Elikem, A. Tang)
+- Seed and related-work notes: local Drive dump, `Papers comparison/`, and
+  `../../legacy/manuscript_review.md`
 
-Seed notes live in the local Drive dump under `Papers comparison/`.
-Start now; this paper does not wait on GPUs.
+No GPU dependency; runs alongside Paper 1.
