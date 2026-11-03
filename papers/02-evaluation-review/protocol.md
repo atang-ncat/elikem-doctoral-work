@@ -4,9 +4,9 @@
 according to PRISMA 2020, with PRISMA-S for the search.
 
 **Status.** v1.2, frozen 2026-11-03 before screening by the git tag
-`prereg-paper2` (pushed to GitHub). OSF registration is deferred; when it is
-made, the registration states this tag and its date as the point the protocol
-was fixed. Every later change goes in the amendment log at the end of this
+`prereg-paper2` (pushed to GitHub). The review is not registered on OSF or
+PROSPERO; the tagged commit is the public record of the plan (PRISMA 2020
+item 24). Every later change goes in the amendment log at the end of this
 file, dated, with its reason.
 
 **Team.**
@@ -490,3 +490,4 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 1.0 | Calibration round 2 done by an independent second rater (Elikem) instead of a ≥ 7-day test–retest by the reviewer; κ is inter-rater; the second rater has no other role | Inter-rater agreement tests whether the criteria are applied reproducibly by someone else, and it can be run without the 7-day wait; screening remains single-reviewer |
 | 2026-11-03 | 1.1 | Executed Web of Science, IEEE Xplore and supplementary strings written out in full (IEEE string is shorter than the other databases'); deduplication rule described as implemented | Registration must show the exact strings; the earlier text said “the same blocks” for IEEE, which was inaccurate |
 | 2026-11-03 | 1.2 | Protocol frozen by git tag `prereg-paper2` before screening; OSF registration deferred | Allows screening to start now; the tag is a public, timestamped record of the plan |
+| 2026-11-03 | 1.3 | No OSF registration; the `prereg-paper2` tag is the record of the protocol | Team decision |

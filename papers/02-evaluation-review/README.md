@@ -7,8 +7,7 @@ early-stage reporting, external validation, and whether leakage-prone
 studies report higher accuracy.
 
 - Screening guide: [`screening_guide.md`](screening_guide.md) (criteria, borderline cases, calibration, random-sample procedure)
-- Protocol: [`protocol.md`](protocol.md) (v1.2, frozen by tag `prereg-paper2`; OSF registration deferred)
-- OSF registration text: [`osf_registration.md`](osf_registration.md) (field by field, for the Generalized Systematic Review Registration template)
+- Protocol: [`protocol.md`](protocol.md) (frozen by tag `prereg-paper2`; not registered on OSF)
 - Reviewer: A. Tang (sole reviewer, all stages)
 - Screening: random sample in a fixed, committed order
   (`search/screening_order.csv`) until 50 eligible studies per period,
