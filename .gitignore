@@ -49,3 +49,6 @@ Thumbs.db
 .idea/
 .vscode/
 data/oasis_longitudinal.csv
+
+# Paper 2: raw database exports (licence restricts redistribution of abstracts)
+papers/02-evaluation-review/search/raw/

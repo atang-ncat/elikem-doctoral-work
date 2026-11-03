@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** Draft v0.2, 2026-11-03. Not yet registered. To be registered on
+**Status.** Draft v0.4, 2026-11-03. Not yet registered. To be registered on
 OSF before any screening; every later change goes in the amendment log at the
 end of this file, dated, with its reason.
 
@@ -103,10 +103,13 @@ work section.
 One search date for all sources, recorded at run time. The search is rerun
 before submission, and new records go through the same screening.
 
-**Supplementary search.** Records mentioning “Kaggle” together with
-Alzheimer’s or dementia (PubMed: 42 records, 2018–2026) are retrieved
-separately and merged before deduplication, so that papers using the Kaggle
-releases are not missed when their abstracts do not say “MRI”.
+**Supplementary search (dataset names).** Some abstracts name the dataset
+(ADNI, OASIS, AIBL, Kaggle) but never the modality, so the imaging block
+misses them. A supplementary search per source requires a dataset name and
+excludes records that match the imaging block, so it returns only records
+the main search missed: condition AND (ADNI OR OASIS OR AIBL OR kaggle) AND
+method NOT imaging. PubMed: 43 additional records (2026-11-03). It replaces
+the earlier Kaggle-only supplementary search.
 
 ## 5. Search strategy
 
@@ -134,14 +137,15 @@ NOT (review[pt] OR "systematic review"[pt] OR editorial[pt] OR comment[pt])
 ```
 
 **Scopus** (`TITLE-ABS-KEY` already includes indexed keywords such as
-EMTREE/MeSH terms):
+EMTREE/MeSH terms). Scopus rejects wildcards inside quoted phrases; quoted
+phrases already match plurals, so they carry no `*`:
 
 ```
 TITLE-ABS-KEY((alzheimer* OR dementia OR "mild cognitive impairment" OR mci)
   AND (mri OR "magnetic resonance" OR neuroimag* OR smri)
-  AND ("deep learning" OR "convolutional neural network*" OR cnn
-       OR "vision transformer*" OR transformer* OR "spiking neural"
-       OR "neural network*" OR "transfer learning")
+  AND ("deep learning" OR "convolutional neural network" OR cnn
+       OR "vision transformer" OR transformer* OR "spiking neural"
+       OR "neural network" OR "transfer learning")
   AND (classif* OR diagnos* OR detect* OR staging OR predict*))
 AND PUBYEAR > 2017 AND (DOCTYPE(ar) OR DOCTYPE(cp)) AND LANGUAGE(english)
 ```
@@ -153,6 +157,21 @@ and Proceedings Paper, 2018–2026.
 2018–2026, journals and conferences.
 
 Final strings are tuned in the pilot (§6.1) and frozen at registration.
+
+### 5.0 Search log
+
+| Source | Search | Date | Shown by database | Exported | Unique in export |
+|---|---|---|---:|---:|---:|
+| Scopus | main | 2026-11-03 | *to record* | 5,840 | 5,838 |
+| Web of Science | main | 2026-11-03 | *to record* | 2,764 (4 batches) | 2,760 |
+| IEEE Xplore | main | 2026-11-03 | *to record* | 1,500 (15 × 100) | 1,500 |
+| All three | main, deduplicated (first pass, DOI or normalised title) | | | | ≈6,700 |
+| PubMed | main (v1) | *at export* | | | |
+| All | supplementary (dataset names) | *pending* | | | |
+
+Records with a 2027 publication year (Scopus 41, Web of Science 15) are
+online-first articles already available on the search date; they are
+eligible.
 
 ### 5.1 Search validation (known items)
 
@@ -172,6 +191,12 @@ registration. Validation recall is reported.
 related work; 2 tabular-only Kaggle clinical datasets; 1 radiomics with
 classical ML; 1 fMRI-only; 1 preprint). Seed set, drawn at random (seed
 20261103): local IDs 4, 5, 24. Validation set: the other 12.
+
+**Main-search check, Scopus + Web of Science + IEEE (2026-11-03):** 11 of
+12 validation papers retrieved. The miss (local ID 15, *Multimedia Tools
+and Applications* 2021) names only the “ADNI dataset” in its abstract and
+keywords, never MRI; this motivated the dataset-name supplementary search
+(§4).
 
 **PubMed check (2026-11-03):** 7 of the 12 validation papers are indexed in
 PubMed (the other 5 are IEEE, Elsevier engineering, or Springer journals,
@@ -355,3 +380,5 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 |---|---|---|---|
 | 2026-11-03 | 0.1 | First draft | — |
 | 2026-11-03 | 0.2 | Known-item classification; PubMed string v1 adds MeSH terms | v0 missed a validation paper whose abstract does not name MRI |
+| 2026-11-03 | 0.3 | Scopus string: wildcards removed from quoted phrases | Scopus returned an error for `"…network*"`-style phrases |
+| 2026-11-03 | 0.4 | Dataset-name supplementary search replaces the Kaggle-only search; search log added | Main search missed a validation paper that names only “ADNI dataset” |

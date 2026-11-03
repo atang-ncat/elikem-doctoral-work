@@ -10,4 +10,5 @@ set -euo pipefail
 VENV=/scratch2/atang/venvs/asreview-3.0.8
 export ASREVIEW_PATH=${ASREVIEW_PATH:-/scratch2/atang/asreview-projects}
 mkdir -p "$ASREVIEW_PATH"
+cd "$ASREVIEW_PATH"   # ASReview writes caches to the working directory
 exec "$VENV/bin/asreview" lab --host 127.0.0.1 --port "${PORT:-5000}" --no-browser "$@"
