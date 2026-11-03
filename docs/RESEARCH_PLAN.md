@@ -219,6 +219,61 @@ comparisons on that set are not separable.
 - **Pre-registration.** Commit this protocol, the aggregation rule, and the
   analysis plan to the repo before the first training run.
 
+## Paper 1 pre-registration (frozen 2026-11-03, git tag `prereg-paper1`)
+
+Everything above this point that concerns Paper 1 — data decisions,
+training budget, shared evaluation protocol — is frozen at this tag, before
+any main run. Later changes are listed in an amendment table here, dated,
+and reported in the paper.
+
+**Fixed inputs.**
+
+- Inventory `data/inventory/images.csv`, SHA-256 `636c2b88…031d57`.
+- Folds `data/folds/folds.csv` (5 × 5), SHA-256 `5bdc3d92…36b66a60`.
+- Learning rates `reports/lr_choice.json`, chosen on repeat 0 inner
+  validation only (`reports/lr_grid.csv`); everything else at
+  `src/train.py` defaults.
+- Models: ResNet18, DenseNet121, EfficientNet-B0, ViT-B/16 (ImageNet
+  weights). The SNN is not run: no measured-cost justification exists yet.
+- Runs: 4 models × 2 protocols (grouped, leaked) × 2 cohorts (age ≥ 60,
+  full) × 5 repeats × 5 folds = 400.
+
+**Primary cohort:** age ≥ 60. **Primary unit:** subject (mean logits).
+
+**Primary outcomes** (per model, subject level, mean over repeats with 95%
+bootstrap CI):
+
+1. Binary CDR 0 vs ≥ 0.5 AUC.
+2. 3-class (ND / VMD / MD) balanced accuracy.
+3. Very Mild recall.
+
+**Primary comparisons.**
+
+- **C1 (leakage):** leaked vs grouped, same model and cohort; reported as
+  the difference in each primary outcome and in image-level accuracy.
+- **C2 (added value of images):** each grouped model vs the age + nWBV +
+  eTIV baseline on the same folds (age ≥ 60: AUC 0.72, balanced accuracy
+  0.51, VMD recall 0.29), as a paired difference with a subject-level
+  bootstrap CI.
+- Differences between the four architectures are secondary and reported
+  without a winner unless a paired CI excludes zero.
+
+**Hypotheses.**
+
+- **H1.** The leaked protocol reports near-ceiling performance (image
+  accuracy > 0.95) for every model; the grouped protocol does not.
+- **H2.** In the age ≥ 60 cohort, no grouped image model exceeds the
+  age + nWBV + eTIV baseline AUC by a CI that excludes zero.
+- **H3.** Very Mild recall stays below 0.5 for every grouped model in the
+  age ≥ 60 cohort.
+
+These are predictions, not conclusions: the paper reports whichever way
+they come out.
+
+**Secondary (reported, not used for claims):** full cohort; ECE;
+majority-vote aggregation; macro-F1; per-architecture comparisons;
+Moderate case predictions.
+
 ## Three papers
 
 Keep three. Do not add a fourth until 1–3 exist.
