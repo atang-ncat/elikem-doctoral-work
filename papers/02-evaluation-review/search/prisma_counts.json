@@ -1,0 +1,37 @@
+{
+  "identified_per_source": {
+    "scopus": {
+      "files": 1,
+      "records": 5840
+    },
+    "web_of_science": {
+      "files": 4,
+      "records": 2764
+    },
+    "ieee_xplore": {
+      "files": 15,
+      "records": 1500
+    },
+    "supplementary_scopus": {
+      "files": 1,
+      "records": 221
+    },
+    "supplementary_web_of_science": {
+      "files": 1,
+      "records": 72
+    },
+    "supplementary_ieee_xplore": {
+      "files": 1,
+      "records": 42
+    }
+  },
+  "identified_total": 10439,
+  "duplicates_removed": 3543,
+  "unique_records": 6896,
+  "unique_added_by_supplementary_only": 217,
+  "unique_before_2018_flagged": 2,
+  "unique_without_abstract": 17,
+  "unique_without_doi": 107,
+  "ieee_identified_by_database": 3151,
+  "ieee_note": "top 1,500 of 3,151 by IEEE relevance rank exported (protocol v0.5 deviation)"
+}

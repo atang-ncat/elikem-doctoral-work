@@ -1,0 +1,16 @@
+local_id,role,doi,found,record_id,sources
+3,validation,10.1038/s41598-025-86635-2,1,R03920-5cb193,scopus;web_of_science
+4,seed,10.1109/ACCESS.2023.3272482,1,R02111-03c73d,ieee_xplore;scopus;web_of_science
+5,seed,10.1016/j.slast.2025.100298,1,R05005-89017a,scopus;web_of_science
+6,validation,10.3390/info16121058,1,R04284-1b5fcf,scopus;web_of_science
+8,validation,10.1016/j.compbiomed.2025.109810,1,R04007-ee4fee,scopus
+12,validation,10.1016/j.bspc.2026.109595,1,R06788-2d3466,scopus;web_of_science
+13,validation,10.1016/j.nicl.2018.101645,1,R00184-98da2e,scopus;web_of_science
+14,validation,10.1038/s41598-022-20674-x,1,R01509-f4d494,scopus;web_of_science
+15,validation,10.1007/s11042-020-10331-8,1,R00879-c626c8,supplementary_scopus;supplementary_web_of_science
+18,validation,10.1371/journal.pone.0317376,1,R04033-20ec12,scopus
+20,validation,10.1016/j.bspc.2024.107263,1,R04109-84da65,scopus;web_of_science
+21,validation,10.1038/s41598-025-28243-8,1,R04964-4abcb1,scopus;web_of_science
+22,validation,10.1038/s41598-025-01845-y,1,R04130-ffa96b,scopus;web_of_science
+24,seed,10.1038/s41598-025-13478-2,1,R04133-9ebbb6,scopus;web_of_science
+25,validation,10.1007/s11063-021-10514-w,1,R00801-52da64,scopus;web_of_science

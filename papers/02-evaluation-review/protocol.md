@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** Draft v0.6, 2026-11-03. Not yet registered. To be registered on
+**Status.** Draft v0.7, 2026-11-03. Not yet registered. To be registered on
 OSF before any screening; every later change goes in the amendment log at the
 end of this file, dated, with its reason.
 
@@ -165,9 +165,21 @@ Final strings are tuned in the pilot (§6.1) and frozen at registration.
 | Scopus | main | 2026-11-03 | 5,840 | 5,840 | 5,838 |
 | Web of Science | main | 2026-11-03 | 2,761 (after year filter) | 2,764 (4 batches; cross-batch duplicates) | 2,760 |
 | IEEE Xplore | main | 2026-11-03 | 3,151 | 1,500 (top 1,500 by IEEE relevance rank; deviation, see below) | 1,500 |
-| All three | main, deduplicated (first pass, DOI or normalised title; IEEE partial) | | | | ≈6,700 |
-| PubMed | main (v1) | *at export* | | | |
-| All | supplementary (dataset names) | *pending* | | | |
+| Scopus | supplementary | 2026-11-03 | 221 | 221 | |
+| Web of Science | supplementary | 2026-11-03 | 72 | 72 | |
+| IEEE Xplore | supplementary | 2026-11-03 | 42 | 42 | |
+| **All six exports** | merged, `search/merge.py` | | | **10,439** | **6,896** (3,543 duplicates removed) |
+
+Of the 6,896 unique records, 217 came only from the supplementary search;
+2 are dated before 2018 and are excluded before screening, leaving
+**6,894 records for title/abstract screening**
+(`search/prisma_counts.json`). PubMed was used for scoping and string
+validation only; its records are expected to be covered by Scopus and Web
+of Science (all 7 PubMed-indexed validation papers were retrieved there).
+
+**Known-item recall after merging: 12 of 12 validation papers**
+(`search/known_item_recall.csv`); local ID 15 was found only by the
+supplementary search.
 
 **Deviation: IEEE Xplore partial export (decided 2026-11-03).** IEEE
 returned 3,151 records; only the top 1,500 by IEEE’s relevance ranking were
@@ -402,4 +414,5 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 0.3 | Scopus string: wildcards removed from quoted phrases | Scopus returned an error for `"…network*"`-style phrases |
 | 2026-11-03 | 0.4 | Dataset-name supplementary search replaces the Kaggle-only search; search log added | Main search missed a validation paper that names only “ADNI dataset” |
 | 2026-11-03 | 0.5 | IEEE Xplore: top 1,500 of 3,151 by relevance rank exported and screened | Export limited to 100 records per page; team decision; low expected impact (18% IEEE-unique) |
+| 2026-11-03 | 0.7 | Search completed and merged; PubMed used for scoping/validation only | Coverage by Scopus + Web of Science; 12/12 known-item recall |
 | 2026-11-03 | 0.6 | Full-text sample: 100 studies, 50 per period (2018–2020, 2021–2026), replacing 3 × 100 | Team decision on workload; keeps the before/after-Wen comparison |
