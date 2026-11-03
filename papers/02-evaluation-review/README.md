@@ -7,7 +7,7 @@ early-stage reporting, external validation, and whether leakage-prone
 studies report higher accuracy.
 
 - Screening guide: [`screening_guide.md`](screening_guide.md) (criteria, borderline cases, ASReview set-up, stopping-rule tally)
-- Protocol: [`protocol.md`](protocol.md) (draft v0.1, not yet registered)
+- Protocol: [`protocol.md`](protocol.md) (draft v0.8, not yet registered)
 - Reviewer: A. Tang (sole reviewer, all stages)
 - Screening: ASReview LAB 3.0.8 via [`asreview_lab.sh`](asreview_lab.sh) on
   the project server (localhost only; SSH tunnel to port 5000)
