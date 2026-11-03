@@ -15,15 +15,15 @@ Done:
 - `baselines.py`: majority / age / age + nWBV + eTIV logistic regression,
   inner-CV tuning, both tasks and cohorts; writes `reports/baselines/`.
 
-Next modules:
+- `metrics.py`: subject-level metrics shared by baselines and image models.
+- `preprocess.py`: head crop, pad to square, 224 px, uint8 cache aligned
+  with the inventory (`data/processed/`, gitignored). Rerun to add images
+  that arrive later.
+- `data.py`: GPU-resident cache, grouped/leaked splits, inner validation,
+  subject-balanced sampling, GPU augmentation.
+- `train.py`: one model × one fold × protocol × cohort; early stopping on
+  inner subject-level macro-F1; writes `runs/` (gitignored). Refuses to run
+  on an incomplete cache unless `--allow-incomplete` (pilots only).
 
-- Subject-level image dataset and preprocessing (plan, Data decisions 3–10).
-- At evaluation, aggregate slice logits to one prediction per subject
-  (mean logits; majority vote as a sensitivity check), then compute
-  per-class metrics, macro-F1, balanced accuracy, bootstrap CIs over
-  subjects, and calibration.
-
-A slice-level `random_split` loader is kept only to reproduce the leaked
-protocol for Paper 1's comparison. It is never used for reported results.
-
-Training scripts come after the fold files exist and are committed.
+Next: a launcher that schedules all folds across the four GPUs, and an
+aggregator that turns `runs/` into report tables like `reports/baselines/`.

@@ -125,11 +125,11 @@ every model and paper.
 1. **Labels. Resolved.** Folder name is the label; it matches CDR for all
    347 subjects (Non-Demented = CDR 0 or not rated, Very Mild = 0.5,
    Mild = 1, Moderate = 2). No relabelling.
-2. **Unrated subjects. Open: decide with Elikem.** Recommended: primary
-   analysis on the age ≥ 60 cohort (85 CDR-0 Non-Demented, all rated), since
-   it is the clinically meaningful comparison; full released cohort (266
-   Non-Demented, 147 unrated) reported alongside as the literature’s
-   condition. Alternative: the reverse. Either way both are reported.
+2. **Cohorts. Decided 2026-11-02.** Models are trained and evaluated
+   separately in both cohorts (not trained on all and scored on a subset):
+   **age ≥ 60 is primary** (85 CDR-0 Non-Demented, all rated); the full
+   released cohort (266 Non-Demented, 147 unrated) is reported alongside as
+   the literature’s condition.
 3. **Grouping unit.** `OAS1_####`. `MR1` and `MR2` sessions and all repeat
    runs of a subject go to the same fold.
 4. **Subject weighting.** Training samples subjects, not images, so that
@@ -141,12 +141,16 @@ every model and paper.
    pad to square, then resize (224 for ImageNet backbones). No squashing.
 7. **Intensity.** Per-image z-score inside the head mask. Grayscale
    replicated to three channels for pretrained backbones.
-8. **Skull and position.** Primary analysis on the JPEGs as released (the
-   literature’s condition). Sensitivity analysis: brain-masked images, to
+8. **Skull and position. Decided 2026-11-02.** Primary analysis on the
+   JPEGs as released (the literature’s condition), with background outside
+   the head zeroed. Sensitivity analysis: brain-masked images, to
    test whether models depend on scalp, eyes, or head size. If OASIS-1
    volumes are used, take the skull-stripped, atlas-registered images from
    the same release.
 9. **Slices.** Primary: all 61 indices with subject-level aggregation.
+   Indices run from skull base (100) to near the vertex (160); in some
+   subjects the top slices contain almost no brain (e.g. `OAS1_0267`
+   slice 160) yet carry the subject’s label.
    Ablations: a fixed central band; and, with the volumes, slices chosen
    through the medial temporal lobe after registration.
 10. **Augmentation.** Small rotation, translation, and intensity jitter
@@ -162,10 +166,21 @@ every model and paper.
   inner-validation subject-level macro-F1 (patience 5). AdamW, cosine
   schedule; learning rate and weight decay chosen by a small grid in the
   inner split, identical grid for every model.
-- Runs: 4 deep models × 25 outer folds × 2 protocols = 200 training runs,
-  plus the SNN if kept, plus sensitivity runs. Estimate GPU-hours on one
-  fold of each model before committing to 5 × 5; if the budget does not
-  allow it, drop to 5 × 3 repeats and say so in the pre-registration.
+- Runs: 4 deep models × 25 outer folds × 2 protocols × 2 cohorts = 400
+  training runs, plus the SNN if kept, plus sensitivity runs.
+- **Pilot timing (2026-11-02, 4× RTX 6000 Ada, bf16, cache on GPU, full
+  cohort, 64 images per subject per epoch):** seconds per epoch — ResNet18
+  ≈3, DenseNet121 ≈10, EfficientNet-B0 ≈15, ViT-B/16 ≈24. Leaked epochs
+  (every training image) are ≈3–4× longer. Upper bound at 30 epochs with no
+  early stopping: ≈20 GPU-hours grouped + ≈60 leaked, i.e. about one day on
+  four GPUs. 5 × 5 repeats are affordable.
+- Learning-rate grid: {1e-4, 3e-4, 1e-3}, selected per model on the inner
+  validation sets of repeat 0 only, then fixed for all repeats.
+- **Pilot sanity check (pilot only, not results; Non-Demented download
+  incomplete, 3 epochs):** on one fold, ResNet18 under the leaked protocol
+  reached 99.3% image accuracy and 100% subject-level accuracy, with 234 of
+  236 test subjects also in training (reproducing the 99.4% run). The same
+  model under the grouped protocol reached ≈66% image accuracy.
 - Non-imaging baselines and Paper 3 linear probes are CPU-cheap; run them on
   every fold.
 
@@ -362,9 +377,12 @@ join.
    the hash matches the committed inventory.
 2b. Done (2026-11-02): fold files (`src/make_folds.py`) and non-imaging
    baselines (`src/baselines.py`, results above).
-3. Write the `src` subject-level image dataset and preprocessing
-   (Data decisions 3–10).
-4. Time one fold of each model; fix the repeat count and grid. Commit the
+3. Done (2026-11-02): image pipeline — `src/preprocess.py` (cache),
+   `src/data.py` (folds, sampling, augmentation), `src/train.py` (one model,
+   one fold, both protocols, both cohorts), `src/metrics.py` (shared with
+   the baselines).
+4. Done (2026-11-02): timing pilot (above). Remaining: finish the Drive copy
+   and rerun `src/preprocess.py`; run the LR grid on repeat 0. Commit the
    pre-registration (Data decisions, training budget, evaluation protocol)
    before any deep model is trained.
 5. Start Paper 2 screening now, in parallel with everything below.

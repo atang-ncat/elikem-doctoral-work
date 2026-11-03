@@ -33,12 +33,12 @@ import numpy as np
 import pandas as pd
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
-from scipy.stats import rankdata
 from sklearn.metrics import confusion_matrix
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from metrics import metrics
 from subjects import ROOT, load_subjects
 
 FOLDS = ROOT / "data" / "folds" / "folds.csv"
@@ -71,33 +71,6 @@ def make_model(name):
     inner = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
     return GridSearchCV(pipe, {"logisticregression__C": [0.01, 0.1, 1, 10, 100]},
                         scoring="f1_macro", cv=inner)
-
-
-def metrics(yi, prob, classes):
-    """yi: integer labels (index into classes); prob: (n, k) probabilities."""
-    k = len(classes)
-    pred = prob.argmax(1)
-    cm = np.bincount(yi * k + pred, minlength=k * k).reshape(k, k)
-    support, predicted, tp = cm.sum(1), cm.sum(0), np.diag(cm)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        recall = np.where(support > 0, tp / support, 0.0)
-        precision = np.where(predicted > 0, tp / predicted, 0.0)
-        f1 = np.where(precision + recall > 0, 2 * precision * recall / (precision + recall), 0.0)
-    m = {
-        "balanced_acc": recall[support > 0].mean(),
-        "macro_f1": f1.mean(),
-        "accuracy": tp.sum() / len(yi),
-    }
-    for c, r in zip(classes, recall):
-        m[f"recall_{c}"] = r
-    if k == 2:
-        pos = yi == 1
-        if pos.all() or not pos.any():
-            m["auc"] = np.nan
-        else:  # Mann-Whitney U, ties averaged
-            ranks = rankdata(prob[:, 1])
-            m["auc"] = (ranks[pos].sum() - pos.sum() * (pos.sum() + 1) / 2) / (pos.sum() * (~pos).sum())
-    return m
 
 
 def run(df, folds, model_name, task, cohort):
@@ -139,8 +112,7 @@ def run(df, folds, model_name, task, cohort):
         idx = rng.integers(0, len(yi), len(yi))
         boot.append(pd.DataFrame([metrics(yi[idx], p[idx], classes) for p in rep_probs]).mean())
     boot = pd.DataFrame(boot)
-    mean_prob = np.nanmean(np.stack(probs), axis=0)
-    ys, ps = y_all[scored].to_numpy(), mean_prob[scored.to_numpy()]
+    ys, ps = y_all[scored].to_numpy(), np.mean(np.stack(rep_probs), axis=0)
     rep = pd.DataFrame(per_repeat).drop(columns="repeat")
 
     rows = []
@@ -152,7 +124,7 @@ def run(df, folds, model_name, task, cohort):
     pred = np.asarray(classes)[ps.argmax(1)]
     cm = pd.DataFrame(confusion_matrix(ys, pred, labels=classes),
                       index=[f"true_{c}" for c in classes], columns=[f"pred_{c}" for c in classes])
-    oof = pd.DataFrame(mean_prob[scored.to_numpy()], columns=[f"p_{c}" for c in classes])
+    oof = pd.DataFrame(ps, columns=[f"p_{c}" for c in classes])
     oof.insert(0, "y", ys)
     oof.insert(0, "subject", df.loc[scored, "subject"].to_numpy())
     return rows, cm, oof, case_rows
