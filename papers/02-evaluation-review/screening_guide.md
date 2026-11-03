@@ -59,8 +59,12 @@ Use these exact words: `design`, `publication`, `population`, `input`,
 
 ## Calibration rounds (protocol §6.1)
 
-1. Fill in `search/processed/calibration_round1.csv`: `include (1/0)`, a
-   reason code when 0, `uncertain (1/0)`, and optional notes.
+1. Open `search/processed/calibration_round1.html` in Chrome (built by
+   `search/make_label_page.py round1`). Label each record: Include or
+   Exclude + reason, uncertain if needed. Keys: `I`/`E`, `1`–`6` for the
+   reason, `U`, arrow keys. Answers are kept while you work; **Save CSV**
+   downloads `calibration_round1_labels.csv` to `~/Downloads`.
+   (Alternative: fill in `calibration_round1.csv` in LibreOffice Calc.)
 2. Do not open round 1 again. At least 7 days later, fill in
    `calibration_round2.csv` (same records, different order).
 3. Tell Claude; κ is computed and any disagreements are reviewed against
