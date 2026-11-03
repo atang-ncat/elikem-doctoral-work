@@ -7,7 +7,7 @@ early-stage reporting, external validation, and whether leakage-prone
 studies report higher accuracy.
 
 - Screening guide: [`screening_guide.md`](screening_guide.md) (criteria, borderline cases, calibration, random-sample procedure)
-- Protocol: [`protocol.md`](protocol.md) (draft v0.9, not yet registered)
+- Protocol: [`protocol.md`](protocol.md) (draft v1.0, not yet registered)
 - Reviewer: A. Tang (sole reviewer, all stages)
 - Screening: random sample in a fixed, committed order
   (`search/screening_order.csv`) until 50 eligible studies per period,

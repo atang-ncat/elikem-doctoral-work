@@ -480,9 +480,10 @@ join.
    pre-registration (Data decisions, training budget, evaluation protocol)
    before any deep model is trained.
 5. Paper 2, in parallel with everything below (single reviewer, A. Tang):
-   protocol v0.9; searches merged (6,894 records); calibration round 1
-   done 2026-11-03; screening order fixed. Next: calibration round 2
-   (≥ 2026-11-10), OSF registration, then random-sample screening.
+   protocol v1.0; searches merged (6,894 records); calibration round 1
+   done 2026-11-03; screening order fixed. Next: calibration round 2 by
+   Elikem as independent second rater (calibration only), inter-rater κ,
+   OSF registration, then random-sample screening.
 6. LaTeX skeletons for the three papers (results tables empty).
 7. Paper 1: train every model under both the leaked image split and the
    subject-grouped folds. Decide on the SNN (justify with measured cost, or

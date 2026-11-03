@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** Draft v0.9, 2026-11-03. Not yet registered. To be registered on
+**Status.** Draft v1.0, 2026-11-03. Not yet registered. To be registered on
 OSF before any screening; every later change goes in the amendment log at the
 end of this file, dated, with its reason.
 
@@ -12,10 +12,12 @@ end of this file, dated, with its reason.
 | Role | Person |
 |---|---|
 | Sole reviewer: search, screening, full-text assessment, extraction, analysis | A. Tang |
+| Calibration rater (§6.1 round 2 only; no other role) | Elikem |
 
 Screening and extraction are done by a single reviewer. Single-reviewer
 screening misses more eligible studies than dual screening, so the
-protocol adds the safeguards in §6–7 (test–retest calibration, liberal
+protocol adds the safeguards in §6–7 (inter-rater calibration against an
+independent second rater, liberal
 inclusion, delayed re-assessment of uncertain decisions, delayed
 re-extraction of a random 20%) and reports the design as a limitation.
 
@@ -247,12 +249,19 @@ retrieved 7 of 7 for +7% records (1,629 → 1,748). Broadening to
 3. **Screening guide.** Decisions follow `screening_guide.md` (the §3
    criteria as six ordered questions, borderline rulings, reason codes).
    Rulings added during screening are logged there with dates.
-4. **Test–retest calibration.** The reviewer labels 100 random records
-   against §3 (round 1), then labels the same 100 again in a different order
-   at least 7 days later without consulting round 1 (round 2). Intra-rater
-   Cohen’s κ is computed. If κ < 0.6, the disagreements are reviewed, the
-   criteria wording is clarified, and a further 50 records go through both
-   rounds. The final κ and the clarified wording are reported.
+4. **Inter-rater calibration.** The reviewer labels 100 random records
+   against §3 (round 1). A second rater (Elikem, calibration only) labels the
+   same 100 records independently, in a different order, using only
+   `screening_guide.md` and the labelling page (round 2): no access to the
+   round 1 labels and no discussion of records until both rounds are
+   submitted. Cohen’s κ between the two raters is computed on
+   include/exclude, with raw agreement and agreement on exclusion reasons
+   reported alongside. Disagreements are then discussed and resolved
+   against §3; any clarification is added to the guide (dated) before
+   screening starts. If κ < 0.6, a further 50 records go through both
+   raters after the clarification. The second rater takes no part in
+   screening, full-text assessment, or extraction. The final κ and the
+   clarified wording are reported.
 
 ### 6.2 Random-sample screening (title/abstract, then full text)
 
@@ -383,7 +392,7 @@ order, the extraction sheet, and analysis code.
 | Pilot: search tuning, known-item check | 2 weeks |
 | OSF registration | — |
 | Final searches and deduplication | 1 week |
-| Calibration rounds 1 and 2 (≥ 7 days apart) | 1–2 weeks |
+| Calibration rounds 1 (reviewer) and 2 (second rater) | 1 week |
 | Random-sample screening, title/abstract and full text (≈270 records, ≈130 full texts) | 3–4 weeks |
 | Extraction (100 studies) and 20% re-extraction after ≥ 14 days | 3–4 weeks |
 | Analysis and writing | 4 weeks |
@@ -416,6 +425,7 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 0.3 | Scopus string: wildcards removed from quoted phrases | Scopus returned an error for `"…network*"`-style phrases |
 | 2026-11-03 | 0.4 | Dataset-name supplementary search replaces the Kaggle-only search; search log added | Main search missed a validation paper that names only “ADNI dataset” |
 | 2026-11-03 | 0.5 | IEEE Xplore: top 1,500 of 3,151 by relevance rank exported and screened | Export limited to 100 records per page; team decision; low expected impact (18% IEEE-unique) |
+| 2026-11-03 | 1.0 | Calibration round 2 done by an independent second rater (Elikem) instead of a ≥ 7-day test–retest by the reviewer; κ is inter-rater; the second rater has no other role | Inter-rater agreement tests whether the criteria are applied reproducibly by someone else, and it can be run without the 7-day wait; screening remains single-reviewer |
 | 2026-11-03 | 0.9 | Random-sample screening in a fixed order until 50 eligible per stratum replaces full ASReview screening; calibration records excluded from the frame | Calibration showed 56% title/abstract inclusion, so active learning would require screening most of 6,894 records; the analysis needs only a random sample of eligible studies |
 | 2026-11-03 | 0.8 | Single reviewer (A. Tang) for all stages; test–retest calibration, delayed re-assessment and re-extraction replace dual screening and double extraction | Team decision |
 | 2026-11-03 | 0.7 | Search completed and merged; PubMed used for scoping/validation only | Coverage by Scopus + Web of Science; 12/12 known-item recall |

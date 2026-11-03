@@ -1,6 +1,6 @@
 # Screening guide (title and abstract)
 
-Companion to `protocol.md` §3 and §6. Version 2, 2026-11-03 (random-sample screening). If a case comes
+Companion to `protocol.md` §3 and §6. Version 3, 2026-11-03 (inter-rater calibration). If a case comes
 up that this guide does not settle, decide it, write the ruling under
 “Rulings added during screening” with the record ID, and apply it the same
 way from then on.
@@ -59,17 +59,22 @@ Use these exact words: `design`, `publication`, `population`, `input`,
 
 ## Calibration rounds (protocol §6.1)
 
-1. Open `search/processed/calibration_round1.html` in Chrome (built by
-   `search/make_label_page.py round1`). Label each record: Include or
-   Exclude + reason, uncertain if needed. Keys: `I`/`E`, `1`–`6` for the
-   reason, `U`, arrow keys. Answers are kept while you work; **Save CSV**
-   downloads `calibration_round1_labels.csv` to `~/Downloads`.
-   (Alternative: fill in `calibration_round1.csv` in LibreOffice Calc.)
-2. Do not open round 1 again. At least 7 days later, fill in
-   `calibration_round2.csv` (same records, different order).
-3. Tell Claude; κ is computed and any disagreements are reviewed against
-   this guide. Clarifications go into the guide (new version, dated)
-   before the main screening starts.
+1. **Round 1 (A. Tang, done 2026-11-03).** Labelled in
+   `search/processed/calibration_round1.html` (built by
+   `search/make_label_page.py round1`). Keys: `I`/`E`, `1`–`6` for the
+   reason, `U`, arrow keys. **Save CSV** downloads
+   `calibration_round1_labels.csv`.
+2. **Round 2 (second rater, Elikem, calibration only).** Elikem receives two files:
+   this guide and `search/processed/calibration_round2.html` (same 100
+   records, different order; self-contained, works offline in Chrome or
+   Firefox). Elikem labels independently: no access to round 1, no discussion
+   of records until both rounds are in. **Save CSV** downloads
+   `calibration_round2_labels.csv`, which Elikem sends back. The page embeds
+   abstracts: share it only within the team, not publicly.
+3. Tell Claude; inter-rater κ is computed and every disagreement is
+   listed. Discuss them against §3; clarifications go into this guide
+   (new version, dated) before the main screening starts. If κ < 0.6,
+   50 more records go through both raters.
 
 ## Main screening: random sample in a fixed order (protocol §6.2)
 
