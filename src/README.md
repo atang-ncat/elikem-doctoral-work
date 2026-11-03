@@ -25,5 +25,13 @@ Done:
   inner subject-level macro-F1; writes `runs/` (gitignored). Refuses to run
   on an incomplete cache unless `--allow-incomplete` (pilots only).
 
-Next: a launcher that schedules all folds across the four GPUs, and an
-aggregator that turns `runs/` into report tables like `reports/baselines/`.
+- `launch.py`: queues jobs across GPUs (2 per GPU by default), skips
+  finished runs. `--stage grid` (repeat 0, LR grid, grouped) then
+  `--stage main` (all models × protocols × cohorts × 5 repeats × 5 folds).
+- `aggregate.py`: `--grid` picks LR per model × cohort from inner-validation
+  macro-F1 only (`reports/lr_choice.json`); default mode pools each
+  repeat's out-of-fold slice logits per subject and writes
+  `reports/models/` next to the baseline.
+
+Order: `preprocess.py` → `launch.py --stage grid` → `aggregate.py --grid`
+→ commit the pre-registration → `launch.py --stage main` → `aggregate.py`.
