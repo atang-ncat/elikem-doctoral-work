@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** Draft v0.5, 2026-11-03. Not yet registered. To be registered on
+**Status.** Draft v0.6, 2026-11-03. Not yet registered. To be registered on
 OSF before any screening; every later change goes in the amendment log at the
 end of this file, dated, with its reason.
 
@@ -259,13 +259,19 @@ retrieved 7 of 7 for +7% records (1,629 → 1,748). Broadening to
 
 ### 6.3 Sampling for full text
 
-If more than 300 records are included at title/abstract, a random sample
-is drawn, stratified by publication period (2018–2020, 2021–2023,
-2024–2026), with equal targets of 100 *eligible* studies per stratum.
-Records are drawn in random order (seed fixed and reported) and full-text
-screened until each target is reached. Excluded full texts in this process
-are counted with reasons. If a stratum has fewer than 100 eligible studies,
-all of them are included.
+A random sample of **100 eligible studies** is drawn from the
+title/abstract inclusions, stratified by publication period: **50 from
+2018–2020** (the window audited by Wen et al. 2020) and **50 from
+2021–2026**. Records are drawn in random order within each stratum (seed
+fixed and reported) and full-text screened until each target of 50
+*eligible* studies is reached. Full texts excluded in this process are
+counted with reasons. If a stratum has fewer than 50 eligible studies, all
+of them are included.
+
+Precision at this size: about ±10 percentage points for a pooled
+proportion, about ±14 per stratum; a between-period difference of roughly
+20 points or more is detectable. Smaller changes are reported as
+inconclusive, not as “no change”.
 
 ### 6.4 Full-text screening
 
@@ -329,8 +335,9 @@ al. 2024). The mapping is reported in a supplementary table.
   difference with a bootstrap CI. Secondary: linear regression of accuracy
   on E17, adjusted for dataset family (ADNI / OASIS / Kaggle / other) and
   input type (2D / 3D).
-- **RQ6:** the RQ1–RQ4 proportions by period, and logistic regression on
-  publication year. Kaggle-based studies are compared with the rest.
+- **RQ6:** the RQ1–RQ4 proportions in 2018–2020 vs 2021–2026, as risk
+  differences with 95% CIs. Within-period year trends are descriptive only.
+  Kaggle-based studies are compared with the rest.
 - **No meta-analysis of accuracy.** Tasks, datasets, and splits are too
   heterogeneous, and the review’s claim is that many reported accuracies are
   not comparable estimates in the first place.
@@ -357,7 +364,7 @@ order, the extraction sheet, and analysis code.
 | Final searches and deduplication | 1 week |
 | Title/abstract screening (both screeners, in parallel) | 4–6 weeks |
 | Full-text sampling and screening | 3–4 weeks |
-| Extraction and 20% double extraction | 4–6 weeks |
+| Extraction (100 studies) and 20% double extraction | 2–3 weeks |
 | Analysis and writing | 4 weeks |
 
 About 4–5 months in total, running alongside Paper 1. No GPU dependency.
@@ -395,3 +402,4 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 0.3 | Scopus string: wildcards removed from quoted phrases | Scopus returned an error for `"…network*"`-style phrases |
 | 2026-11-03 | 0.4 | Dataset-name supplementary search replaces the Kaggle-only search; search log added | Main search missed a validation paper that names only “ADNI dataset” |
 | 2026-11-03 | 0.5 | IEEE Xplore: top 1,500 of 3,151 by relevance rank exported and screened | Export limited to 100 records per page; team decision; low expected impact (18% IEEE-unique) |
+| 2026-11-03 | 0.6 | Full-text sample: 100 studies, 50 per period (2018–2020, 2021–2026), replacing 3 × 100 | Team decision on workload; keeps the before/after-Wen comparison |

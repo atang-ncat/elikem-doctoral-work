@@ -366,8 +366,8 @@ dataset used, and do leakage-prone studies report higher accuracy? The
 - Elikem’s existing ≈24 papers are not the sample. In-scope ones are split
   into 3 ASReview seed papers and a held-out set that the search must
   retrieve (known-item recall check).
-- Full text: stratified random sample of 100 eligible studies per period
-  (2018–2020, 2021–2023, 2024–2026) if inclusions exceed 300.
+- Full text: random sample of 100 eligible studies, 50 from 2018–2020 and
+  50 from 2021–2026 (before/after Wen et al. 2020).
 - Extraction form of 17 items mapped to TRIPOD+AI; 20% double extraction;
   mechanical leakage-risk rule (low / high / unclear).
 - No meta-analysis of accuracy; proportions, trends, and the
