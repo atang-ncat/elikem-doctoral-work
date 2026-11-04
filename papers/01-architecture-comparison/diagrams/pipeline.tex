@@ -1,0 +1,39 @@
+% Methodology pipeline (overview figure)
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize, node distance=5mm and 6mm,
+  box/.style={draw=ink2, rounded corners=2pt, fill=#1, align=center, inner sep=4pt,
+              minimum height=13mm, text width=26mm,
+              execute at begin node={\hyphenpenalty10000\relax\exhyphenpenalty10000\relax}},
+  box/.default=white,
+  arr/.style={-{Stealth[length=2mm]}, draw=ink2, line width=0.6pt},
+  stage/.style={font=\sffamily\scriptsize\bfseries, text=ink2}]
+  % row 1: data preparation
+  \node[box=paper] (data) {OASIS-1 slice release\\347 participants\\86{,}437 slices};
+  \node[box=paper, right=of data] (inv) {Label check\\folder vs.\ CDR;\\join age, nWBV, eTIV};
+  \node[box=paper, right=of inv] (coh) {Two cohorts\\full ($n{=}347$)\\age $\geq$60 ($n{=}166$)};
+  \node[box=paper, right=of coh] (pre) {Preprocessing\\mask, crop, pad,\\$224^2$, $z$-score};
+  \node[stage, above=1mm of data.north west, anchor=south west] {1\quad DATA};
+  % row 2: protocols, training, scoring
+  \node[box=leak, below=14mm of data, minimum height=9mm] (leak) {\textbf{Image-level split}\\leaked control};
+  \node[box=group, below=2mm of leak, minimum height=9mm] (grp) {\textbf{Subject-grouped}\\5$\times$5 repeated CV};
+  \node[box, right=of $(leak.east)!0.5!(grp.east)$, anchor=west] (mod) {4 backbones\\$\times$ 2 protocols $\times$\\2 cohorts $\times$ 25 folds\\= 400 runs};
+  \node[box, right=of mod] (agg) {Participant score\\mean slice logit\\$\to$ softmax};
+  \node[box, right=of agg] (eval) {Primary outcomes\\AUC, balanced acc.,\\Very Mild recall};
+  \node[stage, above=1mm of leak.north west, anchor=south west] {2\quad PROTOCOLS, MODELS, SCORING};
+  % row 3: comparison
+  \node[box=paper, below=8mm of eval, text width=30mm] (base) {Baseline, same folds\\logistic regression on\\age, nWBV, eTIV};
+  \node[box=white, left=of base, text width=55mm] (cmp) {Paired bootstrap over participants\\C1: leaked $-$ grouped\qquad C2: image $-$ baseline};
+  \node[box=paper, left=of cmp, text width=26mm] (prereg) {Fixed in advance\\tag \texttt{prereg-paper1}};
+  \draw[arr] (data) -- (inv);
+  \draw[arr] (inv) -- (coh);
+  \draw[arr] (coh) -- (pre);
+  \draw[arr] (pre.south) -- ++(0,-5mm) -| ([xshift=-4mm]leak.west) |- (leak.west);
+  \draw[arr] ([xshift=-4mm]leak.west) |- (grp.west);
+  \draw[arr] (leak.east) -- (mod.west |- leak.east);
+  \draw[arr] (grp.east) -- (mod.west |- grp.east);
+  \draw[arr] (mod) -- (agg);
+  \draw[arr] (agg) -- (eval);
+  \draw[arr] (eval.south) -- ++(0,-2mm) -| ([xshift=10mm]cmp.north);
+  \draw[arr] (base) -- (cmp);
+  \draw[arr, dashed] (prereg) -- (cmp);
+\end{tikzpicture}

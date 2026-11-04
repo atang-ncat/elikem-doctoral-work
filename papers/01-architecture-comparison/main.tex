@@ -1,31 +1,41 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
-\usepackage{amsmath}
+\usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{siunitx}
+\usepackage{float}
+\usepackage{array}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,decorations.pathreplacing,calc}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-\sisetup{detect-all}
 
-% Every number in this file comes from reports/ at commit noted in
-% papers/01-architecture-comparison/README.md. Do not edit numbers by hand:
-% rerun src/aggregate.py, src/paired.py, src/secondary.py.
+% Diagram colours (same palette as the data figures)
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{paper}{HTML}{F4F3EF}
+\definecolor{group}{HTML}{DCEBFB}
+\definecolor{leak}{HTML}{FCE3D8}
+\definecolor{groupfill}{HTML}{2A78D6}
+\definecolor{leakfill}{HTML}{EB6834}
 
-\title{Slice leakage and age explain reported deep-learning performance on
-OASIS-1 dementia staging: a pre-registered comparison of four architectures}
+% Every number in this file comes from reports/ (src/aggregate.py,
+% src/paired.py, src/secondary.py). Do not edit numbers by hand.
 
-% TODO confirm author list, order, and affiliations (taken from the earlier
-% Word draft, plus A. Tang).
-\author{Elikem R. Des-Amekudi$^{1}$ \and A. Tang$^{1}$ \and Jim Appiah$^{2}$
-\and Ahmed A. Ahmed$^{3}$ \and Ava Cherry$^{4}$ \and AKM Islam$^{5}$\\[4pt]
-\small $^{1}$North Carolina Agricultural and Technical State University,
-Greensboro, NC, USA\\
+\title{Leakage, Age, and the Early-Stage Ceiling: A Pre-registered
+Evaluation of Deep Networks for Dementia Staging on OASIS-1 MRI}
+
+% TODO confirm author list, order, and affiliations (from the earlier Word
+% draft, plus A. Tang).
+\author{Elikem R. Des-Amekudi$^{1}$, Andrews Tang$^{1}$, Jim Appiah$^{2}$,\\
+Ahmed A. Ahmed$^{3}$, Ava Cherry$^{4}$, AKM Islam$^{5}$\\[4pt]
+\small $^{1}$Computational Data Science and Engineering, North Carolina A\&T
+State University, Greensboro, NC, USA\\
 \small $^{2}$Department of Computational Data Science and Engineering, Wake
 Forest University \todo{check}\\
 \small $^{3,4,5}$\todo{affiliations}}
@@ -36,135 +46,389 @@ Forest University \todo{check}\\
 \maketitle
 
 \begin{abstract}
-\noindent\textbf{Background.} Deep networks trained on the public OASIS-1
-MRI slice release are often reported to stage dementia with 95--100\%
-accuracy, including for Very Mild dementia (CDR~0.5). Two features of
-the data could explain such results without any learned disease signal:
-slices of one person appear in both training and test sets when images are
-split at random, and the Non-Demented class contains almost all of the
-young participants.
-
-\textbf{Methods.} We trained ResNet18, DenseNet121, EfficientNet-B0 and
-ViT-B/16 on 86,437 axial slices from 347 participants under two protocols
-with identical preprocessing and budget: an image-level random split (the
-protocol of earlier work on these files) and subject-grouped,
-stratified 5$\times$5 repeated cross-validation. Both protocols were
-run in the full cohort and in participants aged 60 or over, the
-pre-registered primary cohort, giving 400 training runs. Predictions were
-averaged per participant. The primary outcomes were binary CDR~0 vs
-$\geq$0.5 AUC, three-class balanced accuracy and Very Mild recall.
-The image models were compared with a logistic regression on age,
-normalised whole-brain volume and estimated intracranial volume, fitted on
-the same folds. Analysis plan and hypotheses were fixed in a tagged commit
-before the main runs.
-
-\textbf{Results.} With the image-level split every model reached 96--99\%
-image accuracy and perfect participant-level three-class balanced
-accuracy. With subject-grouped splits, image accuracy fell to 49--52\% in
-the age~$\geq$60 cohort; three-class balanced accuracy was 0.41--0.45 and
-AUC 0.65--0.66. No image model reached the three-variable baseline
-(AUC 0.72): the paired AUC difference was $-0.06$ to $-0.08$, with the
-95\% interval below zero for three of the four architectures. Very Mild
-recall was 0.38--0.42 for every model. It exceeded the baseline's recall
-of 0.29, but at the cost of overall balanced accuracy. In the full cohort the
-baseline matched or exceeded every image model.
-
-\textbf{Conclusions.} Near-perfect accuracy on these files is a property of
-the split, not of the networks. Once participants are kept apart and age is
-controlled, 2D slice classifiers from four architecture families do not
-add to age and two global volumes, and Very Mild dementia remains
-undetected in more than half of cases.
+Deep networks trained on the public OASIS-1 MRI slice release are routinely
+reported to stage dementia with 95--100\% accuracy---including for Very Mild
+dementia (CDR~0.5), the stage at which detection matters most. Two features
+of these files could produce such numbers without any learned disease
+signal: random image splits place near-identical slices of the same person
+on both sides of the split, and almost every young participant is filed as
+Non-Demented. In this work, we separate these effects from the contribution
+of the images themselves. We train ResNet18, DenseNet121, EfficientNet-B0
+and ViT-B/16 on 86,437 axial slices from 347 participants under two
+protocols that differ only in how the data are split---an image-level
+random split, as used in earlier work on these files, and subject-grouped
+5$\times$5 repeated cross-validation---in the full cohort and in
+participants aged 60 or over, for 400 training runs in total. Predictions
+are scored per participant and compared, on the same folds, with a logistic
+regression on age, normalised whole-brain volume and intracranial volume.
+The analysis plan and three hypotheses were frozen in a tagged commit before
+any main run. Under the image-level split, every model reaches 96--99\%
+image accuracy and perfect participant-level balanced accuracy. Under
+subject-grouped splits in the age~$\geq$60 cohort, image accuracy falls to
+49--52\%, AUC to 0.65--0.66, and no architecture reaches the three-variable
+baseline (AUC 0.72; paired difference $-0.06$ to $-0.08$, interval below
+zero for three of four models). Very Mild recall is 0.38--0.42 for every
+model: above the baseline's 0.29, but bought at the cost of the other
+classes. Near-perfect accuracy on these files is therefore a property of the
+split, not of the networks, and once both leakage and age are removed, 2D
+slice classifiers from four architecture families add nothing to age and two
+global volumes.
 \end{abstract}
 
-\noindent\textbf{Keywords:} Alzheimer's disease; dementia staging; MRI;
-data leakage; cross-validation; confounding; OASIS; deep learning
+\noindent\textbf{Keywords:} Alzheimer's disease; dementia staging;
+structural MRI; data leakage; confounding; cross-validation; OASIS; deep
+learning
 
-% ---------------------------------------------------------------------------
+% ===========================================================================
 \section{Introduction}
+\label{sec:intro}
 
-Structural MRI shows the atrophy that accompanies Alzheimer's disease, and
-deep networks trained on MRI are among the most studied tools for automated
-dementia staging. A large part of this work uses the OASIS-1
-cross-sectional release \citep{marcus2007oasis}, often through a
-redistributed copy of its axial slices as JPEG images grouped into four
-folders by Clinical Dementia Rating (CDR) \citep{morris1993cdr}:
-Non-Demented, Very Mild, Mild and Moderate dementia. Accuracy of 95\% or
-higher, including for the Very Mild class, is common for these files.
+Alzheimer's disease is the leading cause of dementia, and the atrophy that
+accompanies it is visible on structural MRI years before the late stages of
+the disease. Automated staging from MRI has therefore become one of the most
+studied applications of deep learning in neuroimaging
+\citep{wen2020reproducible,arbabshirani2017single}. A large share of this
+work uses the OASIS-1 cross-sectional data set \citep{marcus2007oasis}, most
+often through a redistributed copy of its axial slices: JPEG images sorted
+into four folders by Clinical Dementia Rating (CDR) \citep{morris1993cdr}.
+On these files, accuracies of 95\% or more are common---including for the
+Very Mild class, which in the clinic is the hardest to recognise.
 
-Two properties of the files make such numbers hard to interpret. First,
-each participant contributes hundreds of slices, from several repeat
-acquisitions of the same session; a random split of images places
-near-identical slices of one person on both sides of the split. That this
-inflates 2D CNN accuracy on OASIS has been shown before
-\citep{yagis2021leakage}, and leakage of this kind is a recognised cause of
+The evaluation choices behind such numbers fall broadly into three groups:
+
+\begin{itemize}
+  \item \emph{Image-level splitting:} slices are pooled and split at random
+  into training and test sets. This is the default behaviour of standard
+  data loaders and is easy to implement, but every participant then
+  contributes slices to both sides of the split
+  \citep{yagis2021leakage,wen2020reproducible}.
+  \item \emph{Subject-level splitting:} participants, not images, are
+  assigned to training or test. This removes identity leakage, but a single
+  held-out split on a data set of this size contains only a handful of the
+  rarer classes, and results vary strongly with the split
+  \citep{varoquaux2018cv}.
+  \item \emph{Subject-level splitting with confound control:} participants
+  are split, the analysis is repeated over many splits, and the image model
+  is compared with what non-imaging variables alone would achieve. Few
+  studies on OASIS-1 report this comparison.
+\end{itemize}
+
+Consider a typical OASIS-1 participant. Each MRI session in the release
+contains three or four repeat acquisitions of the same T1-weighted scan,
+and each acquisition contributes the same 61 slice indices. A random split
+of images will almost always place slice 130 of acquisition 1 in the
+training set and slice 130 of acquisition 2---a near-identical image of the
+same brain---in the test set. A classifier that has memorised the
+participant then labels the test slice correctly without having learned
+anything about dementia. Now consider the class structure: OASIS-1 recruited
+adults aged 18 to 96, and every participant under 60 is either rated CDR~0
+or not rated at all; in the released files all of them are labelled
+Non-Demented. A model that only recognises a young brain will therefore
+score well on more than half of the participants.
+
+The core challenge in evaluating MRI-based dementia staging on OASIS-1 is
+thus an attribution problem: how much of the reported performance comes from
+the split, how much from age, and how much---if anything---from disease
+information in the images. This matters most for Very Mild dementia, where
+the clinical value of automated detection lies. Existing work on this data
+has three limitations: architectures are compared under image-level splits
+that cannot separate them; results are reported in the full cohort, where
+age alone separates most classes; and the per-class performance on Very
+Mild dementia is rarely reported at the participant level.
+
+To address these limitations, we run a pre-registered evaluation in which
+the split, the cohort and the comparison with a non-imaging baseline are
+the experimental factors, and the architectures are held to identical data,
+preprocessing and training budgets.
+
+The key contributions of this work are:
+\begin{itemize}
+  \item First, we measure the leakage effect on purpose. Every architecture is
+  trained under both an image-level split---reproducing the protocol of
+  earlier work on these files---and subject-grouped 5$\times$5 repeated
+  cross-validation, with everything else identical, and the difference is
+  reported per class at the participant level.
+  \item Second, we test whether the images add anything to age and two global
+  brain volumes, by comparing every model on the same participants and folds
+  with a logistic regression on age, normalised whole-brain volume (nWBV) and
+  estimated total intracranial volume (eTIV), in an age~$\geq$60 cohort in
+  which the age shortcut is removed.
+  \item Third, we characterise the early-stage ceiling: Very Mild recall,
+  its confusion with Non-Demented, and its calibration, once both leakage
+  and age are controlled. The analysis plan, outcomes and three directional
+  hypotheses were fixed in a tagged commit before any main run.
+\end{itemize}
+
+The remainder of this paper is organised as follows.
+Section~\ref{sec:related} reviews related work on deep learning for dementia
+staging, data leakage, and confounding. Section~\ref{sec:methods} formulates
+the problem and describes the data, preprocessing, protocols, models and
+statistical analysis. Section~\ref{sec:results} presents the results for
+the three hypotheses and the secondary analyses. Section~\ref{sec:discussion}
+discusses their implications and limitations, and
+Section~\ref{sec:conclusion} concludes.
+
+% ===========================================================================
+\section{Related Works}
+\label{sec:related}
+
+This section reviews prior work in three areas: (1) deep learning for
+dementia staging from structural MRI, (2) data leakage and evaluation
+practice in neuroimaging machine learning, and (3) confounding and shortcut
+learning in medical imaging.
+
+\subsection{Deep Learning for Dementia Staging from Structural MRI}
+
+Convolutional networks applied to whole volumes or to 2D slices are now the
+dominant approach to automated classification of Alzheimer's disease and
+mild cognitive impairment. Basaia et al.\ trained a 3D CNN on ADNI and
+tested it on an independent cohort \citep{basaia2019automated}, and Liu et
+al.\ showed that a model trained on one cohort can transfer, with some loss,
+to independently acquired data \citep{liu2022generalizable}. Benchmarks such
+as the CADDementia challenge \citep{bron2015caddementia} and the
+reproducible frameworks of Samper-Gonz{\'a}lez et al.\
+\citep{samper2018reproducible} and Wen et al.\ \citep{wen2020reproducible}
+established that, under a fixed and leakage-free protocol, accuracy for
+early-stage classification is far below the figures common in the wider
+literature. Architecture choice---residual, densely connected, compound-
+scaled or transformer-based \citep{he2016resnet,huang2017densenet,tan2019efficientnet,dosovitskiy2021vit}---is
+typically the experimental variable in OASIS slice studies, while the split
+is held fixed.
+
+\subsection{Data Leakage and Evaluation Practice}
+
+Leakage occurs when information about the test set is available during
+training. In neuroimaging it most often arises from splitting slices,
+patches or repeat scans of one person across training and test. Wen et
+al.\ reviewed published AD classification studies and found suspected
+leakage in a substantial fraction of them \citep{wen2020reproducible}.
+Yagis et al.\ showed directly that slice-level splitting inflates 2D CNN
+accuracy on OASIS and other MRI sets \citep{yagis2021leakage}. Beyond
+neuroimaging, Kapoor and Narayanan catalogued leakage as a cause of
 irreproducible results across machine-learning-based science
-\citep{wen2020reproducible,kapoor2023leakage,roberts2021pitfalls}.
-Second, OASIS-1 recruited adults aged 18--96, and every participant under
-60 is cognitively normal or was not rated. In the released files all of
-them are labelled Non-Demented. Age alone therefore separates most of the
-Non-Demented class from the dementia classes, and a model that has learned
-only to recognise a young brain will score well.
+\citep{kapoor2023leakage}, and Roberts et al.\ found that methodological
+flaws, including leakage, left none of several hundred COVID-19 imaging
+models fit for clinical use \citep{roberts2021pitfalls}. With small test
+sets, a further problem is that a single split gives error bars that are
+wider than the differences being reported \citep{varoquaux2018cv}.
 
-Earlier studies leave three questions open, which this paper addresses on
-the same files, with the same preprocessing and training budget for every
-model:
+\subsection{Confounding and Shortcut Learning}
 
-\begin{enumerate}
-\item How large is the leakage effect for current architectures
-(convolutional and transformer), measured at the participant level and per
-class rather than as image accuracy?
-\item Do image models add anything to a non-imaging baseline of age and two
-global volumes, fitted on the same folds, once young participants are
-removed?
-\item What is left for Very Mild dementia, the clinically important early
-stage, after both effects are removed?
-\end{enumerate}
+A deep network will use whatever feature most easily separates the training
+labels, whether or not it is the feature of clinical interest
+\citep{geirhos2020shortcut}. DeGrave et al.\ showed that COVID-19 detectors
+trained on radiographs relied on hospital-specific markers rather than on
+lung pathology \citep{degrave2021shortcuts}. In brain MRI, age is the
+strongest such variable: brain age can be predicted from structural scans
+with an error of a few years \citep{franke2019brainage}, and atrophy with
+age overlaps that of early dementia. Zhao et al.\ proposed training
+objectives that remove confounder information from learned features
+\citep{zhao2020confounder}. On OASIS-1, where the control group spans six
+decades and the dementia groups only the oldest three, age is not a nuisance
+variable but a near-complete predictor of the Non-Demented label for most
+participants.
 
-The analysis plan, cohorts, outcomes, comparisons and three directional
-hypotheses were fixed in a tagged commit before any main run
-(Section~\ref{sec:prereg}). We report the results whichever way they
-came out.
+Table~\ref{tab:literature} summarises how these studies relate to the
+questions addressed here.
 
-% ---------------------------------------------------------------------------
-\section{Methods}
-
-\subsection{Data}
-
-We used the OASIS-1 slice release as distributed in the JPEG folders
-\todo{cite the exact redistribution used}: 86,437 axial T1-weighted
-slices (496$\times$248 pixels, grayscale) from 347 participants. File names
-identify the participant, session, repeat acquisition and slice index.
-Every acquisition contributes the same 61 consecutive slice indices
-(100--160). Participants have two to four repeat acquisitions (one has six).
-Nineteen Non-Demented participants also have a reliability rescan session,
-which belongs to the same participant. The release contains every OASIS-1
-participant with an identifier up to 0382 and none above, so 69
-participants (12 CDR~0.5 and 7 CDR~1 among them) are absent from these
-files.
-
-Folder labels were checked against the public OASIS-1 cross-sectional
-table: every rated participant's folder matches their CDR (Non-Demented
-CDR~0, Very Mild 0.5, Mild 1, Moderate 2). The 147 participants without a
-CDR, all under 60, are filed as Non-Demented. Table~\ref{tab:cohort}
-summarises the classes.
-Age, normalised whole-brain volume (nWBV) \citep{fotenos2005nwbv} and
-estimated total intracranial volume (eTIV) \citep{buckner2004etiv} were
-joined from the same table. MMSE was not used, because it enters the CDR
-rating. The two Moderate participants are too few to train on; they were
-excluded from training and from three-class scoring, kept in the binary
-task, and reported individually.
-
-\begin{table}[t]
+\begin{table}[H]
 \centering
-\caption{Participants and images by class. Age~$\geq$60 is the
-pre-registered primary cohort.}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\caption{Summary of related evaluation studies and how they relate to this
+work. \todo{verify every cell against the source papers}}
+\label{tab:literature}
+\begin{tabular}{p{2.0cm} p{2.3cm} p{2.0cm} p{1.5cm} p{1.4cm} p{4.4cm}}
+\toprule
+\emph{Study} & \emph{Data} & \emph{Model} & \emph{Leakage studied} & \emph{External test} & \emph{Relation to this work} \\
+\midrule
+Basaia et al.\ \citep{basaia2019automated} & ADNI + independent cohort & 3D CNN & No & Yes & Subject-level evaluation; does not address the OASIS slice release or age structure \\
+Wen et al.\ \citep{wen2020reproducible} & ADNI, AIBL, OASIS & 2D/3D CNNs & Yes & Yes & Reproducible framework; reviews leakage; architectures not compared under both protocols with a demographic baseline \\
+Yagis et al.\ \citep{yagis2021leakage} & OASIS and other MRI sets & 2D CNNs & Yes & No & Shows slice-level inflation; age structure and per-class participant-level outcomes not the focus \\
+Liu et al.\ \citep{liu2022generalizable} & ADNI + external cohorts & 3D CNN & No & Yes & Generalisation across cohorts; not the OASIS slice release \\
+This work & OASIS-1 slice release & ResNet18, DenseNet121, EfficientNet-B0, ViT-B/16 & Yes, by design & No & Leakage and age separated; paired comparison with age + nWBV + eTIV; pre-registered \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Despite this body of work, the specific question of how much of the
+reported OASIS slice performance survives both a participant-level split
+\emph{and} the removal of the age shortcut---per architecture, per class,
+and against a demographic baseline on the same folds---has not been
+answered, and motivates the evaluation in Section~\ref{sec:methods}.
+
+% ===========================================================================
+\section{Materials and Methods}
+\label{sec:methods}
+
+In this section, we describe how the evaluation separates the three
+possible sources of performance---the split, age, and the images. In a
+conventional OASIS slice study, the JPEGs are loaded, split at random, and
+fed to a network whose image accuracy is reported. Our pipeline keeps the
+same data and the same networks but adds three things: a label and
+demographic check that defines an age~$\geq$60 cohort, two splitting
+protocols run side by side, and a non-imaging baseline scored on exactly the
+same folds. Every prediction is aggregated to one score per participant
+before evaluation. Figure~\ref{fig:pipeline} illustrates this end-to-end
+design.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{diagrams/pipeline}}
+\caption{Overview of the evaluation pipeline. The released slices are
+checked against the OASIS-1 clinical table and split into two cohorts.
+After identical preprocessing, every model is trained under an image-level
+(leaked) and a subject-grouped protocol. Slice predictions are averaged per
+participant, and two paired comparisons are made: leaked versus grouped
+(C1) and image model versus a demographic baseline on the same folds (C2).
+The plan was fixed in a tagged commit before any main run.}
+\label{fig:pipeline}
+\end{figure}
+
+We first formulate the problem and the quantities we estimate, then
+describe the data set, the preprocessing, the two protocols, the models,
+the baseline and the statistical analysis.
+
+\subsection{Problem Formulation}
+\label{sec:problem}
+
+\paragraph{Data.} We observe $N$ participants. Participant $i$ contributes a
+set of axial slices
+\[
+\mathcal{X}_i = \{x_{i,r,k}\}, \qquad r = 1,\dots,R_i, \quad k \in \{100,\dots,160\},
+\]
+where $r$ indexes the repeat acquisitions of the session ($R_i \in
+\{2,\dots,8\}$) and $k$ the slice index. Each participant has one label
+$y_i \in \mathcal{Y} = \{\mathrm{ND}, \mathrm{VMD}, \mathrm{MD}\}$,
+corresponding to CDR 0, 0.5 and 1, and a vector of non-imaging covariates
+$a_i = (\mathrm{age}_i, \mathrm{nWBV}_i, \mathrm{eTIV}_i)$. Here, slices
+$x_{i,r,k}$ and $x_{i,r',k}$ for $r \neq r'$ are repeat images of the same
+anatomy acquired minutes apart; they differ only by noise and small changes
+in head position.
+
+\paragraph{Slice classifier and participant score.} A network
+$f_\theta = W \circ \phi_\theta$ maps a slice to three logits,
+\[
+z_{i,r,k} = f_\theta(x_{i,r,k}) \in \mathbb{R}^{3},
+\]
+where $\phi_\theta$ is a pretrained backbone and $W$ a linear head. Because
+the label belongs to the participant and not to the slice, we score each
+participant once by averaging the logits of all their slices,
+\[
+\bar{z}_i = \frac{1}{|\mathcal{X}_i|} \sum_{x \in \mathcal{X}_i} f_\theta(x),
+\qquad
+p_i = \mathrm{softmax}(\bar{z}_i),
+\qquad
+s_i = p_{i,\mathrm{VMD}} + p_{i,\mathrm{MD}},
+\]
+where $p_i$ is the three-class probability and $s_i$ the score for the
+binary task CDR~0 versus CDR~$\geq$0.5. This rule was fixed in advance;
+majority vote over slices is reported as a sensitivity analysis.
+
+\paragraph{Splitting protocols.} A protocol assigns slices to $K = 5$ folds.
+Under the \emph{subject-grouped} protocol, a fold function $g$ acts on
+participants, so that every slice of participant $i$ goes to fold $g(i)$.
+Under the \emph{image-level} protocol, each slice receives its own fold
+$u_{i,r,k}$, drawn uniformly at random. For a test fold $t$, let
+$\mathcal{S}_{\mathrm{tr}}$ and $\mathcal{S}_{\mathrm{te}}$ be the sets of
+participants with at least one slice in training and in test. The grouped
+protocol guarantees
+\[
+\mathcal{S}_{\mathrm{tr}} \cap \mathcal{S}_{\mathrm{te}} = \emptyset .
+\]
+Under the image-level protocol, a participant avoids the training set only
+if all of their $61 R_i$ slices fall in fold $t$, which has probability
+$K^{-61 R_i}$; in practice every test participant is also a training
+participant. Worse, a test slice $x_{i,r,k}$ has $R_i - 1$ repeat twins
+$x_{i,r',k}$, each of which lands in a training fold with probability
+$(K-1)/K$. The probability that at least one twin is in training is
+\[
+P_{\mathrm{twin}} = 1 - \left(\tfrac{1}{K}\right)^{R_i - 1},
+\]
+which is 0.80, 0.96 and 0.99 for two, three and four acquisitions. Here,
+the classifier is asked to label an image whose near-copy it has already
+been trained on, so image-level test accuracy measures recognition of
+the participant rather than of the disease.
+
+\paragraph{The age shortcut.} In the full release, every participant under
+60 has $y_i = \mathrm{ND}$. The rule
+\[
+\hat{y}^{\mathrm{age}}_i = \mathrm{ND} \quad \text{if } \mathrm{age}_i < 60
+\]
+is correct for 181 of 347 participants (52\%) without any image. We remove
+this shortcut by also training and testing every model in the
+age~$\geq$60 cohort $\{i : \mathrm{age}_i \geq 60\}$, which is the primary
+cohort.
+
+\paragraph{Estimands.} For a metric $M$ (AUC of $s_i$, three-class balanced
+accuracy, or Very Mild recall), let $M^{(q)}$ be its value on the pooled
+out-of-fold predictions of repeat $q$, and
+$\bar{M} = \frac{1}{Q}\sum_{q=1}^{Q} M^{(q)}$ its mean over $Q = 5$
+repeats. For model $m$ in cohort $c$ we estimate two differences:
+\[
+\Delta^{\mathrm{leak}}_{m,c} = \bar{M}^{\mathrm{image\text{-}level}}_{m,c} - \bar{M}^{\mathrm{grouped}}_{m,c},
+\qquad
+\Delta^{\mathrm{img}}_{m,c} = \bar{M}^{\mathrm{grouped}}_{m,c} - \bar{M}^{\mathrm{base}}_{c},
+\]
+where $\bar{M}^{\mathrm{base}}_c$ is the score of a logistic regression
+$h(a_i)$ fitted on the same grouped folds. Here, $\Delta^{\mathrm{leak}}$
+(comparison C1) is the part of the reported score that the split creates,
+and $\Delta^{\mathrm{img}}$ (comparison C2) is what the images add beyond
+age and two global volumes. Both are paired: the two arms are scored on the
+same participants.
+
+\paragraph{Hypotheses.} Fixed before the main runs:
+\begin{description}
+\item[H1] $\mathrm{acc}^{\mathrm{image}}_{m} > 0.95$ under the image-level
+protocol for every model $m$, and not under the grouped protocol.
+\item[H2] In the age~$\geq$60 cohort, no model has
+$\Delta^{\mathrm{img}}_{\mathrm{AUC}}$ with a 95\% interval entirely above
+zero.
+\item[H3] In the age~$\geq$60 cohort, Very Mild recall is below 0.5 for
+every grouped model.
+\end{description}
+The question we ask is therefore not which architecture classifies best,
+but how much of $\bar{M}$ is explained by the split and by $a_i$, and what
+remains for Very Mild dementia once both are removed.
+
+\subsection{Dataset Preparation}
+\label{sec:data}
+
+We use the OASIS-1 slice release as distributed in JPEG folders
+\todo{cite the exact redistribution used}: 86,437 axial T1-weighted slices
+of 496$\times$248 pixels from 347 participants. File names identify the
+participant, session, repeat acquisition and slice index, and every file
+matches this pattern. Each acquisition contributes the same 61 consecutive
+slice indices (100--160). Participants have two to four repeat acquisitions
+(one has six); nineteen Non-Demented participants also have a reliability
+rescan session, which we treat as part of the same participant. The release
+contains every OASIS-1 participant with an identifier up to 0382 and none
+above it, so 69 OASIS-1 participants---including 12 with CDR~0.5 and 7 with
+CDR~1---are absent from these files.
+
+Before any modelling, we checked every folder label against the public
+OASIS-1 clinical table: the folder matches the CDR of every rated
+participant (Non-Demented CDR~0, Very Mild 0.5, Mild 1, Moderate 2). The 147
+participants without a CDR, all under 60, are filed as Non-Demented, so more
+than half of the Non-Demented class is assumed rather than rated. We joined
+age, nWBV \citep{fotenos2005nwbv} and eTIV \citep{buckner2004etiv} from the
+same table; MMSE was not used because it enters the CDR rating. Table
+\ref{tab:cohort} summarises the classes. The two Moderate participants are
+too few to learn from: they are excluded from training and from three-class
+scoring, kept in the binary task, and reported as individual cases.
+
+\begin{table}[H]
+\centering
+\caption{Participants and images by class in the OASIS-1 slice release. The
+age~$\geq$60 cohort is the pre-registered primary cohort.}
 \label{tab:cohort}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrcr}
 \toprule
  & \multicolumn{3}{c}{Full cohort} & & Age $\geq$ 60 \\
 \cmidrule{2-4}\cmidrule{6-6}
-Class (CDR) & Participants & Images & Age, median (range) & & Participants \\
+\emph{Class (CDR)} & \emph{Participants} & \emph{Images} & \emph{Age, median (range)} & & \emph{Participants} \\
 \midrule
 Non-Demented (0 or not rated) & 266 & 67,222 & 43.5 (18--94) & & 85 \\
 Very Mild (0.5) & 58 & 13,725 & 77 (62--90) & & 58 \\
@@ -176,151 +440,234 @@ Total & 347 & 86,437 & & & 166 \\
 \end{tabular}}
 \end{table}
 
+Figure~\ref{fig:samples} shows slices of four participants at five of the
+61 indices. Two properties of the release are visible. First, the slices
+are not registered to a template: the same index cuts through the
+ventricles in one participant and through the temporal lobes and orbits in
+another, so a fixed index is not a fixed anatomical level. Second, the
+images are not skull-stripped: the scalp, orbits and eyes are present, and
+the top indices of some participants contain little brain. Figure
+\ref{fig:neardup} shows why image-level splitting is so damaging on these
+files: slice 130 of the same participant from two repeat acquisitions is
+almost identical (pixel correlation 0.95), whereas the same index in
+another participant is not (0.12).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_samples.pdf}
+\caption{Released slices of four participants at five indices, as
+distributed (anterior to the right). Rows: a 28-year-old filed as
+Non-Demented without a CDR rating, a 74-year-old with CDR~0, a 73-year-old
+with Very Mild and an 84-year-old with Mild dementia. The same index
+reaches different anatomy in different heads, and non-brain tissue is
+present throughout. OASIS-1 data \citep{marcus2007oasis}.}
+\label{fig:samples}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/fig_neardup.pdf}
+\caption{Why image-level splitting leaks. The same slice of one participant
+from two repeat acquisitions (left), their absolute difference after
+preprocessing, and the same slice index in another participant (right).
+$r$: Pearson correlation of preprocessed intensities inside the head mask.
+Under a random image split, a test slice usually has such a twin in the
+training set.}
+\label{fig:neardup}
+\end{figure}
+
 \subsection{Cohorts}
 
 The \emph{full cohort} is the release as used in the literature. In it, 181
 of 266 Non-Demented participants are under 60 and no dementia participant is
-younger than 62, so the rule ``under 60 means Non-Demented'' is correct for
-52\% of participants without an image. The \emph{age~$\geq$60 cohort} (166
-participants; every Non-Demented participant here has a CDR of 0) removes
-this shortcut and is the primary cohort. Models were trained and evaluated
-separately in each cohort.
+younger than 62. The \emph{age~$\geq$60 cohort} (166 participants; every
+Non-Demented participant here has a CDR of 0) removes the age shortcut of
+Section~\ref{sec:problem} and is the primary cohort. Models are trained and
+evaluated separately in each cohort, rather than trained on all
+participants and scored on a subset.
 
 \subsection{Preprocessing}
 
 All images were processed once, identically for both protocols and all
-models. Each slice was converted to one channel. A head mask was found by
-thresholding a smoothed image above the background level, followed by
-morphological opening, selection of the largest component and hole
-filling. The image was then cropped to the head bounding box with the
-background set to zero, padded to a square (preserving the 2:1 aspect
-ratio), and resized to 224$\times$224. Intensities were z-scored inside the
-head mask and replicated to three channels for the ImageNet-pretrained
-networks. Training augmentation was limited to rotation up to
-$\pm$10\textdegree, translation up to 5\%, scaling of 0.95--1.05 and
-intensity gain and offset of $\pm$0.1. Horizontal flips were not used.
+models (Figure~\ref{fig:preprocess}). Each slice is converted to one
+channel, and a head mask is found by thresholding a Gaussian-smoothed image
+above the background level, followed by morphological opening, selection of
+the largest connected component and hole filling. The image is cropped to
+the head bounding box with the background set to zero and padded to a
+square, which preserves the 2:1 aspect ratio of the released files instead
+of squashing it, and is then resized to 224$\times$224. Intensities are
+z-scored inside the head mask and replicated to three channels for the
+ImageNet-pretrained networks. During training only, we apply rotation up to
+$\pm$10\textdegree, translation up to 5\%, scaling of 0.95--1.05 and an
+intensity gain and offset of $\pm$0.1. We do not use horizontal flips,
+because left--right asymmetry may carry signal.
 
-\subsection{Evaluation protocols}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_preprocess.pdf}
+\caption{Preprocessing of one slice (OAS1\_0001, slice 130). (a)~Released
+JPEG. (b)~Head mask (orange) and its bounding box (blue). (c)~Crop with the
+background set to zero. (d)~Zero-padding to a square, preserving the aspect
+ratio. (e)~Resizing to 224$\times$224 and z-scoring inside the mask.
+(f,~g)~Two random training augmentations of the same slice.}
+\label{fig:preprocess}
+\end{figure}
 
-\paragraph{Subject-grouped (the valid protocol).}
-Participants, not images, were assigned to five folds, stratified by class
-and by age~$\geq$60, and the assignment was repeated five times with
-different seeds (5$\times$5 repeated cross-validation). All images and
-sessions of a participant were in the same fold. In each training fold,
-15\% of the training participants (stratified by class) were held out as
-an inner validation set for early stopping. Each training epoch drew 64
-images per training participant with replacement, so that participants with
-more acquisitions did not dominate, and the cross-entropy loss was
-weighted by the inverse class frequency of training participants.
+\subsection{Evaluation Protocols}
 
-\paragraph{Image-level (the leaked control).}
-Images were assigned to five folds at random, reproducing the
-\texttt{random\_split} used in the earlier work on these files, with
-repeats drawn the same way. The inner validation set was a random 15\% of
-training images, and each epoch visited every training image once. All
-other settings matched the grouped protocol. Under this protocol every test
-participant also appears in training. In a reconstruction of the original
-80/20 split, 98.7\% of validation images had the same slice index of the
-same participant, from another repeat acquisition, in the training set.
+Figure~\ref{fig:splits} contrasts the two protocols, which share all other
+settings.
 
-\subsection{Models and training}
+\paragraph{Subject-grouped (the valid protocol).} Participants are assigned
+to five folds, stratified by class and by age~$\geq$60, and the assignment
+is repeated five times with different seeds (5$\times$5 repeated
+cross-validation). All slices and sessions of a participant are in the same
+fold. Within each training fold, 15\% of the training participants
+(stratified by class) are held out as an inner validation set for early
+stopping. Each training epoch draws 64 slices per training participant with
+replacement, so that participants with more acquisitions do not dominate,
+and the cross-entropy loss is weighted by the inverse class frequency of
+the training participants.
 
-We used ResNet18 \citep{he2016resnet}, DenseNet121 \citep{huang2017densenet},
-EfficientNet-B0 \citep{tan2019efficientnet} and ViT-B/16
-\citep{dosovitskiy2021vit}, initialised from ImageNet weights (torchvision),
-with a new three-class output layer (Non-Demented, Very Mild, Mild). The
-binary score for CDR~$\geq$0.5 is $P(\text{Very Mild}) + P(\text{Mild})$.
-Training used AdamW \citep{loshchilov2019adamw} with weight decay 0.05, a
-one-cycle learning-rate schedule \citep{smith2019onecycle}, batch size 128,
-bfloat16 mixed precision, at most 30 epochs and early stopping on the inner
-validation participants' macro-F1 (patience 5), keeping the best epoch. The
-learning rate was chosen per model and cohort from $\{10^{-4},
+\paragraph{Image-level (the leaked control).} Slices are assigned to five
+folds at random, reproducing the \texttt{random\_split} used in earlier work
+on these files, with repeats drawn the same way. The inner validation set is
+a random 15\% of training slices, and each epoch visits every training
+slice once. In a reconstruction of the original 80/20 split, all 347
+validation participants also appeared in training, and 98.7\% of validation
+slices had the same slice index of the same participant, from another
+repeat acquisition, in the training set---consistent with $P_{\mathrm{twin}}$
+of Section~\ref{sec:problem}.
+
+\begin{figure}[t]
+\centering
+\resizebox{0.92\linewidth}{!}{\input{diagrams/splits}}
+\caption{The two splitting protocols, shown for one fold and six
+participants with eight slices each. (a)~Image-level: slices are assigned
+at random, so every participant appears in training and test. (b)~Subject-
+grouped: whole participants are assigned to folds. Everything else---data,
+preprocessing, models and training budget---is identical.}
+\label{fig:splits}
+\end{figure}
+
+\subsection{Model Architectures and Training}
+
+We evaluate four backbones that span the two dominant families of image
+classifiers: ResNet18 \citep{he2016resnet}, DenseNet121
+\citep{huang2017densenet}, EfficientNet-B0 \citep{tan2019efficientnet} and
+ViT-B/16 \citep{dosovitskiy2021vit}. Each is initialised from ImageNet
+weights (torchvision), and its classification layer is replaced by a
+three-class linear head (Non-Demented, Very Mild, Mild).
+Figure~\ref{fig:model} shows how a backbone is used: every slice of a
+participant passes through the same network, and the slice logits are
+averaged into one participant score, as formulated in
+Section~\ref{sec:problem}.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{diagrams/model}}
+\caption{Slice classifier and participant-level aggregation. Each
+preprocessed slice of participant $i$ passes through the same backbone
+$\phi_\theta$ and linear head $W$. Slice logits are averaged, giving one
+three-class probability $p_i$ and one binary score $s_i$ per participant.}
+\label{fig:model}
+\end{figure}
+
+Training uses AdamW \citep{loshchilov2019adamw} with weight decay 0.05, a
+one-cycle learning-rate schedule \citep{smith2019onecycle}, batch size 128
+and bfloat16 mixed precision, for at most 30 epochs with early stopping on
+the inner validation participants' macro-F1 (patience 5); the best epoch is
+kept. The learning rate is chosen per model and cohort from $\{10^{-4},
 3\times10^{-4}, 10^{-3}\}$ on the inner validation sets of the first
-repeat only (grouped protocol) and then fixed for all runs of both
-protocols. The design gives 4 models $\times$ 2 protocols $\times$ 2 cohorts
-$\times$ 5 repeats $\times$ 5 folds = 400 runs.
+repeat only, and is then fixed for every run of both protocols. The design
+gives 4 models $\times$ 2 protocols $\times$ 2 cohorts $\times$ 5 repeats
+$\times$ 5 folds = 400 training runs, on four NVIDIA RTX 6000 Ada GPUs.
 
-\subsection{Participant-level scoring}
+\subsection{Non-Imaging Baseline}
 
-The slice logits of each participant were averaged and passed through a
-softmax (the pre-specified rule). Majority vote over slices is reported as a
-sensitivity analysis. Within a repeat, every participant is a test
-participant exactly once in the grouped protocol. In the image-level
-protocol, a participant's slices are spread over the five test folds, and
-their logits are pooled across folds before averaging. Image-level accuracy, the figure reported by earlier work, is
-given for comparison and is not used for any claim.
-
-\subsection{Non-imaging baseline}
-
-A logistic regression on age, nWBV and eTIV (standardised, class-weighted,
-regularisation chosen by inner 5-fold cross-validation on macro-F1) was
-fitted on exactly the same grouped folds, separately for the three-class and
-binary tasks. An age-only regression and a majority-class predictor are
+The baseline $h(a_i)$ is a logistic regression on age, nWBV and eTIV,
+standardised, class-weighted and with its regularisation chosen by inner
+5-fold cross-validation on macro-F1. It is fitted on exactly the same
+grouped folds as the image models, separately for the three-class and the
+binary task. An age-only regression and a majority-class predictor are
 reported in Table~\ref{tab:baselines}.
 
-\subsection{Outcomes and statistical analysis}
-\label{sec:prereg}
+\subsection{Statistical Analysis}
+\label{sec:stats}
 
-The plan was frozen in the git tag \texttt{prereg-paper1} before the
-main runs. Fixed in it were the image inventory and fold files (by SHA-256
-hash), the learning-rate choice, the models, the cohorts, the aggregation
-rule, the outcomes, the comparisons and these hypotheses:
-
-\begin{description}
-\item[H1] The image-level protocol reaches near-ceiling performance (image
-accuracy $>$0.95) for every model; the grouped protocol does not.
-\item[H2] In the age~$\geq$60 cohort, no grouped image model exceeds the
-baseline's AUC by a confidence interval that excludes zero.
-\item[H3] Very Mild recall stays below 0.5 for every grouped model in the
-age~$\geq$60 cohort.
-\end{description}
-
-\noindent Primary outcomes, per model in the age~$\geq$60 cohort, were
-binary (CDR~0 vs $\geq$0.5) AUC, three-class balanced accuracy and Very
-Mild recall. Each metric was computed per repeat on the pooled
-out-of-fold predictions and averaged over the five repeats. Uncertainty is
-a 95\% percentile bootstrap interval over participants (2,000 resamples):
-each resample is scored on every repeat and averaged, so the interval
-describes the reported mean \citep{varoquaux2018cv}. Comparisons are paired:
-both arms are scored on the same resampled participants. Comparison C1
-(leakage) is image-level minus grouped, for the same model and cohort.
-Comparison C2 (value of the images) is each grouped model minus the
-baseline. Differences between architectures, the full cohort, calibration
-(expected calibration error, ECE \citep{guo2017calibration}) and
-majority-vote aggregation are secondary. They are reported without a
-winner unless a paired interval excludes zero, and no correction for
-multiple comparisons is applied to them.
-
-Code, fold files and per-run outputs are in the project repository
-\todo{public URL}. Every run records the commit, the inventory hash and its
+The plan was frozen in the git tag \texttt{prereg-paper1} before the main
+runs. It fixed the image inventory and fold files (by SHA-256 hash), the
+learning-rate choice, the models, the cohorts, the aggregation rule, the
+outcomes, the comparisons and hypotheses H1--H3. Each metric is computed per
+repeat on the pooled out-of-fold predictions and averaged over the five
+repeats. Uncertainty is a 95\% percentile bootstrap interval over
+participants with 2,000 resamples: each resample is scored on every repeat
+and averaged, so the interval describes the reported mean
+\citep{varoquaux2018cv}. Comparisons C1 and C2 are paired, with both arms
+scored on the same resampled participants. Differences between
+architectures, the full cohort, calibration (expected calibration error,
+ECE \citep{guo2017calibration}), ordinal error and majority-vote
+aggregation are secondary; they are reported without a winner unless a
+paired interval excludes zero, and without correction for multiple
+comparisons. Every run records its commit, the inventory hash and its full
 configuration.
 
-% ---------------------------------------------------------------------------
-\section{Results}
+% ===========================================================================
+\section{Results and Analysis}
+\label{sec:results}
 
 All 400 runs completed. Every grouped run had zero overlap between training
-and test participants; every image-level run had complete overlap.
+and test participants, and every image-level run had complete overlap, as
+expected from Section~\ref{sec:problem}.
 
-\subsection{Image-level splitting produces near-perfect scores (H1)}
-
+\subsection{Image-Level Splitting Produces Near-Perfect Scores (H1)}
 \input{results_c1}
 
-\subsection{Images add nothing to age and two volumes (H2)}
-
+\subsection{Images Add Nothing to Age and Two Volumes (H2)}
 \input{results_c2}
 
-\subsection{Very Mild dementia (H3)}
-
+\subsection{The Early-Stage Ceiling (H3)}
 \input{results_vmd}
 
-\subsection{Secondary analyses}
-
+\subsection{Secondary Analyses}
 \input{results_secondary}
 
-% ---------------------------------------------------------------------------
+% ===========================================================================
 \section{Discussion}
-
+\label{sec:discussion}
 \input{discussion}
+
+% ===========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this work, we asked how much of the near-perfect dementia staging
+reported on the OASIS-1 slice release comes from the networks, and how much
+from the way the data are split and from the age structure of the cohort.
+By training four architectures under an image-level and a subject-grouped
+protocol, in the full cohort and in participants aged 60 or over, and
+comparing each with a demographic baseline on the same folds, we found that
+the image-level split alone produces perfect participant-level scores for
+every model, and that once participants are kept apart and age is
+controlled, no model matches a logistic regression on age, nWBV and eTIV.
+Very Mild dementia remains undetected in more than half of cases. These
+results do not show that structural MRI carries no early-stage signal; they
+show that 2D classifiers on fixed, unregistered slice indices do not
+extract it from these files. Future work will test skull-stripped,
+registered volumes with anatomy-targeted slice selection and 3D models, and
+external validation on independently acquired cohorts. Until then, studies
+on these files should split by participant, report an age-restricted
+cohort, and compare against a demographic baseline on the same folds.
+
+\section*{Data and Code Availability}
+OASIS-1 is available from \url{https://www.oasis-brains.org}. Code, fold
+assignments, per-run outputs and the pre-registration tag are available in
+the project repository \todo{public URL}.
+
+\section*{Acknowledgment}
+Data were provided by OASIS-1: Cross-Sectional. Principal Investigators:
+D.~Marcus, R.~Buckner, J.~Csernansky, J.~Morris; P50 AG05681, P01 AG03991,
+P01 AG026276, R01 AG021910, P20 MH071616, U24 RR021382.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}

@@ -1,7 +1,7 @@
-\paragraph{Principal findings.} On the OASIS-1 slice release, four
-architectures from two families reached perfect participant-level staging
-when images were split at random, and all four fell to near the level of
-the largest class when participants were kept apart. In the cohort without
+\paragraph{Principal findings.} On the OASIS-1 slice release, we found that
+four architectures from two families reached perfect participant-level
+staging when images were split at random, and that all four fell to near the
+level of the largest class when participants were kept apart. In the cohort without
 young controls, none of them matched a logistic regression on age and two
 global volumes from the public OASIS-1 table, and all of them missed most
 Very Mild participants. The three pre-registered hypotheses held.
@@ -11,7 +11,7 @@ splits, a test slice almost always has a near-identical slice of the same
 person, from another repeat acquisition, in the training set. Perfect
 participant-level accuracy then measures recognition of the person, not of
 the disease. The effect has been described for 2D CNNs on OASIS
-\citep{yagis2021leakage}; we show it is equally complete for a vision
+\citep{yagis2021leakage}; our results show it is equally complete for a vision
 transformer and for the per-class outcomes, including Very Mild, that
 earlier reports emphasise. Any ranking of architectures under such a split,
 including the one in our own earlier draft of this work, is uninformative.
@@ -20,7 +20,7 @@ including the one in our own earlier draft of this work, is uninformative.
 models reached AUC 0.85--0.88, which looks respectable, but age alone
 reaches 0.84 on the same folds and age with two volumes 0.89. The models
 classified almost every Non-Demented participant under 60 correctly and far
-fewer of those over 60. Removing participants under 60 removes this
+fewer of those over 60. Restricting the cohort to participants aged 60 or over removes this
 shortcut, and with it most of the apparent performance. The age~$\geq$60
 cohort is the clinically relevant one, because it is where Very Mild cases
 must be told apart from normal ageing. We recommend that results on OASIS-1,
@@ -49,16 +49,3 @@ repeat. With 58 Very Mild and 21 Mild participants in the primary cohort,
 all intervals are wide: a difference of 0.05 in AUC between two models
 cannot be resolved here. The comparison with the baseline is paired and is
 the comparison these data can support.
-
-\paragraph{Conclusion.} The reported performance of deep networks on the
-OASIS-1 slices is explained by slice leakage and by the age structure of
-the release. Once both are removed, four standard architectures do not add
-to age and two global brain volumes, and early dementia remains largely
-undetected. Studies that train and test on these files should split by
-participant, report an age-restricted cohort, and compare against a
-demographic baseline on the same folds.
-
-\paragraph{Data and code availability.} OASIS-1 is available from
-\url{https://www.oasis-brains.org}. Code, fold assignments, per-run
-outputs and the pre-registration tag are in the project repository
-\todo{public URL}.

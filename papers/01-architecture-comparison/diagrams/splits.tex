@@ -1,0 +1,32 @@
+% Image-level vs subject-grouped splitting
+\begin{tikzpicture}[font=\sffamily\footnotesize, x=4.2mm, y=4.2mm]
+  \def\np{6}\def\ns{8}
+  % deterministic pseudo-random test pattern for the image-level panel
+  \def\leakpat{{0,1,0,0,0,1,0,0, 1,0,0,0,0,0,1,0, 0,0,1,0,0,0,0,1, 0,1,0,0,1,0,0,0, 0,0,0,1,0,0,0,0, 1,0,0,0,0,1,0,0}}
+  \foreach \panel/\xo/\title in {0/0/{(a) Image-level split}, 1/10/{(b) Subject-grouped split}} {
+    \node[anchor=south west, font=\sffamily\footnotesize\bfseries] at (\xo-0.2, \ns+0.6) {\title};
+    \foreach \p in {1,...,\np} {
+      \node[font=\sffamily\scriptsize, text=ink2] at (\xo+\p-0.5, -0.6) {P\p};
+      \foreach \s in {1,...,\ns} {
+        \pgfmathtruncatemacro{\idx}{(\p-1)*\ns + \s - 1}
+        \ifnum\panel=0
+          \pgfmathtruncatemacro{\t}{\leakpat[\idx]}
+        \else
+          \pgfmathtruncatemacro{\t}{\p==2 || \p==5 ? 1 : 0}
+        \fi
+        \ifnum\t=1
+          \fill[leakfill, draw=white, line width=0.6pt] (\xo+\p-1, \s-1) rectangle ++(1,1);
+        \else
+          \fill[groupfill, draw=white, line width=0.6pt] (\xo+\p-1, \s-1) rectangle ++(1,1);
+        \fi
+      }
+    }
+  }
+  \node[anchor=north west, align=left, font=\sffamily\scriptsize, text=ink2, text width=36mm] at (-0.2,-1.3)
+    {Every participant has slices in train and test; a test slice usually has its repeat-run twin in training.};
+  \node[anchor=north west, align=left, font=\sffamily\scriptsize, text=ink2, text width=36mm] at (9.8,-1.3)
+    {Each participant is wholly in train or in test; folds stratified by class and age $\geq$60.};
+  \fill[groupfill] (19.5, 6.5) rectangle ++(0.8,0.8); \node[anchor=west, font=\sffamily\scriptsize] at (20.4,6.9) {train slice};
+  \fill[leakfill] (19.5, 5.2) rectangle ++(0.8,0.8); \node[anchor=west, font=\sffamily\scriptsize] at (20.4,5.6) {test slice};
+  \node[anchor=west, font=\sffamily\scriptsize, text=ink2, align=left] at (19.5,3.6) {columns: participants\\cells: slices};
+\end{tikzpicture}

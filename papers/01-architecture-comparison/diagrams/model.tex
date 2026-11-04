@@ -1,0 +1,31 @@
+% Slice classifier and participant-level aggregation
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize, node distance=5mm,
+  box/.style={draw=ink2, rounded corners=2pt, fill=#1, align=center, inner sep=4pt, minimum height=12mm},
+  box/.default=white,
+  arr/.style={-{Stealth[length=2mm]}, draw=ink2, line width=0.6pt},
+  lab/.style={font=\sffamily\scriptsize, text=ink2, align=center}]
+  % stacked slices of participant i
+  \node[inner sep=0] (s3) at (0.36,0.36) {\includegraphics[width=13mm]{figures/thumb_145.png}};
+  \node[inner sep=0] (s2) at (0.18,0.18) {\includegraphics[width=13mm]{figures/thumb_130.png}};
+  \node[inner sep=0] (s1) at (0,0) {\includegraphics[width=13mm]{figures/thumb_115.png}};
+  \node[lab, below=1mm of s1] {slices $x_{i1},\dots,x_{in_i}$\\$224{\times}224{\times}3$};
+  \node[box=group, right=11mm of s1, text width=26mm] (bb) {\textbf{Backbone} $\phi_\theta$\\[1pt]{\scriptsize ResNet18, DenseNet121,}\\{\scriptsize EfficientNet-B0 or ViT-B/16}\\{\scriptsize ImageNet initialisation}};
+  \node[box, right=of bb, text width=13mm] (head) {Linear\\head $W$};
+  \node[box, right=of head, text width=17mm] (logit) {slice logits\\$z_{ij}\in\mathbb{R}^3$};
+  \node[box=paper, right=of logit, text width=20mm] (mean) {mean over\\slices $j$\\$\bar z_i$};
+  \node[box=paper, right=of mean, text width=24mm] (soft) {$p_i=\mathrm{softmax}(\bar z_i)$\\{\scriptsize ND, VMD, MD}};
+  \node[box=leak, below=7mm of soft, text width=30mm] (bin) {$s_i = p_{i,\mathrm{VMD}} + p_{i,\mathrm{MD}}$\\{\scriptsize binary, CDR $\geq$0.5}};
+  \draw[arr] ([xshift=3mm]s1.east) -- (bb);
+  \draw[arr] (bb) -- node[lab, above] {$h_{ij}$} (head);
+  \draw[arr] (head) -- (logit);
+  \draw[arr] (logit) -- (mean);
+  \draw[arr] (mean) -- (soft);
+  \draw[arr] (soft) -- (bin);
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, draw=ink2]
+    ([yshift=-2mm]bb.south west) -- ([yshift=-2mm]logit.south east)
+    node[midway, below=4pt, lab] {applied to every slice independently (shared weights)};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, draw=ink2]
+    ([yshift=-2mm]mean.south west) -- ([yshift=-2mm]mean.south east)
+    node[midway, below=4pt, lab] {one score\\per participant};
+\end{tikzpicture}
