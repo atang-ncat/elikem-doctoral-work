@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** v1.4. Version 1.2 was frozen 2026-11-03 before screening by the git tag
+**Status.** v1.5. Version 1.2 was frozen 2026-11-03 before screening by the git tag
 `prereg-paper2` (pushed to GitHub). The review is not registered on OSF or
 PROSPERO; the tagged commit is the public record of the plan (PRISMA 2020
 item 24). Every later change goes in the amendment log at the end of this
@@ -86,7 +86,7 @@ for that inflation are in the literature.
 | Task | Classification of AD, dementia stage, or MCI (including MCI-conversion prediction) against at least one other class |
 | Input | Structural MRI (T1-weighted, or images derived from it), alone or as one input of a multimodal model with an MRI-based result reported |
 | Population | Human subjects |
-| Publication | Peer-reviewed journal article or full conference paper, in English |
+| Publication | Peer-reviewed journal article or full conference paper (more than 2 pages), in English |
 | Date | Published 2018-01-01 to the search date |
 
 **Exclude:** reviews, surveys, editorials, and protocols; segmentation,
@@ -501,3 +501,4 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 1.2 | Protocol frozen by git tag `prereg-paper2` before screening; OSF registration deferred | Allows screening to start now; the tag is a public, timestamped record of the plan |
 | 2026-11-03 | 1.3 | No OSF registration; the `prereg-paper2` tag is the record of the protocol | Team decision |
 | 2026-11-03 | 1.4 | Full-text assessment: an LLM proposes each decision with quoted evidence; the reviewer verifies every one; overrides reported | Single-reviewer workload; verification keeps the decision with the reviewer and the override count makes the LLM’s accuracy visible |
+| 2026-11-04 | 1.5 | Publication criterion: papers of 2 pages or fewer are not full conference papers (exclude: `publication`) | Ruling during 2021–2026 full-text assessment (record at position 23); applied to both periods, where it changes no other decision |

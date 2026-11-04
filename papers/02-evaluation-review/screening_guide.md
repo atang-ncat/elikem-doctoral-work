@@ -111,3 +111,4 @@ title/abstract, about 130 full texts in total.
 | Date | Record ID | Case | Ruling |
 |---|---|---|---|
 | 2026-11-03 | R00736-e2b4f4 | Calibration: SNP-only model in an IEEE conference proceedings; coded `publication` (round 1) vs `input` (round 2) | `input`. Papers in IEEE/ACM/Springer conference proceedings pass question 2; use the first question that fails, in order |
+| 2026-11-04 | R06219-0ebbc8 | Full text: 2-page IEEE SysCon paper with methods and results (position 23) | Exclude: `publication`. Papers of 2 pages or fewer are not full conference papers (protocol v1.5). Longer short papers with full methods and results still pass |
