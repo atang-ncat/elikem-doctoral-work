@@ -84,9 +84,9 @@ learning
 \section{Introduction}
 \label{sec:intro}
 
-Alzheimer's disease is the leading cause of dementia, and the atrophy that
-accompanies it is visible on structural MRI years before the late stages of
-the disease. Automated staging from MRI has therefore become one of the most
+Alzheimer's disease is the leading cause of dementia. As the disease
+progresses, brain tissue is lost, and this loss can be seen on structural
+MRI years before the late stages of the disease. Automated staging from MRI has therefore become one of the most
 studied applications of deep learning in neuroimaging
 \citep{wen2020reproducible,arbabshirani2017single}. A large share of this
 work uses the OASIS-1 cross-sectional data set \citep{marcus2007oasis}, most
@@ -95,23 +95,42 @@ into four folders by Clinical Dementia Rating (CDR) \citep{morris1993cdr}.
 On these files, accuracies of 95\% or more are common---including for the
 Very Mild class, which in the clinic is the hardest to recognise.
 
-The evaluation choices behind such numbers fall broadly into three groups:
+The way a study divides its data into a training set and a test set
+largely decides what such numbers mean. The evaluation choices used on
+these files fall broadly into three groups:
 
 \begin{itemize}
-  \item \emph{Image-level splitting:} slices are pooled and split at random
-  into training and test sets. This is the default behaviour of standard
-  data loaders and is easy to implement, but every participant then
-  contributes slices to both sides of the split
-  \citep{yagis2021leakage,wen2020reproducible}.
+  \item \emph{Image-level splitting:} all slices are pooled, shuffled and
+  divided at random, for example 80\% for training and 20\% for testing.
+  This is what standard data loaders do by default, and it needs no
+  knowledge of which image belongs to whom. Its weakness is that every
+  participant then has slices on both sides of the split. A test slice
+  usually has a near-identical twin in the training set---the same slice
+  from another repeat scan of the same person---so the model can be right by
+  recognising the person rather than the disease
+  \citep{yagis2021leakage,wen2020reproducible}. The resulting accuracy
+  describes how well the model remembers the people it has seen, not how
+  well it would do on a new patient.
   \item \emph{Subject-level splitting:} participants, not images, are
-  assigned to training or test. This removes identity leakage, but a single
-  held-out split on a data set of this size contains only a handful of the
-  rarer classes, and results vary strongly with the split
-  \citep{varoquaux2018cv}.
+  assigned to training or test, so every slice of a person is on one side
+  only. This removes the identity shortcut and gives an honest estimate for
+  new people. On a data set of this size, however, a single split leaves
+  only a handful of the rarer classes in the test set---a 15\% test set of
+  OASIS-1 holds about three Mild participants, so one participant moves
+  Mild recall by a third. Results from one split therefore vary strongly
+  with which people happened to be drawn \citep{varoquaux2018cv}, and
+  small differences between architectures cannot be told apart from
+  chance.
   \item \emph{Subject-level splitting with confound control:} participants
-  are split, the analysis is repeated over many splits, and the image model
-  is compared with what non-imaging variables alone would achieve. Few
-  studies on OASIS-1 report this comparison.
+  are split, the whole analysis is repeated over many different splits so
+  that every person is tested once in each repeat, and the image model is
+  compared, on the same people, with a simple model that uses only
+  non-imaging information such as age. This answers a question the other
+  two cannot: whether the images add anything to what the patient's age
+  already tells us. Repeating the splits makes the comparison stable, and
+  the non-imaging baseline shows how much of the performance a model could
+  reach without looking at the brain at all. Few studies on OASIS-1 report
+  this comparison.
 \end{itemize}
 
 Consider a typical OASIS-1 participant. Each MRI session in the release
@@ -126,6 +145,28 @@ adults aged 18 to 96, and every participant under 60 is either rated CDR~0
 or not rated at all; in the released files all of them are labelled
 Non-Demented. A model that only recognises a young brain will therefore
 score well on more than half of the participants.
+Figure~\ref{fig:problem} shows both problems on the released files, and
+what they do to accuracy.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_problem.pdf}
+\caption{Two shortcuts in the OASIS-1 slice release. (a)~Slice 130 of one
+participant from two repeat acquisitions is almost identical (pixel
+correlation $r = 0.95$ after preprocessing), whereas the same slice index in
+another participant is not ($r = 0.12$). Under a random image split, one
+copy usually lands in training and the other in test. (b)~Age of every
+participant by class: all 181 participants under 60 are filed as
+Non-Demented, and the youngest participant with dementia is 62.
+(c)~Image accuracy under the two kinds of split. Left: Yagis et al.\
+trained 2D CNNs on an OASIS data set with \emph{random} labels, which no
+model can learn; a slice-level split still gave about 96\% accuracy and a
+subject-level split about 50\% \citep{yagis2021leakage}. Right: the four
+models of this work (bars: mean; whiskers: range over models), with a
+subject-level split in the full cohort and in participants aged 60 or over.
+OASIS-1 data \citep{marcus2007oasis}.}
+\label{fig:problem}
+\end{figure}
 
 The core challenge in evaluating MRI-based dementia staging on OASIS-1 is
 thus an attribution problem: how much of the reported performance comes from
@@ -221,8 +262,9 @@ labels, whether or not it is the feature of clinical interest
 trained on radiographs relied on hospital-specific markers rather than on
 lung pathology \citep{degrave2021shortcuts}. In brain MRI, age is the
 strongest such variable: brain age can be predicted from structural scans
-with an error of a few years \citep{franke2019brainage}, and atrophy with
-age overlaps that of early dementia. Zhao et al.\ proposed training
+with an error of a few years \citep{franke2019brainage}, and the loss of
+brain tissue that comes with normal ageing looks much like that of early
+dementia. Zhao et al.\ proposed training
 objectives that remove confounder information from learned features
 \citep{zhao2020confounder}. On OASIS-1, where the control group spans six
 decades and the dementia groups only the oldest three, age is not a nuisance
@@ -448,11 +490,10 @@ are not registered to a template: the same index cuts through the
 ventricles in one participant and through the temporal lobes and orbits in
 another, so a fixed index is not a fixed anatomical level. Second, the
 images are not skull-stripped: the scalp, orbits and eyes are present, and
-the top indices of some participants contain little brain. Figure
-\ref{fig:neardup} shows why image-level splitting is so damaging on these
-files: slice 130 of the same participant from two repeat acquisitions is
-almost identical (pixel correlation 0.95), whereas the same index in
-another participant is not (0.12).
+the top indices of some participants contain little brain. Repeat
+acquisitions of the same participant, by contrast, are almost identical at
+the same index (Figure~\ref{fig:problem}a), which is why image-level
+splitting leaks on these files.
 
 \begin{figure}[t]
 \centering
@@ -464,18 +505,6 @@ with Very Mild and an 84-year-old with Mild dementia. The same index
 reaches different anatomy in different heads, and non-brain tissue is
 present throughout. OASIS-1 data \citep{marcus2007oasis}.}
 \label{fig:samples}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.9\linewidth]{figures/fig_neardup.pdf}
-\caption{Why image-level splitting leaks. The same slice of one participant
-from two repeat acquisitions (left), their absolute difference after
-preprocessing, and the same slice index in another participant (right).
-$r$: Pearson correlation of preprocessed intensities inside the head mask.
-Under a random image split, a test slice usually has such a twin in the
-training set.}
-\label{fig:neardup}
 \end{figure}
 
 \subsection{Cohorts}
