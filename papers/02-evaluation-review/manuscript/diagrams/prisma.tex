@@ -1,0 +1,82 @@
+% PRISMA 2020 flow diagram. Identification numbers: search/prisma_counts.json;
+% screening numbers: numbers_flow.tex (search/prisma_flow.py).
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=ink2, fill=paper, rounded corners=2pt, align=left,
+    inner sep=4pt, text width=#1},
+  box/.default=5.2cm,
+  side/.style={draw=ink2, fill=white, rounded corners=2pt, align=left,
+    inner sep=4pt, text width=3.6cm},
+  stage/.style={fill=group, rounded corners=2pt, minimum width=0.55cm,
+    font=\footnotesize\bfseries, text=ink2},
+  arr/.style={-{Stealth[length=2mm]}, draw=ink2, thick},
+  node distance=0.45cm and 0.5cm]
+
+% --- Identification -------------------------------------------------------
+\node[box=7.6cm] (id) {Records identified from databases (2026-11-03):\\
+Scopus 5,840; Web of Science 2,764;\\
+IEEE Xplore 1,500 (top 1,500 of 3,151 by relevance);\\
+dataset-name supplementary searches 335. \textbf{Total 10,439}};
+\node[side, right=of id] (dup) {Removed before\\ screening:\\
+duplicates 3,543;\\ dated before 2018: 2};
+\draw[arr] (id) -- (dup);
+
+\node[box=7.6cm, below=of id] (uniq) {Unique records: 6,894\\
+Calibration records (seen by the reviewer before sampling): 100\\
+\textbf{Sampling frame: \flowTFrame}, in two period strata,
+each shuffled once (seed 20261103)};
+\draw[arr] (id) -- (uniq);
+
+% --- Two strata -----------------------------------------------------------
+\node[box, below left=0.6cm and -3.6cm of uniq] (sa) {\textbf{2018--2020:} \flowAFrame{} records\\
+Screened in order to the stop\\ (position \flowAStopPosition): \flowAScreened};
+\node[box, below right=0.6cm and -3.6cm of uniq] (sb) {\textbf{2021--2026:} \flowBFrame{} records\\
+Screened in order to the stop\\ (position \flowBStopPosition): \flowBScreened};
+\draw[arr] (uniq.south) -- ++(0,-0.25) -| (sa.north);
+\draw[arr] (uniq.south) -- ++(0,-0.25) -| (sb.north);
+
+\node[box, below=of sa] (ta) {Title/abstract excluded: \flowATaExcluded\\
+input \flowATaExcludedByReasonInput; task \flowATaExcludedByReasonTask;
+design \flowATaExcludedByReasonDesign; method \flowATaExcludedByReasonMethod\\
+Not screened (after the stop): \flowANotScreened};
+\node[box, below=of sb] (tb) {Title/abstract excluded: \flowBTaExcluded\\
+design \flowBTaExcludedByReasonDesign; input \flowBTaExcludedByReasonInput;
+task \flowBTaExcludedByReasonTask; publication \flowBTaExcludedByReasonPublication;
+method \flowBTaExcludedByReasonMethod\\
+Not screened (after the stop): \flowBNotScreened};
+\draw[arr] (sa) -- (ta);
+\draw[arr] (sb) -- (tb);
+
+\node[box, below=of ta] (ra) {Full texts sought: \flowASought\\
+Not retrieved: \flowANotRetrieved};
+\node[box, below=of tb] (rb) {Full texts sought: \flowBSought\\
+Not retrieved: \flowBNotRetrieved};
+\draw[arr] (ta) -- (ra);
+\draw[arr] (tb) -- (rb);
+
+\node[box, below=of ra] (fa) {Full texts assessed: \flowAAssessed\\
+Excluded: \flowAFtExcluded{} (input \flowAFtExcludedByReasonInput;
+task \flowAFtExcludedByReasonTask; duplicate \flowAFtExcludedByReasonDuplicate;
+method \flowAFtExcludedByReasonMethod)};
+\node[box, below=of rb] (fb) {Full texts assessed: \flowBAssessed\\
+Excluded: \flowBFtExcluded{} (input \flowBFtExcludedByReasonInput;
+publication \flowBFtExcludedByReasonPublication; design \flowBFtExcludedByReasonDesign;
+method \flowBFtExcludedByReasonMethod)};
+\draw[arr] (ra) -- (fa);
+\draw[arr] (rb) -- (fb);
+
+\node[box=7.6cm, below=0.6cm of $(fa.south)!0.5!(fb.south)$, fill=group]
+  (inc) {\textbf{Studies included: \flowTIncluded} (\flowAIncluded{} from
+  2018--2020, \flowBIncluded{} from 2021--2026)};
+\draw[arr] (fa.south) -- ++(0,-0.3) -| ([xshift=-1.5cm]inc.north);
+\draw[arr] (fb.south) -- ++(0,-0.3) -| ([xshift=1.5cm]inc.north);
+
+% --- Stage labels ---------------------------------------------------------
+\coordinate (L) at ([xshift=-0.35cm]sa.west);
+\foreach \lbl/\a/\b in {Identification/id/uniq, Screening/sa/fa, Included/inc/inc}{
+  \path let \p1=(\a.north), \p2=(\b.south) in
+    node[stage, rotate=90, minimum height=0.55cm,
+         minimum width={max(\y1-\y2, 1cm)}, anchor=south]
+    at (L |- 0,{(\y1+\y2)/2}) {\lbl};
+}
+\end{tikzpicture}

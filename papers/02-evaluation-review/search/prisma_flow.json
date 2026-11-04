@@ -1,0 +1,79 @@
+{
+  "2018-2020": {
+    "frame": 661,
+    "stop_position": 183,
+    "screened": 183,
+    "not_screened": 478,
+    "ta_excluded": 106,
+    "ta_excluded_by_reason": {
+      "input": 40,
+      "task": 32,
+      "design": 27,
+      "method": 7
+    },
+    "ta_uncertain_included": 18,
+    "sought": 77,
+    "not_retrieved": 15,
+    "assessed": 62,
+    "ft_excluded": 12,
+    "ft_excluded_by_reason": {
+      "input": 8,
+      "task": 2,
+      "duplicate": 1,
+      "method": 1
+    },
+    "included": 50,
+    "labelled_after_stop": 7,
+    "eligible_proportion_of_screened": 0.2732,
+    "estimated_eligible_in_stratum": 181,
+    "estimated_eligible_ci95": [
+      141,
+      226
+    ]
+  },
+  "2021-2026": {
+    "frame": 6133,
+    "stop_position": 114,
+    "screened": 114,
+    "not_screened": 6019,
+    "ta_excluded": 51,
+    "ta_excluded_by_reason": {
+      "design": 18,
+      "input": 17,
+      "task": 11,
+      "publication": 3,
+      "method": 2
+    },
+    "ta_uncertain_included": 12,
+    "sought": 63,
+    "not_retrieved": 7,
+    "assessed": 56,
+    "ft_excluded": 6,
+    "ft_excluded_by_reason": {
+      "input": 3,
+      "publication": 1,
+      "design": 1,
+      "method": 1
+    },
+    "included": 50,
+    "labelled_after_stop": 16,
+    "eligible_proportion_of_screened": 0.4386,
+    "estimated_eligible_in_stratum": 2690,
+    "estimated_eligible_ci95": [
+      2153,
+      3252
+    ]
+  },
+  "total": {
+    "frame": 6794,
+    "screened": 297,
+    "not_screened": 6497,
+    "ta_excluded": 157,
+    "sought": 140,
+    "not_retrieved": 22,
+    "assessed": 118,
+    "ft_excluded": 18,
+    "included": 100,
+    "estimated_eligible_in_stratum": 2871
+  }
+}

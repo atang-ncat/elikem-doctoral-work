@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** v1.5. Version 1.2 was frozen 2026-11-03 before screening by the git tag
+**Status.** v1.6. Version 1.2 was frozen 2026-11-03 before screening by the git tag
 `prereg-paper2` (pushed to GitHub). The review is not registered on OSF or
 PROSPERO; the tagged commit is the public record of the plan (PRISMA 2020
 item 24). Every later change goes in the amendment log at the end of this
@@ -502,3 +502,4 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 1.3 | No OSF registration; the `prereg-paper2` tag is the record of the protocol | Team decision |
 | 2026-11-03 | 1.4 | Full-text assessment: an LLM proposes each decision with quoted evidence; the reviewer verifies every one; overrides reported | Single-reviewer workload; verification keeps the decision with the reviewer and the override count makes the LLM’s accuracy visible |
 | 2026-11-04 | 1.5 | Publication criterion: papers of 2 pages or fewer are not full conference papers (exclude: `publication`) | Ruling during 2021–2026 full-text assessment (record at position 23); applied to both periods, where it changes no other decision |
+| 2026-11-04 | 1.6 | Extraction guide (`extraction_guide.md`) and sheet (`search/make_extraction.py`) written before the pilot. Value lists made operational: E2 adds `OASIS-unspec`; E3 adds `features` (MRI-derived numbers); E11 adds `na` (no early-stage class in any task); E13 adds `other-deep` (author-trained deep comparators). E17 rule unchanged | Both sampling strata complete (50 + 50); definitions fixed before any extraction so that re-extraction agreement measures consistency, not changed rules |

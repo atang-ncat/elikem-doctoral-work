@@ -7,6 +7,7 @@ early-stage reporting, external validation, and whether leakage-prone
 studies report higher accuracy.
 
 - Screening guide: [`screening_guide.md`](screening_guide.md) (criteria, borderline cases, calibration, random-sample procedure)
+- Extraction guide: [`extraction_guide.md`](extraction_guide.md) (E1–E17 definitions; sheet and page built by `search/make_extraction.py`)
 - Protocol: [`protocol.md`](protocol.md) (frozen by tag `prereg-paper2`; not registered on OSF)
 - Reviewer: A. Tang (sole reviewer, all stages)
 - Screening: random sample in a fixed, committed order

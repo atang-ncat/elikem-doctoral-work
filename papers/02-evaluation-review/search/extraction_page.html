@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__NAME__</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#f6f6f4;color:#1d1d1b}
+main{max-width:920px;margin:0 auto;padding:16px 16px 90px}
+header{position:sticky;top:0;background:#f6f6f4;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #ddd;z-index:2}
+.bar{flex:1;height:8px;background:#ddd;border-radius:4px;min-width:100px}.bar i{display:block;height:100%;background:#2f6f5e;border-radius:4px}
+h1{font-size:18px;margin:12px 0 4px}.meta{color:#666;font-size:13px}.meta a{color:#2f6f5e}
+fieldset{background:#fff;border:1px solid #ddd;border-radius:8px;margin:10px 0;padding:8px 12px}
+legend{font-weight:600;padding:0 4px}
+.it{display:grid;grid-template-columns:230px 1fr;gap:8px;align-items:start;padding:5px 0;border-top:1px solid #f0f0ee}
+.it:first-of-type{border-top:0}.it>span{color:#444;padding-top:4px}
+.opts{display:flex;flex-wrap:wrap;gap:4px}
+.opts label{border:1px solid #bbb;border-radius:5px;padding:3px 8px;cursor:pointer;user-select:none;background:#fff}
+.opts input{display:none}.opts label.on{background:#2f6f5e;color:#fff;border-color:#2f6f5e}
+input[type=text],textarea{box-sizing:border-box;width:100%;font:inherit;border:1px solid #bbb;border-radius:5px;padding:4px 6px}
+textarea{min-height:34px}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer}
+button.primary{background:#2f6f5e;color:#fff;border-color:#2f6f5e}
+.risk{font-weight:600}.risk.high{color:#9b2c2c}.risk.low{color:#2f6f5e}.risk.unclear{color:#8a6d00}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+select{font:inherit;padding:5px;border-radius:5px;max-width:100%}
+@media (max-width:640px){.it{grid-template-columns:1fr}}
+</style>
+<main>
+<header><b id="pos"></b><div class="bar"><i id="prog"></i></div><span id="done" class="meta"></span>
+<select id="jump"></select><button id="save" class="primary">Save CSV</button></header>
+<h1 id="title"></h1><div class="meta" id="meta"></div>
+<div id="form"></div>
+<div class="nav"><button id="prev">← Previous</button><button id="complete" class="primary">Mark complete and next</button>
+<button id="next">Next →</button><span class="meta">E17 (computed): <span id="risk" class="risk"></span></span><span id="msg" class="meta"></span></div>
+<p class="meta">Rules: extraction_guide.md. Answers stay in this browser until you click Save CSV; the file downloads as __NAME___labels.csv.</p>
+</main>
+<script>
+const R=__DATA__,ITEMS=__ITEMS__,HEADER=__HEADER__,NAME="__NAME__",KEY="extract_"+NAME;
+let L={};try{L=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+let i=0;const $=id=>document.getElementById(id);
+const GROUPS=[["Bibliographic and data","E1 E2 E3"],["Task, sample, model","E4 E5 E6 E7"],["Split and leakage","E8 E9 E10"],
+["Reporting","E11 E12 E13 E14 E15 E16"],["Flags","uncertain notes"]];
+function cur(){const r=R[i];if(!L[r.study_id]){L[r.study_id]={};HEADER.forEach(c=>{if(r[c])L[r.study_id][c]=r[c]})}return L[r.study_id]}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}}
+function done(r){const l=L[r.study_id];return !!(l&&l.extracted_on)}
+function e17(l){const e10=["E10a_visits_not_grouped","E10b_aug_before_split","E10c_fit_on_all_data","E10d_no_validation_set"].map(c=>l[c]);
+if(!l.E8_split_unit)return"";if(l.E8_split_unit==="image"||e10.includes("y"))return"high";
+if(l.E8_split_unit==="subject"&&["method-or-counts","code"].includes(l.E9_verifiability))return"low";return"unclear"}
+function build(){const f=$("form");f.innerHTML="";
+GROUPS.forEach(([name,keys])=>{const fs=document.createElement("fieldset");fs.innerHTML="<legend>"+name+"</legend>";
+const ks=keys.split(" ");ITEMS.filter(([c])=>ks.includes((c.match(/^E\d+/)||[c])[0]))
+.forEach(([c,label,kind,vals])=>{const d=document.createElement("div");d.className="it";d.innerHTML="<span>"+label+"</span>";
+let w;if(kind==="text"){w=document.createElement(/evidence|notes|uncertain|tasks/.test(c)?"textarea":"input");if(w.tagName==="INPUT")w.type="text";
+w.oninput=()=>{cur()[c]=w.value;store();risk()};w.dataset.c=c}
+else{w=document.createElement("div");w.className="opts";vals.forEach(v=>{const lb=document.createElement("label");lb.textContent=v;lb.dataset.c=c;lb.dataset.v=v;
+lb.onclick=()=>{const l=cur();if(kind==="one"){l[c]=l[c]===v?"":v}else{let s=(l[c]||"").split(";").filter(Boolean);s=s.includes(v)?s.filter(x=>x!==v):s.concat(v);l[c]=s.join(";")}
+store();paint()};w.appendChild(lb)})}
+d.appendChild(w);fs.appendChild(d)});f.appendChild(fs)})}
+function paint(){const l=cur();document.querySelectorAll("[data-c]").forEach(e=>{const c=e.dataset.c;
+if(e.tagName==="LABEL")e.classList.toggle("on",(l[c]||"").split(";").includes(e.dataset.v));else e.value=l[c]||""});risk()}
+function risk(){const k=e17(cur());$("risk").textContent=k||"—";$("risk").className="risk "+k}
+function draw(){const r=R[i];$("pos").textContent=(i+1)+" / "+R.length+" · "+r.study_id;
+const n=R.filter(done).length;$("prog").style.width=(100*n/R.length)+"%";$("done").textContent=n+" complete";
+$("title").textContent=r.title;const doi=r.E1_doi?'<a href="https://doi.org/'+r.E1_doi+'" target="_blank" rel="noopener">doi:'+r.E1_doi+"</a>":"";
+$("meta").innerHTML=[r.stratum+(r.position?" · position "+r.position:""),r.record_id,doi,"PDF: "+r.pdf_hint].filter(Boolean).map(s=>"<span>"+s+"</span>").join(" · ");
+$("jump").value=i;paint();$("msg").textContent=done(r)?"complete ("+cur().extracted_on+")":"";window.scrollTo(0,0)}
+R.forEach((r,k)=>{const o=document.createElement("option");o.value=k;o.textContent=r.study_id+" "+r.title.slice(0,50);$("jump").appendChild(o)});
+$("jump").onchange=e=>{i=+e.target.value;draw()};
+$("prev").onclick=()=>{if(i>0){i--;draw()}};$("next").onclick=()=>{if(i<R.length-1){i++;draw()}};
+$("complete").onclick=()=>{const l=cur();if(!l.E8_split_unit){$("msg").textContent="E8 is required";return}
+l.extracted_on=new Date().toISOString().slice(0,10);store();if(i<R.length-1)i++;draw()};
+document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+if(e.key==="ArrowRight")$("next").click();else if(e.key==="ArrowLeft")$("prev").click()});
+const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+$("save").onclick=()=>{const rows=R.map(r=>{const l=Object.assign({},r,L[r.study_id]||{});l.E17_leakage_risk=e17(l);return HEADER.map(c=>q(l[c])).join(",")});
+const blob=new Blob(["﻿"+HEADER.map(q).join(",")+"\n"+rows.join("\n")+"\n"],{type:"text/csv"});
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=NAME+"_labels.csv";a.click();
+$("msg").textContent="saved; "+R.filter(done).length+" of "+R.length+" complete"};
+build();const first=R.findIndex(r=>!done(r));i=first<0?0:first;draw();
+</script>
