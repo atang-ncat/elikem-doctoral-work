@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** v1.2, frozen 2026-11-03 before screening by the git tag
+**Status.** v1.4, frozen 2026-11-03 before screening by the git tag
 `prereg-paper2` (pushed to GitHub). The review is not registered on OSF or
 PROSPERO; the tagged commit is the public record of the plan (PRISMA 2020
 item 24). Every later change goes in the amendment log at the end of this
@@ -369,6 +369,15 @@ population, publication type, duplicate, not retrievable). Decisions the
 reviewer marks as uncertain are re-assessed at least 7 days later; the
 number of uncertain decisions and of changes on re-assessment is reported.
 
+**LLM-assisted proposals (from v1.4).** For each retrieved full text, an
+LLM (Claude, Anthropic) reads the PDF and proposes a decision, a single
+reason, an uncertain flag, and the supporting evidence (the passage the
+decision rests on). The reviewer verifies every proposal against the paper
+and confirms or overrides it; only the reviewer’s decision counts. The log
+(`search/labels/fulltext_<period>.csv`) records the proposal, the evidence,
+and whether the reviewer overrode it. The number of overrides is reported,
+and the LLM’s role is stated in the methods.
+
 ## 7. Data extraction
 
 ### 7.1 Procedure
@@ -491,3 +500,4 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 1.1 | Executed Web of Science, IEEE Xplore and supplementary strings written out in full (IEEE string is shorter than the other databases'); deduplication rule described as implemented | Registration must show the exact strings; the earlier text said “the same blocks” for IEEE, which was inaccurate |
 | 2026-11-03 | 1.2 | Protocol frozen by git tag `prereg-paper2` before screening; OSF registration deferred | Allows screening to start now; the tag is a public, timestamped record of the plan |
 | 2026-11-03 | 1.3 | No OSF registration; the `prereg-paper2` tag is the record of the protocol | Team decision |
+| 2026-11-03 | 1.4 | Full-text assessment: an LLM proposes each decision with quoted evidence; the reviewer verifies every one; overrides reported | Single-reviewer workload; verification keeps the decision with the reviewer and the override count makes the LLM’s accuracy visible |
