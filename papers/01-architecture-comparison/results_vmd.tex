@@ -1,0 +1,25 @@
+Very Mild recall in the age~$\geq$60 cohort was 0.383--0.417 for every
+model, with upper interval limits of 0.46--0.50; H3 is supported. Recall
+also varied between repeats of the same model (SD up to 0.12), because a
+few participants move it by several points. Pooled over models, 53\% of Very Mild
+participants were called Non-Demented and 7\% Mild
+(Figure~\ref{fig:confusion}).
+
+The image models found more Very Mild participants than the baseline
+(recall 0.29), by $+0.09$ to $+0.13$. The interval excluded zero for
+DenseNet121 ($+0.128$, $+0.021$ to $+0.229$) and ResNet18 ($+0.124$,
+$+0.004$ to $+0.236$). This gain came with more Non-Demented participants
+called Very Mild (23\%) and with lower recall for the other classes:
+Mild recall in the age~$\geq$60 cohort was 0.07--0.30 for the image
+models, against 0.60 for the baseline. About half of Mild participants were
+called Non-Demented (Figure~\ref{fig:confusion}). The image models therefore
+traded overall staging for a modest, uncertain gain on the earliest stage.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/fig3_confusion.pdf}
+\caption{Participant-level confusion matrices, subject-grouped protocol,
+pooled over the four architectures and five repeats, normalised by true
+class.}
+\label{fig:confusion}
+\end{figure}

@@ -1,0 +1,64 @@
+\paragraph{Principal findings.} On the OASIS-1 slice release, four
+architectures from two families reached perfect participant-level staging
+when images were split at random, and all four fell to near the level of
+the largest class when participants were kept apart. In the cohort without
+young controls, none of them matched a logistic regression on age and two
+global volumes from the public OASIS-1 table, and all of them missed most
+Very Mild participants. The three pre-registered hypotheses held.
+
+\paragraph{What the near-perfect numbers measure.} Under random image
+splits, a test slice almost always has a near-identical slice of the same
+person, from another repeat acquisition, in the training set. Perfect
+participant-level accuracy then measures recognition of the person, not of
+the disease. The effect has been described for 2D CNNs on OASIS
+\citep{yagis2021leakage}; we show it is equally complete for a vision
+transformer and for the per-class outcomes, including Very Mild, that
+earlier reports emphasise. Any ranking of architectures under such a split,
+including the one in our own earlier draft of this work, is uninformative.
+
+\paragraph{What the honest numbers measure.} In the full cohort the grouped
+models reached AUC 0.85--0.88, which looks respectable, but age alone
+reaches 0.84 on the same folds and age with two volumes 0.89. The models
+classified almost every Non-Demented participant under 60 correctly and far
+fewer of those over 60. Removing participants under 60 removes this
+shortcut, and with it most of the apparent performance. The age~$\geq$60
+cohort is the clinically relevant one, because it is where Very Mild cases
+must be told apart from normal ageing. We recommend that results on OASIS-1,
+and on other data sets in which control and patient groups differ in age,
+be reported in an age-restricted or age-matched cohort next to a
+demographic baseline fitted on the same folds.
+
+\paragraph{Very Mild dementia.} Very Mild recall of about 0.4 was higher
+than the baseline's 0.29, the one place where the images helped. The
+gain came from calling more participants Very Mild, so Non-Demented
+participants were also called Very Mild more often, and Mild cases were
+largely missed. Probabilities were poorly calibrated. A 2D model on
+fixed slice indices, which do not target the medial temporal lobe, may
+simply not see the anatomy in which early atrophy is most visible. This
+paper does not test that.
+
+\paragraph{Limitations.} This is a single-site, single-visit data set with
+no external test set; the results describe what the OASIS-1 slices support,
+not what MRI can do in general. The released files omit 19 OASIS-1
+participants with CDR 0.5 or 1, which reduces the number of early cases.
+The models use the released JPEG slices at fixed indices, with the scalp
+and other non-brain tissue present. We did not test skull-stripped or
+registered volumes, anatomy-targeted slice selection or 3D models, any of
+which might do better. Hyperparameters were tuned on a small grid using one
+repeat. With 58 Very Mild and 21 Mild participants in the primary cohort,
+all intervals are wide: a difference of 0.05 in AUC between two models
+cannot be resolved here. The comparison with the baseline is paired and is
+the comparison these data can support.
+
+\paragraph{Conclusion.} The reported performance of deep networks on the
+OASIS-1 slices is explained by slice leakage and by the age structure of
+the release. Once both are removed, four standard architectures do not add
+to age and two global brain volumes, and early dementia remains largely
+undetected. Studies that train and test on these files should split by
+participant, report an age-restricted cohort, and compare against a
+demographic baseline on the same folds.
+
+\paragraph{Data and code availability.} OASIS-1 is available from
+\url{https://www.oasis-brains.org}. Code, fold assignments, per-run
+outputs and the pre-registration tag are in the project repository
+\todo{public URL}.

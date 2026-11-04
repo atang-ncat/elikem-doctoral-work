@@ -1,0 +1,51 @@
+With images split at random, every model in both cohorts reached
+0.960--0.986 image accuracy, perfect participant-level three-class balanced
+accuracy (1.000 in every repeat) and an AUC of 1.000
+(Figure~\ref{fig:leakage}, Table~\ref{tab:main}). With participants kept
+apart, image accuracy in the age~$\geq$60 cohort was 0.490--0.523, close
+to the proportion of the largest class. The paired leaked-minus-grouped
+difference in the age~$\geq$60 cohort was $+0.34$ to $+0.35$ in AUC,
+$+0.55$ to $+0.59$ in three-class balanced accuracy and $+0.58$ to $+0.62$
+in Very Mild recall, with every interval far from zero
+(Table~\ref{tab:c1}). In the full cohort the gaps were smaller but
+still large: $+0.12$ to $+0.15$ in AUC and $+0.41$ to $+0.48$ in balanced
+accuracy. H1 is supported. The ranking of architectures under the leaked
+protocol carries no information: all four are at the ceiling.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_leakage.pdf}
+\caption{Image accuracy and participant-level three-class balanced accuracy
+for each architecture under the image-level (hollow) and subject-grouped
+(filled) protocols. Mean over five repeats of 5-fold cross-validation.}
+\label{fig:leakage}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Primary outcomes, participant level, subject-grouped protocol.
+Mean $\pm$ SD over 5 repeats, with 95\% bootstrap interval over
+participants. Baseline: logistic regression on age, nWBV and eTIV on the
+same folds. Image-level protocol: AUC and balanced accuracy were 1.000 for
+every model.}
+\label{tab:main}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Cohort & Model & Binary AUC & 3-class balanced acc. & Very Mild recall \\
+\midrule
+Age $\geq$ 60 & Baseline & 0.724 [0.645, 0.799] & 0.513 [0.421, 0.596] & 0.290 [0.187, 0.394] \\
+ & DenseNet121 & 0.662 $\pm$ 0.027 [0.601, 0.722] & 0.431 $\pm$ 0.031 [0.388, 0.475] & 0.417 $\pm$ 0.120 [0.341, 0.496] \\
+ & EfficientNet-B0 & 0.646 $\pm$ 0.040 [0.587, 0.703] & 0.412 $\pm$ 0.022 [0.375, 0.450] & 0.386 $\pm$ 0.020 [0.315, 0.458] \\
+ & ResNet18 & 0.653 $\pm$ 0.021 [0.597, 0.708] & 0.441 $\pm$ 0.029 [0.393, 0.493] & 0.414 $\pm$ 0.106 [0.339, 0.488] \\
+ & ViT-B/16 & 0.649 $\pm$ 0.009 [0.586, 0.707] & 0.450 $\pm$ 0.027 [0.402, 0.499] & 0.383 $\pm$ 0.079 [0.303, 0.463] \\
+\midrule
+Full & Baseline & 0.888 [0.854, 0.919] & 0.639 [0.555, 0.722] & 0.507 [0.383, 0.628] \\
+ & DenseNet121 & 0.856 $\pm$ 0.025 [0.822, 0.886] & 0.519 $\pm$ 0.039 [0.470, 0.573] & 0.403 $\pm$ 0.105 [0.329, 0.473] \\
+ & EfficientNet-B0 & 0.870 $\pm$ 0.027 [0.838, 0.901] & 0.549 $\pm$ 0.048 [0.509, 0.595] & 0.500 $\pm$ 0.082 [0.415, 0.579] \\
+ & ResNet18 & 0.848 $\pm$ 0.017 [0.815, 0.880] & 0.518 $\pm$ 0.033 [0.479, 0.561] & 0.438 $\pm$ 0.122 [0.366, 0.507] \\
+ & ViT-B/16 & 0.879 $\pm$ 0.018 [0.847, 0.909] & 0.586 $\pm$ 0.016 [0.533, 0.641] & 0.531 $\pm$ 0.076 [0.448, 0.613] \\
+\bottomrule
+\end{tabular}}
+\end{table}
