@@ -32,13 +32,14 @@ Four Architectures}
 
 % TODO confirm author list, order, and affiliations (from the earlier Word
 % draft, plus A. Tang).
-\author{Elikem R. Des-Amekudi$^{1}$, Andrews Tang$^{1}$, Jim Appiah$^{2}$,\\
-\textbf{Ahmed A. Ahmed$^{3}$, Ava Cherry$^{4}$, AKM Islam$^{5}$}\\[4pt]
-\small $^{1}$Computational Data Science and Engineering, North Carolina A\&T
-State University, Greensboro, NC, USA\\
-\small $^{2}$Department of Computational Data Science and Engineering, Wake
-Forest University \todo{check}\\
-\small $^{3,4,5}$\todo{affiliations}}
+% \author{Elikem R. Des-Amekudi$^{1}$, Andrews Tang$^{1}$, Jim Appiah$^{2}$,\\
+% \textbf{Ahmed A. Ahmed$^{3}$, Ava Cherry$^{4}$, AKM Islam$^{5}$}\\[4pt]
+% \small $^{1}$Computational Data Science and Engineering, North Carolina A\&T
+% State University, Greensboro, NC, USA\\
+% \small $^{2}$Department of Computational Data Science and Engineering, Wake
+% Forest University \todo{check}\\
+% \small $^{3,4,5}$\todo{affiliations}}
+\author{}
 
 \date{}
 \renewcommand{\shorttitle}{Leakage, Age, and the Early-Stage Ceiling in MRI Dementia Staging}
@@ -83,16 +84,19 @@ deep learning}
 \section{Introduction}
 \label{sec:intro}
 
-Alzheimer's disease is the leading cause of dementia. As the disease
-progresses, brain tissue is lost, and this loss can be seen on structural
-MRI years before the late stages of the disease. Automated staging from MRI has therefore become one of the most
-studied applications of deep learning in neuroimaging
-\citep{wen2020reproducible,arbabshirani2017single}. A large share of this
+Alzheimer's disease is the leading cause of dementia
+\citep{scheltens2021alzheimers}. As the disease progresses, brain tissue is
+lost, and this loss can be seen on structural MRI years before the late
+stages of the disease \citep{frisoni2010clinical,jack2013tracking}.
+Automated staging from MRI has therefore become one of the most studied
+applications of deep learning in neuroimaging
+\citep{litjens2017survey,jo2019deep,ebrahimighahnavieh2020deep,wen2020reproducible,arbabshirani2017single}. A large share of this
 work uses the OASIS-1 cross-sectional data set \citep{marcus2007oasis}, most
 often through a redistributed copy of its axial slices: JPEG images sorted
 into four folders by Clinical Dementia Rating (CDR) \citep{morris1993cdr}.
 On these files, accuracies of 95\% or more are common---including for the
-Very Mild class, which in the clinic is the hardest to recognise.
+Very Mild class, which in the clinic is the hardest to recognise and the
+stage at which intervention would matter most \citep{petersen2004mci}.
 
 The way a study divides its data into a training set and a test set
 largely decides what such numbers mean. The evaluation choices used on
@@ -222,10 +226,14 @@ learning in medical imaging.
 
 Convolutional networks applied to whole volumes or to 2D slices are now the
 dominant approach to automated classification of Alzheimer's disease and
-mild cognitive impairment. Basaia et al.\ trained a 3D CNN on ADNI and
+mild cognitive impairment \citep{jo2019deep,ebrahimighahnavieh2020deep}.
+Most of this work uses the Alzheimer's Disease Neuroimaging Initiative
+(ADNI) \citep{jack2008adni}, OASIS, or both. Basaia et al.\ trained a 3D CNN on ADNI and
 tested it on an independent cohort \citep{basaia2019automated}, and Liu et
 al.\ showed that a model trained on one cohort can transfer, with some loss,
-to independently acquired data \citep{liu2022generalizable}. Benchmarks such
+to independently acquired data \citep{liu2022generalizable}; Bron et al.\
+found that deep and conventional classifiers lose a similar amount of
+accuracy when moved to a new cohort \citep{bron2021crosscohort}. Benchmarks such
 as the CADDementia challenge \citep{bron2015caddementia} and the
 reproducible frameworks of Samper-Gonz{\'a}lez et al.\
 \citep{samper2018reproducible} and Wen et al.\ \citep{wen2020reproducible}
@@ -244,7 +252,9 @@ patches or repeat scans of one person across training and test. Wen et
 al.\ reviewed published AD classification studies and found suspected
 leakage in a substantial fraction of them \citep{wen2020reproducible}.
 Yagis et al.\ showed directly that slice-level splitting inflates 2D CNN
-accuracy on OASIS and other MRI sets \citep{yagis2021leakage}. Beyond
+accuracy on OASIS and other MRI sets \citep{yagis2021leakage}, and
+Rosenblatt et al.\ showed the same kind of inflation, from several forms of
+leakage, in connectome-based prediction \citep{rosenblatt2024leakage}. Beyond
 neuroimaging, Kapoor and Narayanan catalogued leakage as a cause of
 irreproducible results across machine-learning-based science
 \citep{kapoor2023leakage}, and Roberts et al.\ found that methodological
@@ -252,6 +262,10 @@ flaws, including leakage, left none of several hundred COVID-19 imaging
 models fit for clinical use \citep{roberts2021pitfalls}. With small test
 sets, a further problem is that a single split gives error bars that are
 wider than the differences being reported \citep{varoquaux2018cv}.
+Reviews of machine learning in medical imaging and psychiatry have
+therefore recommended evaluation on held-out people, repeated splits and
+comparison with simple baselines
+\citep{varoquaux2022failures,poldrack2020bestpractices}.
 
 \subsection{Confounding and Shortcut Learning}
 
@@ -261,11 +275,11 @@ labels, whether or not it is the feature of clinical interest
 trained on radiographs relied on hospital-specific markers rather than on
 lung pathology \citep{degrave2021shortcuts}. In brain MRI, age is the
 strongest such variable: brain age can be predicted from structural scans
-with an error of a few years \citep{franke2019brainage}, and the loss of
+with an error of a few years \citep{cole2017brainage,franke2019brainage}, and the loss of
 brain tissue that comes with normal ageing looks much like that of early
-dementia. Zhao et al.\ proposed training
+dementia. Zhao et al.\ and Dinsdale et al.\ proposed training
 objectives that remove confounder information from learned features
-\citep{zhao2020confounder}. On OASIS-1, where the control group spans six
+\citep{zhao2020confounder,dinsdale2021unlearning}. On OASIS-1, where the control group spans six
 decades and the dementia groups only the oldest three, age is not a nuisance
 variable but a near-complete predictor of the Non-Demented label for most
 participants.
@@ -585,7 +599,8 @@ We evaluate four backbones that span the two dominant families of image
 classifiers: ResNet18 \citep{he2016resnet}, DenseNet121
 \citep{huang2017densenet}, EfficientNet-B0 \citep{tan2019efficientnet} and
 ViT-B/16 \citep{dosovitskiy2021vit}. Each is initialised from ImageNet
-weights (torchvision), and its classification layer is replaced by a
+\citep{deng2009imagenet} weights (torchvision, PyTorch
+\citep{paszke2019pytorch}), and its classification layer is replaced by a
 three-class linear head (Non-Demented, Very Mild, Mild).
 Figure~\ref{fig:model} shows how a backbone is used: every slice of a
 participant passes through the same network, and the slice logits are
@@ -614,8 +629,8 @@ $\times$ 5 folds = 400 training runs, on four NVIDIA RTX 6000 Ada GPUs.
 
 \subsection{Non-Imaging Baseline}
 
-The baseline $h(a_i)$ is a logistic regression on age, nWBV and eTIV,
-standardised, class-weighted and with its regularisation chosen by inner
+The baseline $h(a_i)$ is a logistic regression (scikit-learn
+\citep{pedregosa2011sklearn}) on age, nWBV and eTIV, standardised, class-weighted and with its regularisation chosen by inner
 5-fold cross-validation on macro-F1. It is fitted on exactly the same
 grouped folds as the image models, separately for the three-class and the
 binary task. An age-only regression and a majority-class predictor are
@@ -638,12 +653,13 @@ Full & Majority class & 0.500 $\pm$ 0.000 [0.500, 0.500] & 0.333 $\pm$ 0.000 [0.
 \label{sec:stats}
 
 The analysis plan was written down and time-stamped in the project
-repository before the main runs. It fixed the image inventory and fold files (by SHA-256 hash), the
+repository before the main runs, following the practice of pre-registration
+\citep{nosek2018preregistration}. It fixed the image inventory and fold files (by SHA-256 hash), the
 learning-rate choice, the models, the cohorts, the aggregation rule, the
 outcomes, the comparisons and hypotheses H1--H3. Each metric is computed per
 repeat on the pooled out-of-fold predictions and averaged over the five
-repeats. Uncertainty is a 95\% percentile bootstrap interval over
-participants with 2,000 resamples: each resample is scored on every repeat
+repeats. Uncertainty is a 95\% percentile bootstrap interval
+\citep{efron1993bootstrap} over participants with 2,000 resamples: each resample is scored on every repeat
 and averaged, so the interval describes the reported mean
 \citep{varoquaux2018cv}. Comparisons C1 and C2 are paired, with both arms
 scored on the same resampled participants. Differences between
