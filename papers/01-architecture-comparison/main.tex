@@ -1,8 +1,7 @@
-\documentclass[11pt]{article}
-\usepackage[a4paper,margin=2.5cm]{geometry}
+\documentclass{article}
+\usepackage{arxiv}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
@@ -34,7 +33,7 @@ Four Architectures}
 % TODO confirm author list, order, and affiliations (from the earlier Word
 % draft, plus A. Tang).
 \author{Elikem R. Des-Amekudi$^{1}$, Andrews Tang$^{1}$, Jim Appiah$^{2}$,\\
-Ahmed A. Ahmed$^{3}$, Ava Cherry$^{4}$, AKM Islam$^{5}$\\[4pt]
+\textbf{Ahmed A. Ahmed$^{3}$, Ava Cherry$^{4}$, AKM Islam$^{5}$}\\[4pt]
 \small $^{1}$Computational Data Science and Engineering, North Carolina A\&T
 State University, Greensboro, NC, USA\\
 \small $^{2}$Department of Computational Data Science and Engineering, Wake
@@ -42,6 +41,7 @@ Forest University \todo{check}\\
 \small $^{3,4,5}$\todo{affiliations}}
 
 \date{}
+\renewcommand{\shorttitle}{Leakage, Age, and the Early-Stage Ceiling in MRI Dementia Staging}
 
 \begin{document}
 \maketitle
@@ -62,8 +62,7 @@ random split, as used in earlier work on these files, and subject-grouped
 participants aged 60 or over, for 400 training runs in total. Predictions
 are scored per participant and compared, on the same folds, with a logistic
 regression on age, normalised whole-brain volume and intracranial volume.
-The analysis plan and three hypotheses were frozen in a tagged commit before
-any main run. Under the image-level split, every model reaches 96--99\%
+The analysis plan and three hypotheses were fixed before any main run. Under the image-level split, every model reaches 96--99\%
 image accuracy and perfect participant-level balanced accuracy. Under
 subject-grouped splits in the age~$\geq$60 cohort, image accuracy falls to
 49--52\%, AUC to 0.65--0.66, and no architecture reaches the three-variable
@@ -76,9 +75,9 @@ slice classifiers from four architecture families add nothing to age and two
 global volumes.
 \end{abstract}
 
-\noindent\textbf{Keywords:} Alzheimer's disease; dementia staging;
-structural MRI; data leakage; confounding; cross-validation; OASIS; deep
-learning
+\keywords{Alzheimer's disease \and dementia staging \and structural MRI
+\and data leakage \and confounding \and cross-validation \and OASIS \and
+deep learning}
 
 % ===========================================================================
 \section{Introduction}
@@ -198,7 +197,7 @@ The key contributions of this work are:
   \item Third, we characterise the early-stage ceiling: Very Mild recall,
   its confusion with Non-Demented, and its calibration, once both leakage
   and age are controlled. The analysis plan, outcomes and three directional
-  hypotheses were fixed in a tagged commit before any main run.
+  hypotheses were fixed in advance, before any main run.
 \end{itemize}
 
 The remainder of this paper is organised as follows.
@@ -240,7 +239,7 @@ is held fixed.
 \subsection{Data Leakage and Evaluation Practice}
 
 Leakage occurs when information about the test set is available during
-training. In neuroimaging it most often arises from splitting slices,
+training. In neuroimaging, it most often arises from splitting slices,
 patches or repeat scans of one person across training and test. Wen et
 al.\ reviewed published AD classification studies and found suspected
 leakage in a substantial fraction of them \citep{wen2020reproducible}.
@@ -324,8 +323,7 @@ checked against the OASIS-1 clinical table and split into two cohorts.
 After identical preprocessing, every model is trained under an image-level
 (leaked) and a subject-grouped protocol. Slice predictions are averaged per
 participant, and two paired comparisons are made: leaked versus grouped
-(C1) and image model versus a demographic baseline on the same folds (C2).
-The plan was fixed in a tagged commit before any main run.}
+(C1) and image model versus a demographic baseline on the same folds (C2).}
 \label{fig:pipeline}
 \end{figure}
 
@@ -623,11 +621,24 @@ grouped folds as the image models, separately for the three-class and the
 binary task. An age-only regression and a majority-class predictor are
 reported in Table~\ref{tab:baselines}.
 
+\begin{table}[H]\centering\small
+\caption{Non-imaging baselines on the same folds. Mean $\pm$ SD over repeats [95\% bootstrap interval over participants].}\label{tab:baselines}
+\resizebox{\linewidth}{!}{\begin{tabular}{llccc}\toprule
+Cohort & Model & Binary AUC & 3-class balanced acc. & Very Mild recall \\ \midrule
+Age $\geq$ 60 & Majority class & 0.500 $\pm$ 0.000 [0.500, 0.500] & 0.333 $\pm$ 0.000 [0.333, 0.333] & 0.000 $\pm$ 0.000 [0.000, 0.000] \\
+ & Age & 0.382 $\pm$ 0.063 [0.335, 0.426] & 0.357 $\pm$ 0.010 [0.279, 0.435] & 0.293 $\pm$ 0.090 [0.207, 0.374] \\
+ & Age + nWBV + eTIV & 0.724 $\pm$ 0.016 [0.645, 0.799] & 0.513 $\pm$ 0.026 [0.421, 0.596] & 0.290 $\pm$ 0.033 [0.187, 0.394] \\
+\midrule
+Full & Majority class & 0.500 $\pm$ 0.000 [0.500, 0.500] & 0.333 $\pm$ 0.000 [0.333, 0.333] & 0.000 $\pm$ 0.000 [0.000, 0.000] \\
+ & Age & 0.840 $\pm$ 0.006 [0.799, 0.876] & 0.588 $\pm$ 0.009 [0.501, 0.672] & 0.428 $\pm$ 0.026 [0.305, 0.549] \\
+ & Age + nWBV + eTIV & 0.888 $\pm$ 0.003 [0.854, 0.919] & 0.639 $\pm$ 0.012 [0.555, 0.722] & 0.507 $\pm$ 0.020 [0.383, 0.628] \\
+\bottomrule\end{tabular}}\end{table}
+
 \subsection{Statistical Analysis}
 \label{sec:stats}
 
-The plan was frozen in the git tag \texttt{prereg-paper1} before the main
-runs. It fixed the image inventory and fold files (by SHA-256 hash), the
+The analysis plan was written down and time-stamped in the project
+repository before the main runs. It fixed the image inventory and fold files (by SHA-256 hash), the
 learning-rate choice, the models, the cohorts, the aggregation rule, the
 outcomes, the comparisons and hypotheses H1--H3. Each metric is computed per
 repeat on the pooled out-of-fold predictions and averaged over the five
@@ -692,7 +703,8 @@ cohort, and compare against a demographic baseline on the same folds.
 
 \section*{Data and Code Availability}
 OASIS-1 is available from \url{https://www.oasis-brains.org}. Code, fold
-assignments, per-run outputs and the pre-registration tag are available in
+assignments, per-run outputs and the time-stamped analysis plan (git tag
+\texttt{prereg-paper1}) are available in
 the project repository,
 \url{https://github.com/atang-ncat/elikem-doctoral-work}
 \todo{repository is private: make it public or archive a release on Zenodo before submission}.
@@ -704,9 +716,5 @@ P01 AG026276, R01 AG021910, P20 MH071616, U24 RR021382.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
-
-\clearpage
-\appendix
-\input{supplement}
 
 \end{document}

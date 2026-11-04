@@ -49,3 +49,18 @@ Full & Baseline & 0.888 [0.854, 0.919] & 0.639 [0.555, 0.722] & 0.507 [0.383, 0.
 \bottomrule
 \end{tabular}}
 \end{table}
+
+\begin{table}[H]\centering\small
+\caption{Comparison C1: image-level minus subject-grouped protocol, same model and cohort. Difference of repeat means with 95\% paired bootstrap interval over participants.}\label{tab:c1}
+\resizebox{\linewidth}{!}{\begin{tabular}{llcccc}\toprule
+Cohort & Model & Image accuracy & Binary AUC & 3-class balanced acc. & Very Mild recall \\ \midrule
+Age $\geq$ 60 & DenseNet121 & +0.461 & +0.338 [+0.278, +0.399] & +0.569 [+0.525, +0.612] & +0.583 [+0.504, +0.659] \\
+ & EfficientNet-B0 & +0.437 & +0.354 [+0.297, +0.413] & +0.588 [+0.550, +0.625] & +0.614 [+0.542, +0.685] \\
+ & ResNet18 & +0.463 & +0.347 [+0.292, +0.403] & +0.559 [+0.507, +0.607] & +0.586 [+0.512, +0.661] \\
+ & ViT-B/16 & +0.482 & +0.351 [+0.293, +0.414] & +0.550 [+0.501, +0.598] & +0.617 [+0.537, +0.697] \\
+\midrule
+Full & DenseNet121 & +0.225 & +0.144 [+0.114, +0.178] & +0.481 [+0.427, +0.530] & +0.597 [+0.527, +0.671] \\
+ & EfficientNet-B0 & +0.210 & +0.130 [+0.100, +0.162] & +0.451 [+0.405, +0.491] & +0.500 [+0.421, +0.585] \\
+ & ResNet18 & +0.241 & +0.152 [+0.120, +0.185] & +0.481 [+0.439, +0.521] & +0.562 [+0.493, +0.634] \\
+ & ViT-B/16 & +0.242 & +0.121 [+0.091, +0.153] & +0.414 [+0.358, +0.467] & +0.469 [+0.387, +0.552] \\
+\bottomrule\end{tabular}}\end{table}
