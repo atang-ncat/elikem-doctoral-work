@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** v1.4, frozen 2026-11-03 before screening by the git tag
+**Status.** v1.4. Version 1.2 was frozen 2026-11-03 before screening by the git tag
 `prereg-paper2` (pushed to GitHub). The review is not registered on OSF or
 PROSPERO; the tagged commit is the public record of the plan (PRISMA 2020
 item 24). Every later change goes in the amendment log at the end of this
