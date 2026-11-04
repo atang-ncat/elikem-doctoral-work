@@ -25,6 +25,7 @@
     "included": 50,
     "labelled_after_stop": 7,
     "eligible_proportion_of_screened": 0.2732,
+    "eligible_percent_of_screened": 27,
     "estimated_eligible_in_stratum": 181,
     "estimated_eligible_ci95": [
       141,
@@ -58,6 +59,7 @@
     "included": 50,
     "labelled_after_stop": 16,
     "eligible_proportion_of_screened": 0.4386,
+    "eligible_percent_of_screened": 44,
     "estimated_eligible_in_stratum": 2690,
     "estimated_eligible_ci95": [
       2153,

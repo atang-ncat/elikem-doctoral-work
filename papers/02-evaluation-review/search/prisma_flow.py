@@ -62,6 +62,7 @@ def stratum(name):
         "included": sum(r["eligible (1/0)"] == "1" for r in assessed),
         "labelled_after_stop": len(after),
         "eligible_proportion_of_screened": round(TARGET / stop, 4),
+        "eligible_percent_of_screened": round(100 * TARGET / stop),
         "estimated_eligible_in_stratum": round(FRAME[name] * TARGET / stop),
         "estimated_eligible_ci95": [round(FRAME[name] * x) for x in wilson(TARGET, stop)],
     }
@@ -88,6 +89,22 @@ def write_macros(out):
     dest.write_text("\n".join(lines) + "\n")
 
 
+def write_cumulative():
+    """Cumulative eligible studies against records screened, per stratum (for the figure)."""
+    dest = HERE.parent / "manuscript" / "data"
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in FRAME:
+        ft = {int(r["position"]): r["eligible (1/0)"] == "1"
+              for r in csv.DictReader((LABELS / f"fulltext_{name}.csv").open(encoding="utf-8"))}
+        stop = sorted(p for p, e in ft.items() if e)[TARGET - 1]
+        n = 0
+        with (dest / f"cumulative_{name}.dat").open("w") as f:
+            f.write("screened eligible\n0 0\n")
+            for p in range(1, stop + 1):
+                n += ft.get(p, False)
+                f.write(f"{p} {n}\n")
+
+
 def main():
     out = {s: stratum(s) for s in FRAME}
     for s, d in out.items():
@@ -97,6 +114,7 @@ def main():
                     for k in ["frame", "screened", "not_screened", "ta_excluded", "sought", "not_retrieved",
                               "assessed", "ft_excluded", "included", "estimated_eligible_in_stratum"]}
     (HERE / "prisma_flow.json").write_text(json.dumps(out, indent=2) + "\n")
+    write_cumulative()
     write_macros(out)
     print(json.dumps(out, indent=2))
 
