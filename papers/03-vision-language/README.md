@@ -10,3 +10,7 @@ Linear probes are the main experiment; a near-chance zero-shot result is
 expected. If all results are null, this becomes a dissertation chapter.
 
 Do not start until Paper 1’s fold files exist.
+
+Design and draft pre-registration: [`design.md`](design.md) (encoders,
+conditions, outcomes, hypotheses H1–H5, compute). Freeze as tag
+`prereg-paper3` before any probe is fitted.
