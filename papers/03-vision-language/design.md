@@ -1,9 +1,10 @@
 # Paper 3 design: frozen foundation-model features on the Paper 1 folds
 
-**Status.** Draft, 2026-11-04; encoder decisions 2026-11-05. When agreed, freeze it with a tag
-(`prereg-paper3`) before any feature is fitted to a label. Extracting
-features is label-free and may start before the freeze; fitting probes may
-not.
+**Status.** Frozen 2026-11-05 (git tag `prereg-paper3`), before any
+feature was fitted to a diagnosis label. The frozen-encoder features
+(§2) were extracted before the freeze; extraction reads no labels, and the
+provenance of each file is in `data/features/<encoder>.json`. Any later
+change is an amendment, dated and listed in §9.
 
 ## 1. Why this paper, given Paper 1
 
@@ -24,10 +25,43 @@ self-supervised and biomedical encoders also stay at or below the baseline,
 the first reading becomes much more likely, and the conclusion of Paper 1
 holds across training regimes.
 
-**Question.** On the same subjects, classes and folds as Paper 1, do frozen
+**Question.** Once leakage and age are controlled, can current foundation
+models, including medical vision–language models, find early dementia in
+2D MRI slices that a model of age and brain volume cannot? And if not, what
+do their features pick up instead?
+
+On the same subjects, classes and folds as Paper 1, we ask whether frozen
 foundation-model features (a) beat the age + volume baseline, (b) add
 anything to it, and (c) miss the same Very Mild people as the fine-tuned
-networks?
+networks.
+
+**Place in the series.** Paper 1 shows that fine-tuned networks do not beat
+age and brain volume under an honest protocol. Paper 2 shows that most
+published studies do not use an honest protocol. Paper 3 asks whether
+larger, pretrained and medical models change Paper 1's answer, and explains
+why leaked protocols give high numbers whatever the model.
+
+**Contributions.**
+
+1. An honest benchmark. General, self-supervised and biomedical encoders
+   (linear probes) and zero-shot vision–language models (CLIP, BiomedCLIP,
+   LLaVA-Med) on Paper 1's subject-grouped, age-matched folds, compared
+   with the age + volume baseline by paired bootstrap, with hypotheses
+   fixed in advance.
+2. Incremental value and shared errors. Whether any encoder adds to age and
+   volumes, and whether the probes miss the same Very Mild people as the
+   fine-tuned networks (a limit of the data, not of the method).
+3. The mechanism of leaked results. How well frozen features, with no
+   training on this task, recognise the person (identity retrieval) and
+   predict age. If they do both, leaked splits are solvable by recognising
+   people, for any architecture.
+4. A check of zero-shot medical vision–language models on dementia
+   staging, with fixed prompts.
+
+**Not claimed.** A new model or state-of-the-art accuracy. A null result
+under H2–H4 is reported as such, together with the mechanism (M1, M2, L);
+a result against H2 or H3 is a positive finding, made more credible by the
+fixed protocol.
 
 ## 2. Encoders
 
@@ -41,15 +75,24 @@ square, 224 px, uint8), replicated to three channels.
 | E2 | CLIP ViT-B/16 (OpenAI) | Image–text, web | General vision–language | MIT |
 | E3 | BiomedCLIP ViT-B/16 | Image–text, PubMed Central figures | Biomedical vision–language | MIT |
 | E4 | DINOv2 ViT-B/14 | Self-supervised, natural images | Strong general features without language | Apache 2.0 |
+| E5 | LLaVA-Med v1.5 (Mistral-7B), `microsoft/llava-med-v1.5-mistral-7b` at revision `91bb16c` | Biomedical visual instruction tuning on PMC-15M figures | Generative medical vision–language model; **zero-shot only** (§4.2) | Apache 2.0; research use only, not for clinical use |
 
-Decided 2026-11-05: E1 is kept; DINOv3 is not added. Brain-MRI
-foundation models are mostly 3D and need the OASIS-1 volumes, so they belong
-with the 3D follow-up, not here. Still open: LLaVA-Med and diffusion
-transformers (§8).
+E5 is not probed: its image tower is the OpenAI CLIP ViT-L/14-336, frozen
+during LLaVA-Med training, so its image features carry no medical training.
+What LLaVA-Med adds is its language model, which is tested by asking it.
 
-Embedding: the CLS or pooled image embedding (512–768 dimensions), stored
-per image as float16 in `data/features/<encoder>.npy`, aligned with
-`data/inventory/images.csv` (gitignored; SHA-256 recorded).
+Not included: DINOv3 (decided 2026-11-05); diffusion transformers (their
+features depend on a noise level and a block that would have to be tuned on
+our labels, and their ImageNet pretraining is covered by E1); 3D brain-MRI
+foundation models (they need the OASIS-1 volumes; 3D follow-up).
+
+Embedding (E1–E4, `src/features.py`): ResNet18 global-average-pooled
+(512); torchvision ViT-B/16 CLS (768); CLIP and BiomedCLIP projected image
+embedding before L2 normalisation (512); DINOv2 pooled CLS (768). Inputs
+are the cache images / 255, replicated to three channels, normalised with
+the encoder's own mean and standard deviation. Stored per image as float16
+in `data/features/<encoder>.npy`, aligned with `data/inventory/images.csv`
+(gitignored; weight and file SHA-256 in `data/features/<encoder>.json`).
 
 ## 3. Conditions
 
@@ -58,7 +101,7 @@ per image as float16 in `data/features/<encoder>.npy`, aligned with
 | **P (probe, primary)** | One vector per subject: the mean embedding over all slices and repeat runs | The baseline pipeline of `src/baselines.py`: standardise, then multinomial L2 logistic regression with balanced class weights; C from {1e-4, 1e-3, 0.01, 0.1, 1} by inner stratified 5-fold CV on the training subjects (macro-F1) |
 | **S (slice probe, secondary)** | One vector per slice | The same pipeline fitted on slices (subject-grouped inner CV); subject score = mean of slice logits, as in Paper 1 |
 | **P+B (incremental)** | Age, nWBV, eTIV, plus the first k principal components of the subject embedding (k from {4, 8, 16, 32}; PCA fitted on training subjects only) | The same pipeline; k and C chosen jointly by inner CV |
-| **Z (zero-shot, floor)** | CLIP and BiomedCLIP text prompts (§4) | None; no OASIS label is used |
+| **Z (zero-shot, floor)** | CLIP and BiomedCLIP text prompts (§4.1); LLaVA-Med question (§4.2) | None; no OASIS label is used |
 | **L (leaked slice probe, mechanism)** | Slice vectors, image-level random split as in Paper 1's leaked protocol | Condition S on the leaked split |
 
 The outer folds, cohorts and scoring are exactly those of Paper 1:
@@ -70,6 +113,8 @@ is P(VMD) + P(MD), as in Paper 1.
 
 ## 4. Zero-shot prompts (fixed now)
 
+### 4.1 CLIP and BiomedCLIP
+
 Three templates × three classes; a class score is the mean over the
 templates, slice scores are averaged per subject, and the prompts are not
 tuned:
@@ -80,6 +125,33 @@ tuned:
 
 with c ∈ {"cognitively normal older adult", "person with very mild
 dementia", "person with mild Alzheimer's dementia"}.
+
+Similarity is the cosine between the L2-normalised image and text
+embeddings, times the model's logit scale; class probabilities are the
+softmax over the three classes.
+
+### 4.2 LLaVA-Med
+
+Each slice is padded to a square (as configured, `image_aspect_ratio =
+pad`; our slices are already square) and resized to 336 px by the model's
+image processor. The conversation uses the model's Mistral instruction
+format:
+
+`[INST] <image>\nThis is an axial T1-weighted MRI slice of the brain of an
+older adult. Which best describes this person? {options} Answer with the
+letter only. [/INST]`
+
+with `{options}` = "A. cognitively normal B. very mild dementia C. mild
+dementia" in one of three cyclic orders (normal / very mild / mild; very
+mild / mild / normal; mild / normal / very mild). For each order the score
+of a class is the log-probability of its letter as the first answer token;
+the three orders cancel position bias, and a class's slice score is the mean
+of its three log-probabilities. Class probabilities are the softmax of these
+scores; slice scores are averaged per subject, as for the other conditions.
+No answer text is generated or parsed, and the prompt is not tuned. If the
+three letters together receive < 50% of the first-token probability on most
+slices, this is reported (the model is not following the format), not
+fixed.
 
 ## 5. Outcomes and comparisons
 
@@ -118,10 +190,10 @@ Two mechanism analyses (secondary, descriptive) tie the paper to Paper 1:
   leaked splits can be solved by recognising the person, with no training at
   all. Condition L gives the same thing as accuracy.
 
-## 6. Hypotheses (to freeze)
+## 6. Hypotheses
 
-- **H1.** Zero-shot is near chance. For every encoder, the AUC CI includes
-  0.5 or the balanced accuracy is below 0.40.
+- **H1.** Zero-shot is near chance. For CLIP, BiomedCLIP and LLaVA-Med,
+  the AUC CI includes 0.5 or the balanced accuracy is below 0.40.
 - **H2.** At age ≥ 60, no P probe exceeds the baseline AUC with a paired CI
   that excludes zero.
 - **H3.** At age ≥ 60, no P+B model exceeds the baseline AUC with a paired
@@ -139,13 +211,17 @@ they come out. A result against H2 or H3 is the interesting one.
 |---|---|---|
 | Extract features | `src/features.py --encoder ...` (batched, bf16, one GPU) | About 86k images × 5 encoders; minutes per encoder |
 | Probes P, S, P+B, L | `src/probes.py` (CPU, joblib over folds) | P and P+B take seconds per fold. S runs on about 33k (age ≥ 60) to 69k (full) training slices per fold × 768 dimensions, which takes minutes per fold |
-| Zero-shot | `src/zeroshot.py` | Minutes |
+| Zero-shot | `src/zeroshot.py` (CLIP, BiomedCLIP); `src/zeroshot_llavamed.py` (bf16, four GPUs) | Minutes; LLaVA-Med about 260k forward passes, roughly an hour |
 | Paired comparisons and figures | reuse `src/paired.py`, `src/secondary.py`, `src/metrics.py` | Minutes |
 
 New dependencies (installed 2026-11-05): `open_clip_torch` 3.3.0 (CLIP and
-BiomedCLIP from the Hugging Face hub), `transformers` 5.22.1 (DINOv2), and
-`timm` 1.0.31 (upgraded from 0.6.13; not used by Paper 1). Record the weight
-hashes.
+BiomedCLIP from the Hugging Face hub), `transformers` 5.22.1 (DINOv2,
+LLaVA-Med), and `timm` 1.0.31 (upgraded from 0.6.13; not used by Paper 1).
+The weight hashes are recorded with each output. LLaVA-Med is loaded from
+the official checkpoint at the pinned revision; if its weights must be
+mapped onto a `transformers` model class, the mapping is checked by
+reproducing an example answer from the model card or repository before
+any OASIS slice is scored.
 
 Sanity checks before the freeze (label-free):
 
@@ -153,21 +229,20 @@ Sanity checks before the freeze (label-free):
 - There are no NaN or constant dimensions.
 - M2 can run before the freeze; it uses identity, not diagnosis.
 
-## 8. Decisions before freezing
+## 8. Decisions taken at the freeze (2026-11-05)
 
-1. ~~Keep E1 (frozen ImageNet).~~ Kept (2026-11-05).
-2. ~~Add DINOv3 or not.~~ Not added (2026-11-05).
-3. LLaVA-Med (v1.5, Mistral-7B). Its image tower is the OpenAI CLIP
-   ViT-L/14-336, kept frozen during LLaVA-Med training, so probing it adds no
-   medical knowledge. Proposed: use it only as a generative zero-shot
-   condition (Z-gen), with one fixed question and the class scored by the
-   log-likelihood of the three fixed answers (no free-text parsing).
-   Research-only licence; check it before the freeze.
-4. Diffusion transformers (e.g. DiT). Proposed: not included. Their
-   features depend on a noise level and a block that would have to be tuned,
-   and they are trained on ImageNet, which E1 already covers.
-5. Keep condition S (slice probe) as secondary or drop it to save time.
-6. The fallback, as in the research plan: if every condition is null, this
+1. E1 (frozen ImageNet) is kept: the clean frozen-vs-fine-tuned contrast.
+2. DINOv3 is not added.
+3. LLaVA-Med is included as zero-shot only (§4.2); it is not probed.
+4. Diffusion transformers are not included (§2); mentioned as future work.
+5. Condition S (slice probe) is kept as secondary.
+6. Framing: honest benchmark plus mechanism (§1), with equal weight.
+7. The fallback, as in the research plan: if every condition is null, this
    becomes a dissertation chapter rather than a standalone paper. The
-   identity and age analyses (M1, M2) together with Paper 1 may still make a
-   short paper on *why* leaked splits work.
+   identity and age analyses (M1, M2), together with Paper 1, may still make
+   a short paper on *why* leaked splits work.
+
+## 9. Amendments
+
+| Date | Section | Change | Reason |
+|---|---|---|---|
