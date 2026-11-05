@@ -158,6 +158,10 @@ reported in the abstract (or else the main results table), for example
 
 ## Pilot and re-extraction
 
+- **Proposals (protocol v1.7).** An LLM fills E2–E16 for each paper with
+  evidence; the proposals are saved as `*_proposed.csv` and copied into the
+  sheet. The reviewer checks every value against the PDF and corrects it in
+  the sheet. Corrections are counted per item.
 - **Pilot (§7.1).** Before the main extraction, extract the 10 pilot papers
   (`search/labels/extraction_pilot.csv`, drawn at random from the 15
   in-scope known items). Then revise this guide once, dated, and freeze it.

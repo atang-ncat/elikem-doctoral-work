@@ -3,7 +3,7 @@
 **Type.** Systematic methodological review (meta-research). Reported
 according to PRISMA 2020, with PRISMA-S for the search.
 
-**Status.** v1.6. Version 1.2 was frozen 2026-11-03 before screening by the git tag
+**Status.** v1.7. Version 1.2 was frozen 2026-11-03 before screening by the git tag
 `prereg-paper2` (pushed to GitHub). The review is not registered on OSF or
 PROSPERO; the tagged commit is the public record of the plan (PRISMA 2020
 item 24). Every later change goes in the amendment log at the end of this
@@ -388,6 +388,19 @@ re-extracted at least 14 days later without consulting the first
 extraction; per-item intra-rater agreement is reported. If agreement on the
 split-unit item (E8) is below κ 0.7, E8 is re-extracted for all studies.
 
+**LLM-assisted proposals (from v1.7).** As for full-text assessment
+(§6, v1.4), an LLM (Claude, Anthropic) reads each PDF and proposes values for
+E2–E16, with the page or section and a quote for E8, E9, E10 and E15, and an
+uncertain flag where the text supports more than one answer. E17 is derived
+from E8–E10 by the rule below, not proposed. The reviewer verifies every
+proposed value against the paper and confirms or corrects it; only the
+reviewer’s values count. The proposals are kept unchanged
+(`search/labels/extraction*_proposed.csv`), so the number of corrected
+values per item is reported. The pilot and the guide revision proceed as
+above on the verified pilot. Re-extraction is done by the reviewer
+**without** proposals, so intra-rater agreement compares the reviewer’s
+independent extraction with the verified sheet.
+
 Authors are not contacted; only what is reported counts. “Not reported” is
 a valid value, not missing data.
 
@@ -503,3 +516,4 @@ About 4–5 months in total, running alongside Paper 1. No GPU dependency.
 | 2026-11-03 | 1.4 | Full-text assessment: an LLM proposes each decision with quoted evidence; the reviewer verifies every one; overrides reported | Single-reviewer workload; verification keeps the decision with the reviewer and the override count makes the LLM’s accuracy visible |
 | 2026-11-04 | 1.5 | Publication criterion: papers of 2 pages or fewer are not full conference papers (exclude: `publication`) | Ruling during 2021–2026 full-text assessment (record at position 23); applied to both periods, where it changes no other decision |
 | 2026-11-04 | 1.6 | Extraction guide (`extraction_guide.md`) and sheet (`search/make_extraction.py`) written before the pilot. Value lists made operational: E2 adds `OASIS-unspec`; E3 adds `features` (MRI-derived numbers); E11 adds `na` (no early-stage class in any task); E13 adds `other-deep` (author-trained deep comparators). E17 rule unchanged | Both sampling strata complete (50 + 50); definitions fixed before any extraction so that re-extraction agreement measures consistency, not changed rules |
+| 2026-11-05 | 1.7 | Extraction: an LLM proposes E2–E16 with quoted evidence; the reviewer verifies every value; proposals kept and corrections counted per item; re-extraction done without proposals | Single-reviewer workload (about 110 papers × 15–25 min); same safeguards as v1.4, and re-extraction stays an independent human check |
