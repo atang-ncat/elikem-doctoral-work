@@ -43,6 +43,7 @@ Four Architectures}
 
 \date{}
 \renewcommand{\shorttitle}{Leakage, Age, and the Early-Stage Ceiling in MRI Dementia Staging}
+\AtBeginDocument{\pagestyle{plain}}
 
 \begin{document}
 \maketitle
@@ -670,6 +671,38 @@ paired interval excludes zero, and without correction for multiple
 comparisons. Every run records its commit, the inventory hash and its full
 configuration.
 
+\subsection{Exploratory Attribution Analysis}
+\label{sec:attr-methods}
+
+After the main analysis, and outside the pre-registered plan, we asked
+whether models trained on image-level splits rely on non-brain tissue more
+than models trained on subject-grouped splits. The released slices are not
+skull-stripped, so the scalp and skull could carry identity cues such as
+head shape and size. The main runs kept only predictions, so we retrained
+each architecture under both protocols on one fold (repeat 0, fold 0,
+age~$\geq$60 cohort, pre-registered learning rates) and saved the selected
+weights. The retrained models reproduce the main pattern: image accuracy
+0.52--0.57 under the subject-grouped split and 0.93--1.00 under the
+image-level split.
+
+Attribution maps were computed with SmoothGrad \citep{smilkov2017smoothgrad}:
+the absolute gradient of the predicted-class logit with respect to the input
+slice, averaged over 16 copies with Gaussian noise (15\% of the intensity
+range). We prefer it to class-activation maps such as Grad-CAM
+\citep{selvaraju2017gradcam}, whose $7\times7$ to $14\times14$ resolution
+cannot separate the scalp from the cortex beneath it. Maps were computed on
+396 slices that were held out by both models of each pair: slices of the 33
+grouped test participants that also fell in the image-level test fold (up
+to 12 per participant). The outcome is the share of the attribution inside
+the head that falls on its outer rim, defined as the head mask minus its
+erosion by 12 pixels (about 1~cm, the scalp and skull). A map with no
+preference for the rim would give the rim's share of head area. As a sanity
+check, we repeated every map with the same architecture at random weights
+\citep{adebayo2018sanity}: a map that depends on what the model learned
+should differ from it. Intervals are paired bootstrap intervals over
+participants; they describe variation over slices for these trained models,
+not over training runs.
+
 % ===========================================================================
 \section{Results and Analysis}
 \label{sec:results}
@@ -689,6 +722,9 @@ expected from Section~\ref{sec:problem}.
 
 \subsection{Secondary Analyses}
 \input{results_secondary}
+
+\subsection{Where Do the Models Look? (Exploratory)}
+\input{results_attribution}
 
 % ===========================================================================
 \section{Discussion}
@@ -722,8 +758,7 @@ OASIS-1 is available from \url{https://www.oasis-brains.org}. Code, fold
 assignments, per-run outputs and the time-stamped analysis plan (git tag
 \texttt{prereg-paper1}) are available in
 the project repository,
-\url{https://github.com/atang-ncat/elikem-doctoral-work}
-\todo{repository is private: make it public or archive a release on Zenodo before submission}.
+\url{https://github.com/atang-ncat/elikem-doctoral-work}.
 
 \section*{Acknowledgment}
 Data were provided by OASIS-1: Cross-Sectional. Principal Investigators:

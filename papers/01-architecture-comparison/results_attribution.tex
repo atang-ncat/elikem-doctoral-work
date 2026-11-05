@@ -1,0 +1,29 @@
+Attribution was not concentrated on the scalp and skull for any model
+(Figure~\ref{fig:attribution}). The rim of the head made up 0.33 of its
+area, and it received 0.27--0.40 of the in-head attribution under the
+subject-grouped split and 0.32--0.40 under the image-level split. The
+image-level minus subject-grouped difference was small and inconsistent in
+sign: $+0.052$ [$+0.048$, $+0.057$] for DenseNet121, and $-0.010$
+[$-0.014$, $-0.005$], $-0.018$ [$-0.022$, $-0.014$] and $-0.006$
+[$-0.012$, $0.000$] for EfficientNet-B0, ResNet18 and ViT-B/16. The models
+that had memorised participants did not look at different tissue from the
+models that had not. The sanity check was mixed. The maps of EfficientNet-B0
+(rank correlation with its random-weight maps 0.15--0.18) and ViT-B/16
+($-0.65$ to $-0.61$) depended on the learned weights. DenseNet121 (0.44--0.56)
+and the image-level ResNet18 (0.70) produced maps that resembled those of
+the same network at random weights, so for these models the maps say more
+about the architecture than about what was learned.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_attribution.pdf}
+\caption{Exploratory attribution analysis (one retrained fold per model and
+protocol, age~$\geq$60). Left: SmoothGrad maps for the same held-out slice,
+restricted to the head; brighter means more attribution. Right: share of
+in-head attribution on the outer 12 pixels of the head (scalp and skull),
+mean over 396 held-out slices, for the subject-grouped (filled) and
+image-level (hollow) models and for the same architecture at random weights
+(bar). Dashed line: the rim's share of head area, which a map without
+spatial preference would give.}
+\label{fig:attribution}
+\end{figure}

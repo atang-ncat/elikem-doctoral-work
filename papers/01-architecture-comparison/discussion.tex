@@ -14,7 +14,13 @@ the disease. The effect has been described for 2D CNNs on OASIS
 \citep{yagis2021leakage}; our results show it is equally complete for a vision
 transformer and for the per-class outcomes, including Very Mild, that
 earlier reports emphasise. Any ranking of architectures under such a split,
-including the one in our own earlier draft of this work, is uninformative.
+including the one in our own earlier draft of this work, is uninformative. The exploratory attribution analysis adds a
+practical warning: the maps of models that had memorised participants
+looked like those of models that had not, and neither concentrated on the
+scalp or skull. Whatever cues identify a person, they are spread through
+the same tissue a disease classifier would use, so leakage cannot be
+detected by inspecting saliency maps \citep{adebayo2018sanity,bohle2019lrp}.
+It can only be prevented by how the data are split.
 
 \paragraph{What the honest numbers measure.} In the full cohort the grouped
 models reached AUC 0.85--0.88, which looks respectable, but age alone

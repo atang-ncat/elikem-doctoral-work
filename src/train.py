@@ -11,6 +11,7 @@ check. Early stopping uses subject-level macro-F1 on the inner validation set.
 
 Writes runs/<protocol>/<cohort>/<model>/r<repeat>_f<fold>/:
   config.json, log.jsonl, metrics.json, subject_probs.csv, image_logits.npz
+  (+ model.pt with --save-weights)
 """
 
 import argparse
@@ -125,6 +126,8 @@ def main():
     ap.add_argument("--allow-incomplete", action="store_true",
                     help="run even if the image cache is missing files (pilot only)")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--save-weights", action="store_true",
+                    help="also save the selected weights as model.pt (attribution analysis)")
     args = ap.parse_args()
 
     idx, meta = load_index()
@@ -209,6 +212,8 @@ def main():
                 break
 
     model.load_state_dict(best_state)
+    if args.save_weights:
+        torch.save(best_state, out / "model.pt")
     logits = predict(model, imgs, test)
     probs = aggregate(test, logits)
     res = score(probs, label_of)
