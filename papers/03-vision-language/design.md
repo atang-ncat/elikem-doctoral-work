@@ -1,6 +1,6 @@
 # Paper 3 design: frozen foundation-model features on the Paper 1 folds
 
-**Status.** Draft, 2026-11-04. When agreed, freeze it with a tag
+**Status.** Draft, 2026-11-04; encoder decisions 2026-11-05. When agreed, freeze it with a tag
 (`prereg-paper3`) before any feature is fitted to a label. Extracting
 features is label-free and may start before the freeze; fitting probes may
 not.
@@ -42,10 +42,10 @@ square, 224 px, uint8), replicated to three channels.
 | E3 | BiomedCLIP ViT-B/16 | Image–text, PubMed Central figures | Biomedical vision–language | MIT |
 | E4 | DINOv2 ViT-B/14 | Self-supervised, natural images | Strong general features without language | Apache 2.0 |
 
-Optional, decided before the freeze: DINOv3 ViT-B (if the licence allows
-research use), or a brain-MRI encoder. Most brain-MRI foundation models are
-3D and need the OASIS-1 volumes, so they belong with the 3D follow-up, not
-here.
+Decided 2026-11-05: E1 is kept; DINOv3 is not added. Brain-MRI
+foundation models are mostly 3D and need the OASIS-1 volumes, so they belong
+with the 3D follow-up, not here. Still open: LLaVA-Med and diffusion
+transformers (§8).
 
 Embedding: the CLS or pooled image embedding (512–768 dimensions), stored
 per image as float16 in `data/features/<encoder>.npy`, aligned with
@@ -142,9 +142,10 @@ they come out. A result against H2 or H3 is the interesting one.
 | Zero-shot | `src/zeroshot.py` | Minutes |
 | Paired comparisons and figures | reuse `src/paired.py`, `src/secondary.py`, `src/metrics.py` | Minutes |
 
-New dependencies: `open_clip_torch` (CLIP and BiomedCLIP from the
-Hugging Face hub) and `transformers` or `torch.hub` (DINOv2). Pin the
-versions and record the weight hashes.
+New dependencies (installed 2026-11-05): `open_clip_torch` 3.3.0 (CLIP and
+BiomedCLIP from the Hugging Face hub), `transformers` 5.22.1 (DINOv2), and
+`timm` 1.0.31 (upgraded from 0.6.13; not used by Paper 1). Record the weight
+hashes.
 
 Sanity checks before the freeze (label-free):
 
@@ -154,11 +155,19 @@ Sanity checks before the freeze (label-free):
 
 ## 8. Decisions before freezing
 
-1. Keep E1 (frozen ImageNet). Recommended: it is the only clean
-   frozen-vs-fine-tuned contrast.
-2. Add DINOv3 or not.
-3. Keep condition S (slice probe) as secondary or drop it to save time.
-4. The fallback, as in the research plan: if every condition is null, this
+1. ~~Keep E1 (frozen ImageNet).~~ Kept (2026-11-05).
+2. ~~Add DINOv3 or not.~~ Not added (2026-11-05).
+3. LLaVA-Med (v1.5, Mistral-7B). Its image tower is the OpenAI CLIP
+   ViT-L/14-336, kept frozen during LLaVA-Med training, so probing it adds no
+   medical knowledge. Proposed: use it only as a generative zero-shot
+   condition (Z-gen), with one fixed question and the class scored by the
+   log-likelihood of the three fixed answers (no free-text parsing).
+   Research-only licence; check it before the freeze.
+4. Diffusion transformers (e.g. DiT). Proposed: not included. Their
+   features depend on a noise level and a block that would have to be tuned,
+   and they are trained on ImageNet, which E1 already covers.
+5. Keep condition S (slice probe) as secondary or drop it to save time.
+6. The fallback, as in the research plan: if every condition is null, this
    becomes a dissertation chapter rather than a standalone paper. The
    identity and age analyses (M1, M2) together with Paper 1 may still make a
    short paper on *why* leaked splits work.
