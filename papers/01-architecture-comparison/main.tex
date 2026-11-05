@@ -50,7 +50,7 @@ Four Architectures}
 
 \begin{abstract}
 Deep networks trained on the public OASIS-1 MRI slice release are routinely
-reported to stage dementia with 95--100\% accuracy---including for Very Mild
+reported to stage dementia with 95--100\% accuracy, including for Very Mild
 dementia (CDR~0.5), the stage at which detection matters most. Two features
 of these files could produce such numbers without any learned disease
 signal: random image splits place near-identical slices of the same person
@@ -58,9 +58,9 @@ on both sides of the split, and almost every young participant is filed as
 Non-Demented. In this work, we separate these effects from the contribution
 of the images themselves. We train ResNet18, DenseNet121, EfficientNet-B0
 and ViT-B/16 on 86,437 axial slices from 347 participants under two
-protocols that differ only in how the data are split---an image-level
+protocols that differ only in how the data are split (an image-level
 random split, as used in earlier work on these files, and subject-grouped
-5$\times$5 repeated cross-validation---in the full cohort and in
+5$\times$5 repeated cross-validation), in the full cohort and in
 participants aged 60 or over, for 400 training runs in total. Predictions
 are scored per participant and compared, on the same folds, with a logistic
 regression on age, normalised whole-brain volume and intracranial volume.
@@ -95,7 +95,7 @@ applications of deep learning in neuroimaging
 work uses the OASIS-1 cross-sectional data set \citep{marcus2007oasis}, most
 often through a redistributed copy of its axial slices: JPEG images sorted
 into four folders by Clinical Dementia Rating (CDR) \citep{morris1993cdr}.
-On these files, accuracies of 95\% or more are common---including for the
+On these files, accuracies of 95\% or more are common, including for the
 Very Mild class, which in the clinic is the hardest to recognise and the
 stage at which intervention would matter most \citep{petersen2004mci}.
 
@@ -109,8 +109,8 @@ these files fall broadly into three groups:
   This is what standard data loaders do by default, and it needs no
   knowledge of which image belongs to whom. Its weakness is that every
   participant then has slices on both sides of the split. A test slice
-  usually has a near-identical twin in the training set---the same slice
-  from another repeat scan of the same person---so the model can be right by
+  usually has a near-identical twin in the training set (the same slice
+  from another repeat scan of the same person), so the model can be right by
   recognising the person rather than the disease
   \citep{yagis2021leakage,wen2020reproducible}. The resulting accuracy
   describes how well the model remembers the people it has seen, not how
@@ -119,7 +119,7 @@ these files fall broadly into three groups:
   assigned to training or test, so every slice of a person is on one side
   only. This removes the identity shortcut and gives an honest estimate for
   new people. On a data set of this size, however, a single split leaves
-  only a handful of the rarer classes in the test set---a 15\% test set of
+  only a handful of the rarer classes in the test set: a 15\% test set of
   OASIS-1 holds about three Mild participants, so one participant moves
   Mild recall by a third. Results from one split therefore vary strongly
   with which people happened to be drawn \citep{varoquaux2018cv}, and
@@ -141,8 +141,8 @@ Consider a typical OASIS-1 participant. Each MRI session in the release
 contains three or four repeat acquisitions of the same T1-weighted scan,
 and each acquisition contributes the same 61 slice indices. A random split
 of images will almost always place slice 130 of acquisition 1 in the
-training set and slice 130 of acquisition 2---a near-identical image of the
-same brain---in the test set. A classifier that has memorised the
+training set and slice 130 of acquisition 2, a near-identical image of the
+same brain, in the test set. A classifier that has memorised the
 participant then labels the test slice correctly without having learned
 anything about dementia. Now consider the class structure: OASIS-1 recruited
 adults aged 18 to 96, and every participant under 60 is either rated CDR~0
@@ -174,7 +174,7 @@ OASIS-1 data \citep{marcus2007oasis}.}
 
 The core challenge in evaluating MRI-based dementia staging on OASIS-1 is
 thus an attribution problem: how much of the reported performance comes from
-the split, how much from age, and how much---if anything---from disease
+the split, how much from age, and how much, if anything, from disease
 information in the images. This matters most for Very Mild dementia, where
 the clinical value of automated detection lies. Existing work on this data
 has three limitations: architectures are compared under image-level splits
@@ -190,8 +190,8 @@ preprocessing and training budgets.
 The key contributions of this work are:
 \begin{itemize}
   \item First, we measure the leakage effect on purpose. Every architecture is
-  trained under both an image-level split---reproducing the protocol of
-  earlier work on these files---and subject-grouped 5$\times$5 repeated
+  trained under both an image-level split, which reproduces the protocol of
+  earlier work on these files, and subject-grouped 5$\times$5 repeated
   cross-validation, with everything else identical, and the difference is
   reported per class at the participant level.
   \item Second, we test whether the images add anything to age and two global
@@ -240,8 +240,8 @@ reproducible frameworks of Samper-Gonz{\'a}lez et al.\
 \citep{samper2018reproducible} and Wen et al.\ \citep{wen2020reproducible}
 established that, under a fixed and leakage-free protocol, accuracy for
 early-stage classification is far below the figures common in the wider
-literature. Architecture choice---residual, densely connected,
-compound-scaled or transformer-based \citep{he2016resnet,huang2017densenet,tan2019efficientnet,dosovitskiy2021vit}---is
+literature. Architecture choice (residual, densely connected,
+compound-scaled or transformer-based \citep{he2016resnet,huang2017densenet,tan2019efficientnet,dosovitskiy2021vit}) is
 typically the experimental variable in OASIS slice studies, while the split
 is held fixed.
 
@@ -311,8 +311,8 @@ This work & OASIS-1 slice release & ResNet18, DenseNet121, EfficientNet-B0, ViT-
 
 Despite this body of work, the specific question of how much of the
 reported OASIS slice performance survives both a participant-level split
-\emph{and} the removal of the age shortcut---per architecture, per class,
-and against a demographic baseline on the same folds---has not been
+\emph{and} the removal of the age shortcut, per architecture, per class
+and against a demographic baseline on the same folds, has not been
 answered, and motivates the evaluation in Section~\ref{sec:methods}.
 
 % ===========================================================================
@@ -320,7 +320,7 @@ answered, and motivates the evaluation in Section~\ref{sec:methods}.
 \label{sec:methods}
 
 In this section, we describe how the evaluation separates the three
-possible sources of performance---the split, age, and the images. In a
+possible sources of performance: the split, age, and the images. In a
 conventional OASIS slice study, the JPEGs are loaded, split at random, and
 fed to a network whose image accuracy is reported. Our pipeline keeps the
 same data and the same networks but adds three things: a label and
@@ -461,8 +461,8 @@ slice indices (100--160). Participants have two to four repeat acquisitions
 (one has six); nineteen Non-Demented participants also have a reliability
 rescan session, which we treat as part of the same participant. The release
 contains every OASIS-1 participant with an identifier up to 0382 and none
-above it, so 69 OASIS-1 participants---including 12 with CDR~0.5 and 7 with
-CDR~1---are absent from these files.
+above it, so 69 OASIS-1 participants, including 12 with CDR~0.5 and 7 with
+CDR~1, are absent from these files.
 
 Before any modelling, we checked every folder label against the public
 OASIS-1 clinical table: the folder matches the CDR of every rated
@@ -580,7 +580,7 @@ a random 15\% of training slices, and each epoch visits every training
 slice once. In a reconstruction of the original 80/20 split, all 347
 validation participants also appeared in training, and 98.7\% of validation
 slices had the same slice index of the same participant, from another
-repeat acquisition, in the training set---consistent with $P_{\mathrm{twin}}$
+repeat acquisition, in the training set, consistent with $P_{\mathrm{twin}}$
 of Section~\ref{sec:problem}.
 
 \begin{figure}[t]
@@ -589,8 +589,8 @@ of Section~\ref{sec:problem}.
 \caption{The two splitting protocols, shown for one fold and six
 participants with eight slices each. (a)~Image-level: slices are assigned
 at random, so every participant appears in training and test. (b)~Subject-grouped:
-whole participants are assigned to folds. Everything else---data,
-preprocessing, models and training budget---is identical.}
+whole participants are assigned to folds. Everything else (data,
+preprocessing, models and training budget) is identical.}
 \label{fig:splits}
 \end{figure}
 
