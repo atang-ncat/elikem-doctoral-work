@@ -1,0 +1,34 @@
+{
+  "encoder": "vit_b_16",
+  "source": "torchvision.models.vit_b_16(weights='IMAGENET1K_V1')",
+  "weights_params_sha256": "ad18bea6dfa5c92903ab73d84e1eb64b72fee61aea9ba1709278c9dcca838eb9",
+  "n_images": 86437,
+  "dim": 768,
+  "dtype": "float16",
+  "input": "cache_224 uint8 / 255, 1 channel replicated to 3, encoder normalisation",
+  "normalisation": {
+    "mean": [
+      0.48500001430511475,
+      0.4560000002384186,
+      0.4059999883174896
+    ],
+    "std": [
+      0.2290000021457672,
+      0.2240000069141388,
+      0.22499999403953552
+    ]
+  },
+  "rows_aligned_with": "data/inventory/images.csv",
+  "inventory_sha256": "636c2b8892753bb4529b8b28fe8ed8abd274001491cb2e745b215c3658031d57",
+  "features_sha256": "4c09ca087016eb26f848c5d5029440283f3adbc496957a9d77e0f83a9c2b6888",
+  "constant_dims": 0,
+  "seconds": 51.4,
+  "versions": {
+    "torch": "2.10.0+cu128",
+    "torchvision": "0.25.0+cu128",
+    "open_clip": "3.3.0",
+    "transformers": "5.22.1",
+    "python": "3.12.3"
+  },
+  "gpu": "NVIDIA RTX 6000 Ada Generation"
+}

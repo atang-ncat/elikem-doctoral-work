@@ -4,6 +4,7 @@ drive-folder/
 # Raw and derived data
 data/raw/
 data/processed/
+data/features/
 *.jpg
 *.jpeg
 *.png
