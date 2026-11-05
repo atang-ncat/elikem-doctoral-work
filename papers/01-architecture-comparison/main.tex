@@ -240,8 +240,8 @@ reproducible frameworks of Samper-Gonz{\'a}lez et al.\
 \citep{samper2018reproducible} and Wen et al.\ \citep{wen2020reproducible}
 established that, under a fixed and leakage-free protocol, accuracy for
 early-stage classification is far below the figures common in the wider
-literature. Architecture choice---residual, densely connected, compound-
-scaled or transformer-based \citep{he2016resnet,huang2017densenet,tan2019efficientnet,dosovitskiy2021vit}---is
+literature. Architecture choice---residual, densely connected,
+compound-scaled or transformer-based \citep{he2016resnet,huang2017densenet,tan2019efficientnet,dosovitskiy2021vit}---is
 typically the experimental variable in OASIS slice studies, while the split
 is held fixed.
 
@@ -354,8 +354,8 @@ set of axial slices
 \[
 \mathcal{X}_i = \{x_{i,r,k}\}, \qquad r = 1,\dots,R_i, \quad k \in \{100,\dots,160\},
 \]
-where $r$ indexes the repeat acquisitions of the session ($R_i \in
-\{2,\dots,8\}$) and $k$ the slice index. Each participant has one label
+where $r$ indexes the repeat acquisitions of the participant, including a
+reliability rescan session where there is one ($R_i \in \{2,\dots,8\}$), and $k$ the slice index. Each participant has one label
 $y_i \in \mathcal{Y} = \{\mathrm{ND}, \mathrm{VMD}, \mathrm{MD}\}$,
 corresponding to CDR 0, 0.5 and 1, and a vector of non-imaging covariates
 $a_i = (\mathrm{age}_i, \mathrm{nWBV}_i, \mathrm{eTIV}_i)$. Here, slices
@@ -588,8 +588,8 @@ of Section~\ref{sec:problem}.
 \resizebox{0.92\linewidth}{!}{\input{diagrams/splits}}
 \caption{The two splitting protocols, shown for one fold and six
 participants with eight slices each. (a)~Image-level: slices are assigned
-at random, so every participant appears in training and test. (b)~Subject-
-grouped: whole participants are assigned to folds. Everything else---data,
+at random, so every participant appears in training and test. (b)~Subject-grouped:
+whole participants are assigned to folds. Everything else---data,
 preprocessing, models and training budget---is identical.}
 \label{fig:splits}
 \end{figure}
