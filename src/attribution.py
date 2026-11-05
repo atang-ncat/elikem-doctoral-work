@@ -218,7 +218,7 @@ def figure():
     x = ex["x"]
     head = x != 0
     fig = plt.figure(figsize=(7.0, 3.3))
-    gs = fig.add_gridspec(2, 6, width_ratios=[1, 1, 1, 1, 1.15, 2.2], wspace=0.05, hspace=0.08)
+    gs = fig.add_gridspec(2, 6, width_ratios=[1, 1, 1, 1, 1.6, 2.2], wspace=0.16, hspace=0.08)
     for j, name in enumerate(MODELS):
         for i, p in enumerate(["grouped", "leaked"]):
             ax = fig.add_subplot(gs[i, j])
@@ -232,7 +232,7 @@ def figure():
             for sp in ax.spines.values():
                 sp.set_visible(False)
             if i == 0:
-                ax.set_title(NAMES[name], fontsize=7, color=INK)
+                ax.set_title(NAMES[name], fontsize=6.5, color=INK)
             if j == 0:
                 ax.set_ylabel({"grouped": "Subject-grouped", "leaked": "Image-level"}[p], fontsize=7.5, color=INK)
     ax = fig.add_subplot(gs[:, 5])
