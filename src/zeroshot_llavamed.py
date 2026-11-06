@@ -27,6 +27,10 @@ Usage:
   python src/zeroshot_llavamed.py check   --device cuda:0   (free-text sanity answers)
   python src/zeroshot_llavamed.py score   --shard i --nshards 4 --device cuda:i
   python src/zeroshot_llavamed.py merge   -> runs/paper3/ZL/<cohort>/llavamed/r<k>.csv
+  python src/zeroshot_llavamed.py age --shard i --nshards 4 --device cuda:i
+  python src/zeroshot_llavamed.py agemerge -> runs/paper3/ZA/llavamed/subjects.csv
+    (post hoc A1, design.md §9.1: young adult vs older adult, both option
+    orders, every slice of the full-cohort subjects aged < 40 or >= 60)
 """
 
 import argparse
@@ -62,8 +66,17 @@ QUESTION = ("This is an axial T1-weighted MRI slice of the brain of an older adu
             "Which best describes this person? {options} Answer with the letter only.")
 
 
-def options(order):
-    return " ".join(f"{l}. {NAMES[c]}" for l, c in zip(LETTERS, order))
+AGE_QUESTION = ("This is an axial T1-weighted MRI slice of the brain of an adult. "
+                "Which best describes this person? {options} Answer with the letter only.")
+AGE_NAMES = {"young": "young adult", "older": "older adult"}
+AGE_ORDERS = [["young", "older"], ["older", "young"]]
+AGE_PARTS = OUT / "ZA" / "llavamed" / "parts"
+
+
+def options(order, names=None):
+    names = names or NAMES
+    return " ".join(f"{l}. {names[c]}" for l, c in zip(LETTERS, order))
+
 
 
 class LlavaMed(torch.nn.Module):
@@ -156,6 +169,24 @@ class LlavaMed(torch.nn.Module):
         return scores.cpu().numpy(), mass.cpu().numpy()
 
     @torch.no_grad()
+    def age_logprobs(self, u8):
+        """(n images) -> scores (n, 2: young, older) and letter mass (n, 2 orders)."""
+        img = self.image_tokens(u8)
+        n = len(u8)
+        prompts = [self.prompt_ids(AGE_QUESTION.format(options=options(o, AGE_NAMES))) for o in AGE_ORDERS]
+        x, mask, pos = self.embed_batch(img.repeat_interleave(2, 0), prompts * n)
+        h = self.lm.model(inputs_embeds=x, attention_mask=mask, position_ids=pos).last_hidden_state[:, -1]
+        lp = torch.log_softmax(self.lm.lm_head(h).float(), -1).view(n, 2, -1)
+        scores = torch.zeros(n, 2, device=self.device)
+        mass = torch.zeros(n, 2, device=self.device)
+        for oi, order in enumerate(AGE_ORDERS):
+            for li, cls in enumerate(order):
+                l = torch.logsumexp(lp[:, oi, self.letter_ids[li]], -1)
+                scores[:, ["young", "older"].index(cls)] += l / len(AGE_ORDERS)
+                mass[:, oi] += l.exp()
+        return scores.cpu().numpy(), mass.cpu().numpy()
+
+    @torch.no_grad()
     def generate(self, u8, text, max_new_tokens=60):
         img = self.image_tokens(u8[None])
         x, mask, pos = self.embed_batch(img, [self.prompt_ids(text)])
@@ -164,15 +195,47 @@ class LlavaMed(torch.nn.Module):
         return self.sp.decode(out[0].tolist())
 
 
+def age_rows(idx):
+    """Inventory rows of the A1 subjects: full cohort, age < 40 or >= 60 (sorted)."""
+    subj = load_subjects().set_index("subject")
+    keep = subj.index[(subj["Age"] < 40) | (subj["Age"] >= 60)]
+    return np.flatnonzero(idx["subject"].isin(keep).to_numpy())
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["check", "score", "merge"])
+    ap.add_argument("mode", choices=["check", "score", "merge", "age", "agemerge"])
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--nshards", type=int, default=1)
     ap.add_argument("--batch", type=int, default=8, help="images per forward (x3 sequences)")
     args = ap.parse_args()
     idx, meta = load_index()
+
+    if args.mode == "agemerge":
+        parts = [np.load(f) for f in sorted(AGE_PARTS.glob("chunk*.npz"))]
+        rows = np.concatenate([p["rows"] for p in parts])
+        assert np.array_equal(np.sort(rows), age_rows(idx)), "age shards incomplete"
+        o = np.argsort(rows)
+        scores = np.concatenate([p["scores"] for p in parts])[o]
+        mass = np.concatenate([p["mass"] for p in parts])[o]
+        df = pd.DataFrame(scores, columns=["young", "older"])
+        df["subject"] = idx["subject"].to_numpy()[np.sort(rows)]
+        mean = df.groupby("subject")[["young", "older"]].mean()
+        subj = load_subjects().set_index("subject")
+        out = OUT / "ZA" / "llavamed"
+        res = pd.DataFrame({"p_older": softmax(mean.to_numpy(), axis=1)[:, 1]}, index=mean.index)
+        res.join(subj[["Age", "label"]]).rename_axis("subject").to_csv(out / "subjects.csv", float_format="%.6f",
+                                                                        lineterminator="\n")
+        m = mass.mean(1)
+        (out / "info.json").write_text(json.dumps({
+            "cond": "ZA", "encoder": "llavamed", "question": AGE_QUESTION,
+            "orders": [options(o, AGE_NAMES) for o in AGE_ORDERS], "n_slices": int(len(rows)),
+            "slice_pred_share_older": float((scores[:, 1] > scores[:, 0]).mean()),
+            "letter_mass_quartiles": np.quantile(m, [0.25, 0.5, 0.75]).tolist(),
+            "share_slices_letter_mass_below_0.5": float((m < 0.5).mean())}, indent=1) + "\n")
+        print(f"ZA/llavamed: {len(res)} subjects, letter mass median {np.median(m):.3f}")
+        return
 
     if args.mode == "merge":
         parts = [np.load(f) for f in sorted(PARTS.glob("chunk*.npz"))]
@@ -222,6 +285,27 @@ def main():
 
     # Chunks of CHUNK consecutive rows, assigned round-robin to shards; each
     # chunk is saved on completion, and finished chunks are skipped on restart.
+    if args.mode == "age":
+        rows_all = age_rows(idx)
+        AGE_PARTS.mkdir(parents=True, exist_ok=True)
+        t0 = time.time()
+        for c in range(0, len(rows_all), CHUNK):
+            if (c // CHUNK) % args.nshards != args.shard:
+                continue
+            f = AGE_PARTS / f"chunk{c // CHUNK:03d}.npz"
+            if f.exists():
+                continue
+            rows = rows_all[c:c + CHUNK]
+            scores, mass = [], []
+            for j in range(0, len(rows), args.batch):
+                s, m = model.age_logprobs(np.stack([np.asarray(cache[i]) for i in rows[j:j + args.batch]]))
+                scores.append(s)
+                mass.append(m)
+            np.savez(f.with_suffix(".tmp.npz"), rows=rows, scores=np.concatenate(scores), mass=np.concatenate(mass))
+            f.with_suffix(".tmp.npz").rename(f)
+            print(f"age shard {args.shard}: chunk {c // CHUNK} done, {time.time() - t0:.0f}s", flush=True)
+        print(f"age shard {args.shard} done in {time.time() - t0:.0f}s")
+        return
     PARTS.mkdir(parents=True, exist_ok=True)
     chunks = [c for c in range(0, len(idx), CHUNK) if (c // CHUNK) % args.nshards == args.shard]
     t0 = time.time()

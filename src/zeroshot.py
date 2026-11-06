@@ -11,7 +11,12 @@ are written once per repeat so that the evaluation code treats Z like the
 other conditions.
 
 Usage: python src/zeroshot.py -> runs/paper3/Z/<cohort>/<encoder>/r<k>.csv
+       python src/zeroshot.py --control age -> runs/paper3/ZA/<encoder>/subjects.csv
+         (post hoc A1, design.md §9.1: same templates, c in {young adult, older
+         adult}; P(older) per subject for every subject of the full cohort)
 """
+
+import argparse
 
 import json
 
@@ -36,20 +41,47 @@ CLASSNAMES = {"ND": "cognitively normal older adult",
 MODELS = {"clip": ("ViT-B-16", "openai"), "biomedclip": (BIOMEDCLIP_ID, None)}
 
 
-def text_embeddings(enc):
+AGE_CLASSES = ["young", "older"]
+AGE_NAMES = {"young": "young adult", "older": "older adult"}
+
+
+def text_embeddings(enc, classes=CLASSES, names=CLASSNAMES):
     model_id, tag = MODELS[enc]
     model, _, _ = open_clip.create_model_and_transforms(model_id, pretrained=tag)
     tok = open_clip.get_tokenizer(model_id)
     model.eval()
-    prompts = [t.format(c=CLASSNAMES[k]) for k in CLASSES for t in TEMPLATES]
+    prompts = [t.format(c=names[k]) for k in classes for t in TEMPLATES]
     with torch.no_grad():
         txt = model.encode_text(tok(prompts)).float()
     txt = txt / txt.norm(dim=-1, keepdim=True)
-    return txt.numpy().reshape(len(CLASSES), len(TEMPLATES), -1), float(model.logit_scale.exp()), prompts
+    return txt.numpy().reshape(len(classes), len(TEMPLATES), -1), float(model.logit_scale.exp()), prompts
+
+
+def age_control(idx, meta):
+    subj = load_subjects().set_index("subject")
+    for enc in MODELS:
+        img = np.load(FEATURES / f"{enc}.npy").astype(np.float32)
+        img /= np.linalg.norm(img, axis=1, keepdims=True)
+        txt, scale, prompts = text_embeddings(enc, AGE_CLASSES, AGE_NAMES)
+        logits = scale * np.einsum("nd,ctd->nct", img, txt).mean(2)
+        mean = pd.DataFrame(logits, columns=AGE_CLASSES).groupby(idx["subject"].to_numpy()).mean()
+        p = softmax(mean.to_numpy(), axis=1)[:, 1]
+        out = OUT / "ZA" / enc
+        out.mkdir(parents=True, exist_ok=True)
+        df = pd.DataFrame({"p_older": p}, index=mean.index).join(subj[["Age", "label"]])
+        df.rename_axis("subject").to_csv(out / "subjects.csv", float_format="%.6f", lineterminator="\n")
+        (out / "info.json").write_text(json.dumps({"cond": "ZA", "encoder": enc, "prompts": prompts,
+                                                   "logit_scale": scale}, indent=1) + "\n")
+        print(f"ZA/{enc}: {len(df)} subjects")
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--control", choices=["age"])
+    args = ap.parse_args()
     idx, meta = load_index()
+    if args.control == "age":
+        return age_control(idx, meta)
     subj = load_subjects().set_index("subject")
     for enc in MODELS:
         info_f = json.loads((FEATURES / f"{enc}.json").read_text())

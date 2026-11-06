@@ -1,0 +1,13 @@
+{
+ "cond": "ZA",
+ "encoder": "biomedclip",
+ "prompts": [
+  "an axial brain MRI of a young adult",
+  "a T1-weighted MRI slice of the brain of a young adult",
+  "brain MRI showing young adult",
+  "an axial brain MRI of a older adult",
+  "a T1-weighted MRI slice of the brain of a older adult",
+  "brain MRI showing older adult"
+ ],
+ "logit_scale": 85.2322769165039
+}

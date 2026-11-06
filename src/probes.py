@@ -10,6 +10,14 @@ Conditions
        score = mean of slice logits (as in Paper 1)
   L    leaked slice probe: as S, on Paper 1's image-level random folds
        (src/data.py split(..., "leaked")), with image-level inner CV
+  R    scan-level split (post hoc, design.md §9.1 A2): as L, but the unit
+       assigned to folds is a scan (one repeat run within a session), so all
+       slices of a run stay together while a person's runs fall on both
+       sides; inner CV grouped by run
+
+Encoder pixels_56 (post hoc, A3): the raw-pixel reference of M2. Under P it
+gets standardise -> PCA (k in K_GRID) -> the P classifier, k and C chosen
+jointly by the inner CV as for PB; under PB it is used exactly as an embedding.
 
 Classifier (all conditions): standardise, then multinomial L2 logistic
 regression with balanced class weights; C in {1e-4, 1e-3, 0.01, 0.1, 1}
@@ -59,7 +67,11 @@ def lr():
     return LogisticRegression(class_weight="balanced", max_iter=5000)
 
 
-def model_for(cond, n_emb=None):
+def model_for(cond, n_emb=None, pca=False):
+    if cond == "P" and pca:
+        pipe = Pipeline([("scale", StandardScaler()), ("pca", PCA(random_state=SEED)),
+                         ("scale2", StandardScaler()), ("lr", lr())])
+        return pipe, {"pca__n_components": K_GRID, "lr__C": C_GRID}
     if cond == "PB":
         pre = ColumnTransformer([
             ("base", "passthrough", list(range(len(BASE)))),
@@ -82,7 +94,19 @@ def ordered_logits(model, X):
                             for c in CLASSES])
 
 
-def subject_fold(cond, cohort, rep, fold, subj, emb_subj, slices, feats):
+def scan_split(idx, cohort, rep, fold):
+    """Condition R: runs (subject, session, repeat run) assigned to 5 folds at random per CV repeat."""
+    rows = idx[(idx["present"] == 1) & ((cohort == "full") | idx["age60"])]
+    unit = idx["subject"] + "_s" + idx["session"].astype(str) + "_r" + idx["repeat"].astype(str)
+    units = np.sort(unit.unique())
+    f_of = pd.Series(np.random.default_rng(SEED + 1000 * rep).integers(0, 5, len(units)), index=units)
+    f = unit.map(f_of).loc[rows.index]
+    test = rows[f == fold]
+    train = rows[(f != fold) & (rows["label"] != "MOD")]
+    return train, test, unit
+
+
+def subject_fold(cond, cohort, rep, fold, subj, emb_subj, slices, feats, pca=False):
     """One outer fold. Returns (test-subject log-probabilities DataFrame, info dict)."""
     warnings.filterwarnings("ignore", category=ConvergenceWarning)
     in_cohort = subj["age60"] if cohort == "age60" else pd.Series(True, index=subj.index)
@@ -93,7 +117,7 @@ def subject_fold(cond, cohort, rep, fold, subj, emb_subj, slices, feats):
         tr = in_cohort & (fold_of != fold) & (subj["label"] != "MOD")
         te = in_cohort & (fold_of == fold)
         X = emb_subj if cond == "P" else np.hstack([subj[BASE].to_numpy(float), emb_subj])
-        pipe, grid = model_for(cond, emb_subj.shape[1])
+        pipe, grid = model_for(cond, emb_subj.shape[1], pca)
         inner = StratifiedKFold(5, shuffle=True, random_state=SEED)
         gs = GridSearchCV(pipe, grid, scoring="f1_macro", cv=inner, n_jobs=1)
         gs.fit(X[tr.to_numpy()], subj.loc[tr, "label"])
@@ -102,13 +126,19 @@ def subject_fold(cond, cohort, rep, fold, subj, emb_subj, slices, feats):
         return pd.DataFrame(lp, index=subj.index[te], columns=CLASSES), info
 
     # Slice conditions: rows of the image index.
-    protocol = "grouped" if cond == "S" else "leaked"
-    train, val, test = split(slices, protocol, cohort, rep, fold)
-    train = pd.concat([train, val])  # the inner CV below replaces the early-stopping split
+    if cond == "R":
+        train, test, unit = scan_split(slices, cohort, rep, fold)
+    else:
+        protocol = "grouped" if cond == "S" else "leaked"
+        train, val, test = split(slices, protocol, cohort, rep, fold)
+        train = pd.concat([train, val])  # the inner CV below replaces the early-stopping split
     pipe, grid = model_for(cond)
     if cond == "S":
         inner = StratifiedGroupKFold(5, shuffle=True, random_state=SEED)
         groups = train["subject"].to_numpy()
+    elif cond == "R":
+        inner = StratifiedGroupKFold(5, shuffle=True, random_state=SEED)
+        groups = unit.loc[train.index].to_numpy()
     else:
         inner, groups = StratifiedKFold(5, shuffle=True, random_state=SEED), None
     gs = GridSearchCV(pipe, grid, scoring="f1_macro", cv=inner, n_jobs=1)
@@ -128,7 +158,7 @@ def subject_fold(cond, cohort, rep, fold, subj, emb_subj, slices, feats):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cond", required=True, choices=["P", "PB", "S", "L"])
+    ap.add_argument("--cond", required=True, choices=["P", "PB", "S", "L", "R"])
     ap.add_argument("--encoders", nargs="+", default=ENCODERS)
     ap.add_argument("--cohorts", nargs="+", default=["age60", "full"])
     ap.add_argument("--jobs", type=int, default=25)
@@ -153,14 +183,15 @@ def main():
                 continue
             jobs = [(r, f) for r in range(5) for f in range(5)]
             res = Parallel(n_jobs=args.jobs)(
-                delayed(subject_fold)(args.cond, cohort, r, f, subj, emb_subj, idx, feats)
+                delayed(subject_fold)(args.cond, cohort, r, f, subj, emb_subj, idx, feats,
+                                      pca=(enc == "pixels_56"))
                 for r, f in jobs)
             out = OUT / args.cond / cohort / enc
             out.mkdir(parents=True, exist_ok=True)
             infos = []
             for r in range(5):
                 parts = [res[i][0] for i, (rr, _) in enumerate(jobs) if rr == r]
-                if args.cond in ("S", "L"):
+                if args.cond in ("S", "L", "R"):
                     # Subject score = mean of all its out-of-fold slice logits (Paper 1).
                     mean = pd.concat(parts).groupby("subject")[CLASSES].mean()
                     parts = [pd.DataFrame(log_softmax(mean.to_numpy(), axis=1),
@@ -175,7 +206,7 @@ def main():
                 {"cond": args.cond, "cohort": cohort, "encoder": enc,
                  "features_sha256": info_f["features_sha256"], "folds": infos}, indent=1) + "\n")
             msg = f"{args.cond}/{cohort}/{enc}: n_subjects={len(p)}"
-            if args.cond in ("S", "L"):
+            if args.cond in ("S", "L", "R"):
                 msg += f"  slice_acc={np.mean([i['slice_acc'] for i in infos]):.3f}"
             print(msg, flush=True)
 
