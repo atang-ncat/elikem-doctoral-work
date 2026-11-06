@@ -70,10 +70,12 @@ of 100 eligible studies, 50 from 2018--2020 and 50 from 2021--2026, drawn
 in a pre-committed order from \flowTFrame{} records in Scopus, Web of
 Science and IEEE Xplore, and rated each study's leakage risk from what it
 reports. An estimated \revHighP\% of the eligible literature is at high risk
-of leakage and only \revLowP\% at low risk, with no improvement after 2020.
+of leakage and only \revLowP\% at low risk. The high-risk share did not fall
+after 2020 (difference \revHighDiff{} points; the interval rules out a fall
+of more than \revHighDiffLoAbs{} points).
 Image-level splits rose from \revImageA\% to \revImageB\% of studies, driven
-by the pre-sliced Kaggle releases of OASIS: \revKgBHigh\% of the studies
-using them are at high risk. Model selection on the test set was the most
+by the pre-sliced Kaggle releases: \revKgBHigh\% of the studies using
+them are at high risk. Model selection on the test set was the most
 common single route, and a correct subject-level split did not protect
 against it. Most papers did not say when augmentation or normalisation was
 applied. Reporting of per-class results improved (\revPerClassA\% to
@@ -538,8 +540,9 @@ itself. The pre-sliced releases are folders of slices sorted by class,
 with the participant identifier only in the file name; the default
 random split of a data loader therefore splits by image, and a
 subject-level split requires extra code that a paper would be expected to
-describe. Outside Kaggle, the split unit changed little between the
-periods.
+describe. Outside Kaggle the change is smaller: image-level splits went
+from \revImageA\% of studies in 2018--2020 to \revOtBImage\% of the
+non-Kaggle studies of 2021--2026.
 
 Figure~\ref{fig:splitreal} shows what such a split does to these files,
 using one real participant. Each participant contributes the same slice
@@ -551,8 +554,8 @@ repeat scan of the same person, in the training set.
 \centering
 \includegraphics[width=0.78\linewidth]{figures/fig_split_real.pdf}
 \caption{A random 80/20 image split of one participant (OAS1\_0312, very
-mild dementia) in the pre-sliced OASIS release used by the Kaggle-based
-studies. Rows: four repeat scans from one session; columns: slice indices.
+mild dementia) in the pre-sliced OASIS release distributed on Kaggle
+\citep{aithal2023kaggle}. Rows: four repeat scans from one session; columns: slice indices.
 Every test slice (orange) has the same slice from another repeat scan in
 training (blue). Images: OASIS-1 \citep{marcus2007oasis}.}
 \label{fig:splitreal}
@@ -600,16 +603,17 @@ A stated subject-level split is only as good as the evidence for it
 (RQ2). Of the \revSubjN{} studies that split by subject,
 \revSubjStatedOnly{} state it in a single sentence with no counts or
 procedure. In \revSubjContradicted{} the paper's own numbers contradict
-the claim: more ``subjects'' than the data set contains, or counts that
-match scans rather than people. The remainder give subject counts per set
+the claim: subject counts that do not add up to the stated cohort, counts
+that match scans rather than people, or a ``subject-level'' split followed
+by a description of sampling images. The remainder give subject counts per set
 or fold that add up to the cohort, a described grouping procedure, or code
 or split files, so that the claim can be checked. Figure~\ref{fig:funnel}
 follows the studies of each period through these checks. Of 50 studies
 per period, \revStepBA{} (2018--2020) and \revStepBB{} (2021--2026) split by
 subject; \revStepCA{} and \revStepCB{} also show it; and \revStepDA{} and
-\revStepDB{} also report no other leakage route. Each step loses about a
-third to a half of the studies that reached it, and the later period loses
-more at the first.
+\revStepDB{} also report no other leakage route. The later period loses
+more at each of the first two steps, so that it ends with half as many
+low-risk studies.
 
 \begin{figure}[H]
 \centering
@@ -721,8 +725,8 @@ by another route, and \revHighMulti{} have two or more routes. The
 a subject split without showing it, and \revUnclearNoUnit{} do not name
 the split unit; the remaining \revUnclearOther{} split by scan or give
 counts that contradict their claim. Both kinds could move to low risk with
-one table of subject counts, and many would move to high risk with one
-sentence about their test-set use. The unclear category measures
+one table of subject counts, or to high risk with one sentence about how
+the test set was used. The unclear category measures
 reporting more than practice.
 
 \begin{table}[H]
@@ -966,7 +970,10 @@ code, are released by \revSplitFilesAll{} of 100 studies.
 If leakage inflates results, studies at higher risk should report higher
 accuracy (RQ5). The comparison uses the headline accuracy of each study
 (\revAccN{} studies; \revOtherMetricN{} headline another metric, mostly
-AUC, and \revAccMissing{} give no single headline value).
+AUC, and \revAccMissing{} give no single headline value). Leaving out the
+AUC headlines is not neutral: \revOtherMetricLow{} of the
+\revOtherMetricN{} are low-risk studies, so the low-risk groups below are
+smaller than they would otherwise be.
 Table~\ref{tab:accuracy} and Figure~\ref{fig:accuracy} show the results.
 
 \subsection{CN versus AD (Primary Analysis)}
@@ -978,7 +985,8 @@ For the most common task, the medians are \revAccADCNLowMed\% for low-risk
 (95\% bootstrap interval \revAccADCNHighDiffCi). Adjusted for data set
 family and input type in a linear regression, the difference is
 \revRegHigh{} points (\revRegHighCi; $n = \revRegN$). There is no
-detectable association. For this task, honest evaluation already reaches
+detectable association, and both intervals rule out an advantage for
+high-risk studies of more than about \revAccADCNUpper{} points. For this task, honest evaluation already reaches
 the low 90s, so there is little room for leakage to add, and the reported
 figures cluster in a narrow band whatever the risk.
 
@@ -991,14 +999,38 @@ MCI or very mild dementia, low-risk studies report a median of
 \revAccEarlyUnclearMed\% for unclear studies ($n = \revAccEarlyUnclearN$):
 a difference of \revAccEarlyHighDiff{} points (\revAccEarlyHighDiffCi).
 Unclear studies look like high-risk ones, not like low-risk ones, which is
-what would be expected if many of them leak without saying so. The
-\revKgStageN{} Kaggle studies that stage dementia on the pre-sliced OASIS
-release report a median of \revKgStageMed\%. On the source data of that
-release, with a subject-level split, four standard architectures reach
+what would be expected if many of them leak without saying so.
+
+Two alternative explanations can be checked. The first is that the
+difference comes from the Kaggle studies, which are all high risk and
+report the highest numbers. It does not: without them, the medians are
+\revAccEarlyNoKgLowMed\% (low, $n = \revAccEarlyNoKgLowN$) and
+\revAccEarlyNoKgHighMed\% (high, $n = \revAccEarlyNoKgHighN$). The second
+is that the groups attempt different tasks. Holding task and data fixed,
+for three-class CN/MCI/AD classification on ADNI, low-risk studies report a
+median of \revAccTriLowMed\% ($n = \revAccTriLowN$) and high-risk studies
+\revAccTriHighMed\% ($n = \revAccTriHighN$), a difference of
+\revAccTriHighDiff{} points (\revAccTriHighDiffCi). The groups are too small
+for this interval to exclude zero, but the size of the gap is the same as
+in the wider comparison. The route of leakage matters as well. Among
+high-risk studies of tasks with an early-stage class, those that split by
+image report a median of \revAccEarlyHiImgMed\% ($n = \revAccEarlyHiImgN$),
+and those at high risk only through another route, mostly model selection
+on the test set, \revAccEarlyHiOthMed\% ($n = \revAccEarlyHiOthN$): both
+above the low-risk studies, the image-level split most of all, as expected
+if recognising the person inflates results more than tuning on the test
+set does. MCI conversion fits this pattern: the \revAccConvN{} studies that
+headline sMCI versus pMCI report \revAccConvRange\% whatever their rating,
+and \revAccConvImage{} of them split by image; those at high risk leak
+through test-set selection or preprocessing only.
+
+The \revKgStageN{} Kaggle studies that stage dementia on the pre-sliced
+releases report a median of \revKgStageMed\%. On the source data of the
+OASIS-derived release, with a subject-level split, four standard architectures reach
 49--52\% image accuracy in participants aged 60 or over
 \citep{tang2026paper1}. Across all tasks, adjusted for task type, data set
-family and input type, high-risk studies report \revRegAllHigh{} points
-more than low-risk studies (\revRegAllHighCi). These comparisons were not
+family and input type, the difference between high- and low-risk studies
+is \revRegAllHigh{} points (\revRegAllHighCi). These comparisons were not
 pre-specified and the low-risk groups are small, so they are
 hypothesis-generating.
 
@@ -1068,9 +1100,9 @@ is \revAccFamAdniMed\% for ADNI-based studies ($n = \revAccFamAdniN$),
 \revAccFamOasisMed\% for the OASIS source releases
 ($n = \revAccFamOasisN$) and \revAccFamKaggleMed\% for the Kaggle releases
 ($n = \revAccFamKaggleN$). The ordering is the reverse of what the data
-would suggest: the Kaggle releases are derived from a few hundred OASIS
-participants with a heavily imbalanced four-class split, yet they give the
-highest numbers. Like the OASIS source releases, they have no low-risk
+would suggest: the OASIS-derived Kaggle release comes from 347
+participants, the other release (of undocumented origin) has the same four
+heavily imbalanced classes, and yet they give the highest numbers. Like the OASIS source releases, they have no low-risk
 study.
 
 Earlier audits found that reported accuracy falls as sample size grows
@@ -1123,11 +1155,17 @@ that report both.}
 
 There is no sign that practice improved after the earlier warnings
 (RQ6). Figure~\ref{fig:forest} shows every RQ1--RQ4 item as the difference
-between the periods. The share of studies at high risk went from \revHighA\% in
+between the periods. The intervals are not adjusted for the 15
+comparisons, so one or two of them could exclude zero by chance; the
+changes in per-class metrics and in studies without a baseline are too
+large for that, and the rise in image-level splits is the borderline
+case. The share of studies at high risk went from \revHighA\% in
 2018--2020 to \revHighB\% in 2021--2026, and the share at low risk from
 \revLowA\% to \revLowB\% (Table~\ref{tab:splitting}). Neither difference
-is precise enough to show a change in either direction, but the rise in
-image-level splits is. Reporting, by contrast, did improve: per-class
+is precise enough to show a change in either direction, but the interval
+for the high-risk share (\revHighDiffLo{} to \revHighDiffHi{} points) rules
+out any substantial improvement, and the rise in image-level splits
+(\revImageDiff{} points, \revImageDiffLo{} to \revImageDiffHi) excludes zero. Reporting, by contrast, did improve: per-class
 metrics and author-trained comparison models became more common, and
 studies with no baseline rarer (Table~\ref{tab:reporting}). What did not
 change is what a reader needs to trust the numbers: non-imaging baselines
@@ -1280,10 +1318,13 @@ median of \revAccADCNLowMed\% among the low-risk studies here, so a leaked
 split has little room to raise the number. Where the honest signal is weak, the
 difference is large: for tasks with an MCI or very mild class, low-risk
 studies report a median of \revAccEarlyLowMed\% and high-risk studies
-\revAccEarlyHighMed\%, and the Kaggle staging studies a median of
-\revKgStageMed\%, where a subject-level split of the same source data gives
-about half that \citep{tang2026paper1}. These are exploratory comparisons
-in small groups, but they agree with direct experiments: when the split is
+\revAccEarlyHighMed\%. The gap remains without the Kaggle studies and
+within a single task on a single data set (three-class CN/MCI/AD on ADNI:
+\revAccTriLowMed\% against \revAccTriHighMed\%). The Kaggle staging studies
+report a median of \revKgStageMed\%, where a subject-level split of the
+source data of the OASIS-derived release gives about half that
+\citep{tang2026paper1}. These are exploratory comparisons in small groups,
+but they agree with direct experiments: when the split is
 by image, models can recognise the person instead of the disease
 \citep{yagis2021leakage,tang2026paper1}. The practical reading is that a
 high reported accuracy for early-stage classification should be treated as
@@ -1313,7 +1354,7 @@ identifiers in a column and a default subject-level split.
 
 \subsection{Limitations}
 
-The review has seven main limitations. First, screening, full-text
+The review has eight main limitations. First, screening, full-text
 assessment and extraction were done by a single reviewer. Calibration
 before screening showed complete agreement on 100 records, but single
 screening is known to miss more eligible studies than dual screening
@@ -1330,7 +1371,13 @@ split correctly but did not say so is rated unclear, which measures
 reporting as much as practice. Sixth, the headline accuracy is taken as
 reported, and studies differ in whether it is per image or per person, which
 we did not extract. Seventh, the accuracy comparisons beyond CN versus AD
-were not pre-specified, and the low-risk groups are small.
+were not pre-specified, and the low-risk groups are small. Eighth, the
+rating is asymmetric in what it rewards: a study can be rated high only on
+what it discloses, so studies that release code or describe their pipeline
+in detail are more exposed to a high rating than studies that say little,
+which end up unclear. The high-risk shares are therefore lower bounds, and
+the comparison between disclosing and non-disclosing studies is biased
+against the former.
 
 % ===========================================================================
 \section{Conclusion}

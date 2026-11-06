@@ -187,6 +187,8 @@ def main():
             pp = float("nan")
         if key and min(ns) > 0:
             diffs[key] = (dd, lo, hi)
+            macros[f"rev{key}Diff"], macros[f"rev{key}DiffLo"], macros[f"rev{key}DiffHi"] = sgn(dd), sgn(lo), sgn(hi)
+            macros[f"rev{key}DiffLoAbs"] = f"{abs(round(100 * lo)):.0f}"
         if key:
             macros[f"rev{key}A"], macros[f"rev{key}B"] = pct(ks[0] / ns[0]), pct(ks[1] / ns[1])
             macros[f"rev{key}nA"], macros[f"rev{key}nB"] = f"{ks[0]}/{ns[0]}", f"{ks[1]}/{ns[1]}"
@@ -298,6 +300,24 @@ def main():
     lines = []
     risks = ["low", "unclear", "high"]
     early_task = lambda r: bool(re.search(r"MCI|VMD|VERY", r["E15_task"].upper()))
+    for k in risks:
+        v = [100 * x for r, x in acc if early_task(r) and not kaggle(r) and r["E17_leakage_risk"] == k]
+        macros[f"revAccEarlyNoKg{k.capitalize()}Med"] = f"{st.median(v):.1f}" if v else "--"
+        macros[f"revAccEarlyNoKg{k.capitalize()}N"] = len(v)
+        v = [100 * x for r, x in acc if early_task(r) and r["E17_leakage_risk"] == k
+             and len([c for c in r["E15_task"].split("/") if c.strip()]) == 2]
+        macros[f"revAccEarlyBin{k.capitalize()}N"] = len(v)
+    # By route within high risk: image-level split vs other routes only
+    for key, t in [("", lambda r: True), ("Early", early_task)]:
+        im = [100 * x for r, x in acc if t(r) and r["E17_leakage_risk"] == "high" and r["E8_split_unit"] == "image"]
+        ot = [100 * x for r, x in acc if t(r) and r["E17_leakage_risk"] == "high" and r["E8_split_unit"] != "image"]
+        macros[f"revAcc{key}HiImgMed"], macros[f"revAcc{key}HiImgN"] = f"{st.median(im):.1f}", len(im)
+        macros[f"revAcc{key}HiOthMed"], macros[f"revAcc{key}HiOthN"] = f"{st.median(ot):.1f}", len(ot)
+    conv = [100 * x for r, x in acc if re.search(r"SMCI|PMCI|MCIC|MCINC", r["E15_task"].upper())]
+    convr = [r for r, x in acc if re.search(r"SMCI|PMCI|MCIC|MCINC", r["E15_task"].upper())]
+    macros["revAccConvImage"] = sum(r["E8_split_unit"] == "image" for r in convr)
+    macros["revAccConvN"] = len(conv)
+    macros["revAccConvRange"] = f"{min(conv):.0f}--{max(conv):.0f}" if conv else "--"
     # Kaggle OASIS staging (ND/VMD/MD/MoD): headline accuracies, for comparison with subject-level results.
     kst = sorted(100 * v for r, v in acc if kaggle(r) and early_task(r))
     macros["revKgStageN"] = len(kst)
@@ -310,8 +330,14 @@ def main():
                     for _ in range(5000))
         return d, bs[124], bs[4874]
 
+    cn_mci_ad = lambda r: (r["E15_task"].upper().replace("NC", "CN").replace("HC", "CN").replace("NORMAL", "CN")
+                           .replace(" ", "").split("/").__len__() == 3
+                           and {x for x in r["E15_task"].upper().replace(" ", "").split("/")} & AD_SYN
+                           and {x for x in r["E15_task"].upper().replace(" ", "").split("/")} & CN_SYN
+                           and "MCI" in r["E15_task"].upper().replace(" ", "").split("/"))
     for subset, key, test in [("CN vs AD (primary)", "ADCN", lambda r: task_kind(r["E15_task"]) == "ADCN"),
                               ("Tasks with an early-stage class (exploratory)", "Early", early_task),
+                              ("\\quad of which CN/MCI/AD on ADNI", "Tri", lambda r: cn_mci_ad(r) and family(r) == "ADNI"),
                               ("All primary tasks (exploratory)", "", lambda r: True)]:
         lines.append(rf"\multicolumn{{5}}{{l}}{{\emph{{{subset}}}}} \\")
         grp = {k: sorted(v for r, v in acc if r["E17_leakage_risk"] == k and test(r)) for k in risks}
@@ -332,7 +358,7 @@ def main():
                 dcell = "reference"
             lines.append(rf"\quad {k.capitalize()} & {len(vs)} & {100 * st.median(vs):.1f} & "
                          rf"{100 * q[0]:.1f}--{100 * q[2]:.1f} & {dcell} \\")
-        if key in ("ADCN", "Early"):
+        if key in ("ADCN", "Tri"):
             lines.append(r"\midrule")
 
     # Secondary (protocol): regression of CN-vs-AD accuracy on risk, adjusted for data set family and input.
@@ -341,6 +367,10 @@ def main():
     adcn = [(100 * v, r) for r, v in acc if task_kind(r["E15_task"]) == "ADCN"]
     reg, used = regression(adcn, [("family", family, fam_levels), ("input", inp, ["3D or other", "2D"])], rng)
     macros["revRegN"] = len(adcn)
+    hi_med = sorted(st.median(rng.choices([100 * v for r, v in acc if r["E17_leakage_risk"] == "high" and task_kind(r["E15_task"]) == "ADCN"], k=macros["revAccADCNHighN"]))
+                    - st.median(rng.choices([100 * v for r, v in acc if r["E17_leakage_risk"] == "low" and task_kind(r["E15_task"]) == "ADCN"], k=macros["revAccADCNLowN"]))
+                    for _ in range(5000))[4874]
+    macros["revAccADCNUpper"] = f"{max(hi_med, reg['high'][2]):.0f}"
     macros["revRegCovars"] = ", ".join(u.replace("=", " ") for u in used if u not in ("high", "unclear"))
     for k in ["high", "unclear"]:
         e, lo, hi = reg[k]
@@ -655,7 +685,7 @@ def main():
             smp = [pp[rng.randrange(len(pp))] for _ in pp]
             bs.append(spearman([math.log(n) for n, _ in smp], [v for _, v in smp]))
         bs = sorted(b for b in bs if b == b)
-        macros[f"revRho{key}"] = f"{rho:.2f}".replace("-", "$-$")
+        macros[f"revRho{key}"] = f"{rho:.2f}"  # used inside math mode
         macros[f"revRho{key}Ci"] = (f"{bs[int(0.025 * len(bs))]:.2f} to {bs[int(0.975 * len(bs)) - 1]:.2f}"
                                     .replace("-", "$-$"))
         macros[f"revRho{key}N"] = len(pp)
