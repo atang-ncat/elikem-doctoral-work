@@ -1,0 +1,7 @@
+encoder,top1_same_person,n_queries,chance
+resnet18,0.9746,21106,0.0029
+vit_b_16,0.9678,21106,0.0029
+clip,0.8841,21106,0.0029
+biomedclip,0.9553,21106,0.0029
+dinov2,0.9730,21106,0.0029
+pixels_56,0.9798,21106,0.0029
