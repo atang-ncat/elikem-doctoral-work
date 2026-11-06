@@ -117,6 +117,17 @@ choices that matter fall broadly into three groups:
   \citep{varoquaux2018cv,roberts2021pitfalls}.
 \end{itemize}
 
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{diagrams/leakage_routes}}
+\caption{Three routes by which test information reaches training, each
+rated in this review: (a)~splitting slices instead of people, (b)~fitting
+preprocessing, augmentation or oversampling on all data before the split,
+and (c)~choosing the model on the test set. Top row: the leaky practice;
+bottom row: the safe one.}
+\label{fig:routes}
+\end{figure}
+
 Consider a study that uses one of the pre-sliced OASIS releases now
 distributed on Kaggle \citep{aithal2023kaggle}. Each participant
 contributes 61 consecutive axial slices from each of three or four repeat
@@ -492,56 +503,199 @@ input and model rows.}
 \section{Data Splitting and Leakage}
 \label{sec:splitting}
 
-\paragraph{The split unit (RQ1).} Table~\ref{tab:splitting} shows how the
-studies divided their data. A subject-level split, the only one that
-prevents a person from appearing on both sides, is reported by
-\revSubjectA\% of studies from 2018--2020 and \revSubjectB\% from
-2021--2026. Image- or slice-level splits rose from \revImageA\% to
-\revImageB\%, the only change in the split unit whose interval excludes
-zero. The remaining studies split by scan (\revScanA\% and \revScanB\%) or
-do not name the unit (\revUnitUnclearA\% and \revUnitUnclearB\%). Of the
-\revUnitUnclearN{} studies that do not name it, \revUnitNoSplit{} describe
-no split at all; the others describe a random division of ``the data'' or
-``the images'' without saying whether a person's images were kept
-together.
+This section answers RQ1 and RQ2 and builds up the leakage-risk rating
+used in the rest of the review: first the split unit, then whether a
+subject-level split can be checked, then the other routes by which test
+information reaches training (Figure~\ref{fig:routes}), and finally which
+kinds of study are at risk. Table~\ref{tab:splitting} gives every
+proportion with its interval.
 
-\paragraph{Can a subject split be checked? (RQ2)} A stated subject-level
-split is only as good as the evidence for it. Of the \revSubjN{} studies
-that split by subject, \revSubjStatedOnly{} state it in a single sentence
-with no counts or procedure, and in \revSubjContradicted{} the counts the
-paper gives contradict the claim (for example, more ``subjects'' than the
-data set contains, or numbers that match scans rather than people). Only
-\revVerifiableA\% (2018--2020) and \revVerifiableB\% (2021--2026) of
-subject splits give subject counts per set, a described grouping
-procedure, or code or split files.
+\subsection{The Split Unit}
 
-\paragraph{Other leakage.} The most common other source is model
-selection on the test set: \revTestSelA\% and \revTestSelB\% of studies
-have no separate validation set and choose the epoch, the model or its
-hyperparameters by test performance. A correct split unit does not protect
-against it: \revSubjTestSel{} of the \revSubjN{} subject-split studies
-select on the test set, and \revSubjOtherLeak{} have at least one other
-leakage source. Augmentation or oversampling of the whole data set before
-the split (\revAugA\% and \revAugB\%), normalisation or feature selection
-fitted on all data (\revFitA\% and \revFitB\%), and repeat visits of a
-person on both sides (\revVisitsA\% and \revVisitsB\%) are rarer. Sources
-accumulate: \revTwoPlusSources{} studies have two or more.
+A subject-level split, the only one that prevents a person from appearing
+on both sides, is reported by \revSubjectA\% of studies from 2018--2020
+and \revSubjectB\% from 2021--2026 (Figure~\ref{fig:splitunit}).
+Image- or slice-level splits rose from \revImageA\% to \revImageB\%, the
+only change in the split unit whose interval excludes zero, and the
+remaining studies split by scan (\revScanA\% and \revScanB\%) or do not
+name the unit (\revUnitUnclearA\% and \revUnitUnclearB\%).
 
-\paragraph{Leakage risk.} To summarise each study, we rate its leakage risk
-from what it reports. A study is at high risk if it splits by image or
-slice, or if any of the four other leakage sources is reported as present.
-It is at low risk if it splits by subject and gives subject counts, a
-described procedure or split files, with no other leakage source present.
-Every other study is rated unclear. A study that states a subject-level
-split in one sentence, with no counts or procedure, is therefore rated
-unclear rather than low: the claim cannot be checked, and for the
-pre-sliced releases a subject-level split requires parsing participant
-identifiers from file names, which a reader would expect to be described.
+The rise is concentrated in the Kaggle-based studies, which are all from
+2021--2026: \revKgBImage\% of them split by image, against \revOtBImage\%
+of the other studies of that period. The reason is visible in the data
+itself. The pre-sliced releases are folders of slices sorted by class,
+with the participant identifier only in the file name; the default
+random split of a data loader therefore splits by image, and a
+subject-level split requires extra code that a paper would be expected to
+describe. Outside Kaggle, the split unit changed little between the
+periods.
+
+Not naming the unit is the second most common outcome. Of the
+\revUnitUnclearN{} studies that do not name it, \revUnitNoSplit{}
+describe no split at all; the others describe a random division of ``the
+data'' or ``the images'' into training and test sets. Such a sentence is
+compatible with a subject-level split, but on slice data it more often
+describes an image-level one, and a reader cannot tell which.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar stacked, bar width=11pt,
+  width=0.7\linewidth, height=4.2cm,
+  xmin=0, xmax=100, xlabel={Studies (\%)},
+  ytick=data, yticklabels from table={data/splitunit.dat}{label}, y dir=reverse,
+  ytick style={draw=none}, enlarge y limits=0.3,
+  axis lines=left, axis line style={ink2}, tick style={ink2},
+  label style={font=\footnotesize}, tick label style={font=\footnotesize},
+  xmajorgrids, grid style={draw=gridc},
+  legend style={draw=none, font=\footnotesize, at={(0.5,1.03)}, anchor=south, legend columns=4},
+  legend cell align=left]
+\addplot[fill=risklow, draw=white, line width=1pt] table[x=subject, y=y] {data/splitunit.dat};
+\addlegendentry{Subject}
+\addplot[fill=risklow!40, draw=white, line width=1pt] table[x=scan, y=y] {data/splitunit.dat};
+\addlegendentry{Scan}
+\addplot[fill=riskhigh, draw=white, line width=1pt] table[x=image, y=y] {data/splitunit.dat};
+\addlegendentry{Image or slice}
+\addplot[fill=riskunclear, draw=white, line width=1pt] table[x=unclear, y=y] {data/splitunit.dat};
+\addlegendentry{Not stated}
+\end{axis}
+\end{tikzpicture}
+\caption{Split unit by period, with the Kaggle-based studies of
+2021--2026 shown separately (no Kaggle-based study is from 2018--2020).}
+\label{fig:splitunit}
+\end{figure}
+
+\subsection{Can a Subject Split Be Checked?}
+
+A stated subject-level split is only as good as the evidence for it
+(RQ2). Of the \revSubjN{} studies that split by subject,
+\revSubjStatedOnly{} state it in a single sentence with no counts or
+procedure. In \revSubjContradicted{} the paper's own numbers contradict
+the claim: more ``subjects'' than the data set contains, or counts that
+match scans rather than people. The remainder give subject counts per set
+or fold that add up to the cohort, a described grouping procedure, or code
+or split files, so that the claim can be checked. Figure~\ref{fig:funnel}
+follows the studies of each period through these checks. Of 50 studies
+per period, \revStepBA{} (2018--2020) and \revStepBB{} (2021--2026) split by
+subject; \revStepCA{} and \revStepCB{} also show it; and \revStepDA{} and
+\revStepDB{} also report no other leakage route. Each step loses about a
+third to a half of the studies that reached it, and the later period loses
+more at the first.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, bar width=7pt,
+  width=0.7\linewidth, height=4.6cm,
+  xmin=0, xmax=55, xlabel={Studies (of 50 per period)},
+  ytick=data, yticklabels from table={data/funnel.dat}{label}, y dir=reverse,
+  ytick style={draw=none}, enlarge y limits=0.18,
+  axis lines=left, axis line style={ink2}, tick style={ink2},
+  label style={font=\footnotesize}, tick label style={font=\footnotesize},
+  xmajorgrids, grid style={draw=gridc},
+  nodes near coords, nodes near coords style={font=\scriptsize, text=ink2},
+  legend style={draw=none, font=\footnotesize, at={(0.98,0.04)}, anchor=south east},
+  legend cell align=left, reverse legend]
+\addplot[fill=seriesB, draw=none] table[x=B, y=y] {data/funnel.dat};
+\addlegendentry{2021--2026}
+\addplot[fill=seriesA, draw=none] table[x=A, y=y] {data/funnel.dat};
+\addlegendentry{2018--2020}
+\end{axis}
+\end{tikzpicture}
+\caption{Studies passing each successive check. A study at the last step
+is rated low risk: it splits by subject, shows it with counts, a procedure
+or code, and reports no other leakage source.}
+\label{fig:funnel}
+\end{figure}
+
+\subsection{Other Leakage, and What Papers Do Not Say}
+
+The split unit is one of five routes rated in this review
+(Figure~\ref{fig:routes}). For each, Figure~\ref{fig:routestatus} shows
+how many papers report leakage, report the safe practice, or say nothing.
+Silence dominates every route except the split unit and the validation
+set. \revNrAugmentationTiming{} papers do not say whether augmentation or
+oversampling came before or after the split, \revNrPreprocessingFit{} do
+not say on which data normalisation or feature selection was fitted, and
+\revNrVisitsGrouped{} do not say whether repeat visits of a person were
+kept together. The rates of these routes in Table~\ref{tab:splitting}
+(\revAugA\% and \revAugB\% for augmentation before the split,
+\revFitA\% and \revFitB\% for preprocessing on all data) are therefore
+lower bounds: each counts only the papers that described the leaky
+practice explicitly.
+
+The most common route is model selection on the test set: \revTestSelA\%
+and \revTestSelB\% of studies have no separate validation set and choose
+the epoch, the model or its hyperparameters by test performance, typically
+by reporting the ``best'' test accuracy over training or by a
+cross-validation in which the test folds also served for early stopping.
+A correct split unit does not protect against it: \revSubjTestSel{} of the
+\revSubjN{} subject-split studies select on the test set, and
+\revSubjOtherLeak{} have at least one route other than the split unit.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar stacked, bar width=10pt,
+  width=0.7\linewidth, height=5cm,
+  xmin=0, xmax=100, xlabel={Studies},
+  ytick=data, yticklabels from table={data/route_status.dat}{label}, y dir=reverse,
+  ytick style={draw=none}, enlarge y limits=0.15,
+  axis lines=left, axis line style={ink2}, tick style={ink2},
+  label style={font=\footnotesize}, tick label style={font=\footnotesize},
+  xmajorgrids, grid style={draw=gridc},
+  legend style={draw=none, font=\footnotesize, at={(0.5,1.03)}, anchor=south, legend columns=3},
+  legend cell align=left]
+\addplot[fill=riskhigh, draw=white, line width=1pt] table[x=leak, y=y] {data/route_status.dat};
+\addlegendentry{Leak-prone practice reported}
+\addplot[fill=risklow, draw=white, line width=1pt] table[x=safe, y=y] {data/route_status.dat};
+\addlegendentry{Safe practice reported}
+\addplot[fill=riskunclear, draw=white, line width=1pt] table[x=nr, y=y] {data/route_status.dat};
+\addlegendentry{Not reported}
+\end{axis}
+\end{tikzpicture}
+\caption{What the 100 papers report for each leakage route. For the split
+unit, leak-prone means by image or by scan, and safe means by subject
+(whether or not it can be checked).}
+\label{fig:routestatus}
+\end{figure}
+
+\subsection{Leakage Risk}
+
+The five routes combine into one rating per study. A study is at high risk
+if it splits by image or slice, or if any of the four other routes is
+reported as present. It is at low risk if it splits by subject and gives
+subject counts, a described procedure or split files, with no other route
+present. Every other study is rated unclear. A study that states a
+subject-level split in one sentence, with no counts or procedure, is
+therefore rated unclear rather than low: the claim cannot be checked, and
+for the pre-sliced releases a subject-level split requires parsing
+participant identifiers from file names, which a reader would expect to be
+described.
+
 Under this rule, \revHighA\% of studies from 2018--2020 and \revHighB\%
 from 2021--2026 are at high risk, and only \revLowA\% and \revLowB\% at
 low risk. Because recent studies far outnumber earlier ones, the pooled
 estimates for the eligible literature as a whole (\revHighP\% high,
 \revLowP\% low) are close to the 2021--2026 figures.
+
+The \revHighN{} high-risk studies reach that rating by different routes.
+\revHighImageAny{} split by image, \revHighImageOnly{} of them with no
+other route reported. \revHighTestSelAny{} selected on the test set,
+\revHighTestSelOnly{} with no other route, so test-set selection on its own
+puts more studies at high risk than image-level splitting on its own.
+\revHighSubject{} high-risk studies split correctly by subject and leaked
+by another route, and \revHighMulti{} have two or more routes. The
+\revUnclearN{} unclear studies are of two kinds: \revUnclearStated{} state
+a subject split without showing it, and \revUnclearNoUnit{} do not name
+the split unit; the remaining \revUnclearOther{} split by scan or give
+counts that contradict their claim. Both kinds could move to low risk with
+one table of subject counts, and many would move to high risk with one
+sentence about their test-set use. The unclear category measures
+reporting more than practice.
 
 \begin{table}[H]
 \centering
@@ -560,6 +714,52 @@ estimated number of eligible studies per period (95\% MOVER interval).}
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Which Studies Are at Risk?}
+
+Figure~\ref{fig:subgroups} shows the share of high-risk studies by data
+set, input, model, evaluation design, reporting and venue, with the number
+of low-risk studies in each group. The clearest pattern is in the data. All
+\revLowAllAdni{} low-risk studies use ADNI, which distributes a participant
+identifier and visit code with every scan, so that a split by participant
+is straightforward to do and to report. No study built on the
+OASIS releases, the Kaggle releases or other data is at low risk.
+Two-dimensional input goes with higher risk than 3D input
+(\revSgDOrDSlicesHighPct\% against \revSgDPatchesOrFeaturesHighPct\% at high
+risk; \revSgDOrDSlicesLow{} and \revSgDPatchesOrFeaturesLow{} low-risk
+studies): once a volume is cut into slices, the slices rather than the
+person become the natural unit of a split. Studies that do not report how
+many people their data came from are at low risk in only
+\revSgSubjectsNotReportedLow{} of \revSgSubjectsNotReportedN{} cases,
+which is expected, since subject counts are one of the ways a split is
+shown. Journal articles and conference papers do not differ. These are
+associations in a small sample, not causes; data set and input in
+particular go together, because the Kaggle releases are 2D by
+construction.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.66\linewidth, height=8.2cm,
+  xmin=0, xmax=100, xlabel={Studies at high risk (\%, 95\% Wilson interval)},
+  ytick=data, yticklabels from table={data/subgroups.dat}{label}, y dir=reverse,
+  ytick style={draw=none}, enlarge y limits=0.04,
+  axis lines=left, axis line style={ink2}, tick style={ink2},
+  label style={font=\footnotesize}, tick label style={font=\scriptsize},
+  xmajorgrids, grid style={draw=gridc}]
+\addplot[only marks, mark=*, mark size=2.3pt, color=riskhigh,
+  error bars/.cd, x dir=both, x explicit, error bar style={line width=0.8pt, color=riskhigh}]
+  table[x=high, y=y, x error minus=lo, x error plus=hi] {data/subgroups.dat};
+\addplot[ink2, densely dashed, forget plot] coordinates {(\revHighAllPct,-0.5) (\revHighAllPct,17.5)};
+\end{axis}
+\end{tikzpicture}
+\caption{High-risk share by study characteristic (groups from top: data
+set, input, model, evaluation design, subject reporting, venue). In
+brackets: low-risk studies / studies in the group. Dashed line: all 100
+studies.}
+\label{fig:subgroups}
+\end{figure}
 
 % ===========================================================================
 \section{Early-Stage Classes, Metrics and Baselines}
@@ -716,7 +916,8 @@ large one for tasks with an early-stage class.}
 \label{sec:time}
 
 There is no sign that practice improved after the earlier warnings
-(RQ6). The share of studies at high risk went from \revHighA\% in
+(RQ6). Figure~\ref{fig:forest} shows every RQ1--RQ4 item as the difference
+between the periods. The share of studies at high risk went from \revHighA\% in
 2018--2020 to \revHighB\% in 2021--2026, and the share at low risk from
 \revLowA\% to \revLowB\% (Table~\ref{tab:splitting}). Neither difference
 is precise enough to show a change in either direction, but the rise in
@@ -729,6 +930,29 @@ change is what a reader needs to trust the numbers: non-imaging baselines
 (\revSplitFilesA\% and \revSplitFilesB\%) stayed rare. Studies now report
 more about their results, but not more about how those results were
 obtained.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.62\linewidth, height=8cm,
+  xmin=-65, xmax=65, xlabel={2021--2026 minus 2018--2020 (percentage points, 95\% interval)},
+  ytick=data, yticklabels from table={data/forest.dat}{label}, y dir=reverse,
+  ytick style={draw=none}, enlarge y limits=0.04,
+  axis lines=left, axis line style={ink2}, tick style={ink2},
+  label style={font=\footnotesize}, tick label style={font=\scriptsize},
+  xmajorgrids, grid style={draw=gridc}]
+\addplot[only marks, mark=*, mark size=2.2pt, color=seriesA,
+  error bars/.cd, x dir=both, x explicit, error bar style={line width=0.8pt, color=seriesA}]
+  table[x=d, y=y, x error minus=em, x error plus=ep] {data/forest.dat};
+\addplot[ink2, forget plot] coordinates {(0,-0.6) (0,14.6)};
+\end{axis}
+\end{tikzpicture}
+\caption{Change between the periods for each RQ1--RQ4 item (Newcombe
+intervals). $^{a}$Of subject splits. $^{b}$Of studies with an early-stage
+class.}
+\label{fig:forest}
+\end{figure}
 
 Figure~\ref{fig:years} shows the same pattern year by year. The yearly
 samples are small and uneven, because each period was sampled as a whole,

@@ -1,0 +1,58 @@
+% The three leakage routes rated in the review (E8, E10b/c, E10d): leaky (top) vs correct (bottom).
+\begin{tikzpicture}[font=\sffamily\footnotesize,
+  box/.style={draw=#1, fill=#1!12, rounded corners=2pt, minimum height=6.2mm, minimum width=15mm,
+              align=center, inner sep=2pt, font=\sffamily\scriptsize},
+  arr/.style={-{Stealth[length=2mm]}, ink2, line width=0.6pt},
+  lab/.style={font=\sffamily\scriptsize\bfseries, anchor=west}]
+
+  % ---------------------------------------------------------------- titles
+  \node[font=\sffamily\footnotesize\bfseries, anchor=west] at (0, 4.6) {(a) Split unit};
+  \node[font=\sffamily\footnotesize\bfseries, anchor=west] at (4.6, 4.6) {(b) Preprocessing};
+  \node[font=\sffamily\footnotesize\bfseries, anchor=west] at (10.9, 4.6) {(c) Model selection};
+  \node[lab, text=riskhigh] at (-1.9, 3.15) {Leaky};
+  \node[lab, text=risklow] at (-1.9, 0.75) {Correct};
+
+  % ---------------------------------------------------------------- (a) grids: 5 participants x 4 slices
+  \def\leakpat{{0,1,0,0, 1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,0}}
+  \foreach \row/\yo in {0/2.2, 1/-0.2} {
+    \foreach \p in {1,...,5} {
+      \foreach \s in {1,...,4} {
+        \pgfmathtruncatemacro{\idx}{(\p-1)*4 + \s - 1}
+        \ifnum\row=0 \pgfmathtruncatemacro{\t}{\leakpat[\idx]}\else \pgfmathtruncatemacro{\t}{\p==4 ? 1 : 0}\fi
+        \ifnum\t=1 \def\c{riskhigh}\else \def\c{risklow}\fi
+        \fill[\c, draw=white, line width=0.6pt] ({0.45*(\p-1)}, {\yo + 0.45*(\s-1)}) rectangle ++(0.45,0.45);
+      }
+    }
+  }
+  \node[anchor=west, align=left, font=\sffamily\scriptsize, text=ink2, text width=19mm] at (2.4, 3.1)
+    {slices split at random: every person in train \emph{and} test};
+  \node[anchor=west, align=left, font=\sffamily\scriptsize, text=ink2, text width=19mm] at (2.4, 0.7)
+    {people split: each person in train \emph{or} test};
+  \node[font=\sffamily\scriptsize, text=ink2] at (1.1, -0.55) {columns: people, cells: slices};
+
+  % ---------------------------------------------------------------- (b) preprocessing
+  \node[box=riskhigh] (b1) at (5.3, 3.1) {All data};
+  \node[box=riskhigh] (b2) at (7.6, 3.1) {Fit, augment or\\ oversample on all};
+  \node[box=riskhigh] (b3) at (9.9, 3.1) {Split};
+  \draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3);
+  \node[box=risklow] (c1) at (5.3, 0.7) {Split};
+  \node[box=risklow] (c2) at (7.6, 0.7) {Fit on training\\ data only};
+  \node[box=risklow] (c3) at (9.9, 0.7) {Apply to test};
+  \draw[arr] (c1) -- (c2); \draw[arr] (c2) -- (c3);
+  \node[font=\sffamily\scriptsize, text=ink2, align=center] at (7.6, 2.15) {test statistics or copies reach training};
+
+  % ---------------------------------------------------------------- (c) model selection
+  \node[box=riskhigh] (d1) at (11.7, 3.1) {Train};
+  \node[box=riskhigh] (d2) at (14.0, 3.1) {Score test set\\ every epoch};
+  \node[box=riskhigh] (d3) at (16.3, 3.1) {Report best\\ test score};
+  \draw[arr] (d1) -- (d2); \draw[arr] (d2) -- (d3);
+  \node[box=risklow] (e1) at (11.7, 0.7) {Train};
+  \node[box=risklow] (e2) at (14.0, 0.7) {Choose on\\ validation set};
+  \node[box=risklow] (e3) at (16.3, 0.7) {Test once};
+  \draw[arr] (e1) -- (e2); \draw[arr] (e2) -- (e3);
+  \node[font=\sffamily\scriptsize, text=ink2, align=center] at (14.0, 2.15) {the test set picks the model};
+
+  % separators
+  \draw[gridc, line width=0.8pt] (4.35, -0.6) -- (4.35, 4.4);
+  \draw[gridc, line width=0.8pt] (10.75, -0.6) -- (10.75, 4.4);
+\end{tikzpicture}

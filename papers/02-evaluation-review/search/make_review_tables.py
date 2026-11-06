@@ -154,6 +154,7 @@ def main():
     w = flow_weights()
     by = {p: [r for r in rows if r["stratum"] == p] for p in PERIODS}
     macros = {"revN": len(rows), "revVerified": sum(bool(r["extracted_on"]) for r in rows)}
+    diffs = {}
 
     def pct(x):
         return f"{100 * x:.0f}"
@@ -184,6 +185,8 @@ def main():
         else:
             diff = pooled = "--"
             pp = float("nan")
+        if key and min(ns) > 0:
+            diffs[key] = (dd, lo, hi)
         if key:
             macros[f"rev{key}A"], macros[f"rev{key}B"] = pct(ks[0] / ns[0]), pct(ks[1] / ns[1])
             macros[f"rev{key}nA"], macros[f"rev{key}nB"] = f"{ks[0]}/{ns[0]}", f"{ks[1]}/{ns[1]}"
@@ -428,6 +431,114 @@ def main():
         kg_row("Leakage risk high", lambda r: r["E17_leakage_risk"] == "high", key="High"),
         kg_row("Leakage risk low", lambda r: r["E17_leakage_risk"] == "low", key="Low"),
     ])
+    # Figures: forest plot of period differences, checks funnel, split unit by group
+    forest = [("Subject", "Split by subject"), ("Image", "Split by image or slice"),
+              ("UnitUnclear", "Split unit not stated"), ("Verifiable", "Subject split checkable$^{a}$"),
+              ("TestSel", "Model selection on test set"), ("Aug", "Augmentation before split"),
+              ("High", "Leakage risk high"), ("Low", "Leakage risk low"),
+              ("EarlySep", "Early stage reported separately$^{b}$"), ("PerClass", "Per-class metrics"),
+              ("Variance", "Interval, SD or test"), ("NonImaging", "Non-imaging baseline"),
+              ("NoBaseline", "No baseline"), ("External", "External validation"), ("Code", "Code available")]
+    with (MS / "data" / "forest.dat").open("w") as f:
+        f.write("y d em ep label\n")
+        for i, (k, lab) in enumerate(forest):
+            d, lo, hi = diffs[k]
+            f.write(f"{i} {100 * d:.1f} {100 * (d - lo):.1f} {100 * (hi - d):.1f} {{{lab}}}\n")
+    other10 = ["E10a_visits_not_grouped", "E10b_aug_before_split", "E10c_fit_on_all_data", "E10d_no_validation_set"]
+    steps = [("All studies", lambda r: True),
+             ("Split by subject", lambda r: r["E8_split_unit"] == "subject"),
+             ("\\ldots{} and checkable", lambda r: r["E8_split_unit"] == "subject"
+              and r["E9_verifiability"] in ("method-or-counts", "code")),
+             ("\\ldots{} and no other leakage", lambda r: r["E17_leakage_risk"] == "low")]
+    with (MS / "data" / "funnel.dat").open("w") as f:
+        f.write("y A B label\n")
+        for i, (lab, t) in enumerate(steps):
+            a = sum(bool(t(r)) for r in by["2018-2020"])
+            b_ = sum(bool(t(r)) for r in by["2021-2026"])
+            f.write(f"{i} {a} {b_} {{{lab}}}\n")
+            macros[f"revStep{'ABCD'[i]}A"], macros[f"revStep{'ABCD'[i]}B"] = a, b_
+    groups = [("2018--2020", by["2018-2020"]), ("2021--2026, not Kaggle", okb), ("2021--2026, Kaggle", kgb)]
+    with (MS / "data" / "splitunit.dat").open("w") as f:
+        f.write("y n subject scan image unclear label\n")
+        for i, (lab, g) in enumerate(groups):
+            n = len(g)
+            sh = {u: 100 * sum(r["E8_split_unit"] == u for r in g) / n for u in ["subject", "scan", "image", "unclear"]}
+            f.write(f"{i} {n} {sh['subject']:.1f} {sh['scan']:.1f} {sh['image']:.1f} {sh['unclear']:.1f} "
+                    f"{{{lab} ($n={n}$)}}\n")
+
+    # Deeper analysis of the leakage rating (§5): reporting of each route, routes to high risk, subgroups
+    routes = [("E8_split_unit", "Split unit"), ("E10a_visits_not_grouped", "Visits grouped"),
+              ("E10b_aug_before_split", "Augmentation timing"), ("E10c_fit_on_all_data", "Preprocessing fit"),
+              ("E10d_no_validation_set", "Validation set")]
+    with (MS / "data" / "route_status.dat").open("w") as f:
+        f.write("y leak safe nr label\n")
+        for i, (c, lab) in enumerate(routes):
+            if c == "E8_split_unit":
+                leak = sum(r[c] in ("image", "scan") for r in rows)
+                safe = sum(r[c] == "subject" for r in rows)
+            else:
+                leak = sum(r[c] == "y" for r in rows)
+                safe = sum(r[c] == "n" for r in rows)
+            nr = len(rows) - leak - safe
+            f.write(f"{i} {leak} {safe} {nr} {{{lab}}}\n")
+            key = c.split("_")[0].replace("E", "E")
+            macros[f"revNr{''.join(ch for ch in lab.title() if ch.isalpha())}"] = nr
+    high = [r for r in rows if r["E17_leakage_risk"] == "high"]
+    names = {"E10a_visits_not_grouped": "visits", "E10b_aug_before_split": "aug", "E10c_fit_on_all_data": "fit",
+             "E10d_no_validation_set": "testsel"}
+    def routes_of(r):
+        out = ["image"] if r["E8_split_unit"] == "image" else []
+        return out + [n for c, n in names.items() if r[c] == "y"]
+    rs = [routes_of(r) for r in high]
+    macros["revHighN"] = len(high)
+    macros["revHighImageAny"] = sum("image" in x for x in rs)
+    macros["revHighTestSelOnly"] = sum(x == ["testsel"] for x in rs)
+    macros["revHighImageOnly"] = sum(x == ["image"] for x in rs)
+    macros["revHighFitOnly"] = sum(x == ["fit"] for x in rs)
+    macros["revHighTestSelAny"] = sum("testsel" in x for x in rs)
+    macros["revHighMulti"] = sum(len(x) >= 2 for x in rs)
+    macros["revHighSubject"] = sum(r["E8_split_unit"] == "subject" for r in high)
+    uncl = [r for r in rows if r["E17_leakage_risk"] == "unclear"]
+    macros["revUnclearN"] = len(uncl)
+    macros["revUnclearStated"] = sum(r["E8_split_unit"] == "subject" and r["E9_verifiability"] == "stated-only"
+                                     for r in uncl)
+    macros["revUnclearNoUnit"] = sum(r["E8_split_unit"] == "unclear" for r in uncl)
+    macros["revUnclearOther"] = len(uncl) - macros["revUnclearStated"] - macros["revUnclearNoUnit"]
+
+    inp2 = lambda r: "2D" if has(r["E3_input"], "2D", "2.5D") else "3D"
+    arch = lambda r: ("Transformer or hybrid" if has(r["E6_family"], "transformer", "hybrid") else
+                      "2D CNN" if has(r["E6_family"], "CNN-2D") else "3D CNN" if has(r["E6_family"], "CNN-3D")
+                      else "Other model")
+    sub = [("Data set", [("ADNI", lambda r: family(r) == "ADNI"), ("OASIS (source releases)", lambda r: family(r) == "OASIS"),
+                         ("Kaggle release", lambda r: family(r) == "Kaggle"), ("Other or in-house", lambda r: family(r) == "other")]),
+           ("Input", [("2D or 2.5D slices", lambda r: inp2(r) == "2D"), ("3D, patches or features", lambda r: inp2(r) == "3D")]),
+           ("Model", [("2D CNN", lambda r: arch(r) == "2D CNN"), ("3D CNN", lambda r: arch(r) == "3D CNN"),
+                      ("Transformer or hybrid", lambda r: arch(r) == "Transformer or hybrid")]),
+           ("Evaluation", [("Hold-out", lambda r: r["E7_eval_design"] == "holdout"),
+                           ("Cross-validation", lambda r: r["E7_eval_design"] in ("kfold", "repeated-kfold", "LOSO"))]),
+           ("Reporting", [("Subjects reported", lambda r: r["E5_subjects_reported"] == "y"),
+                          ("Subjects not reported", lambda r: r["E5_subjects_reported"] == "n")]),
+           ("Venue", [("Journal", lambda r: r["E1_venue_type"] == "journal"),
+                      ("Conference", lambda r: r["E1_venue_type"] == "conference")])]
+    with (MS / "data" / "subgroups.dat").open("w") as f:
+        f.write("y high lo hi n nlow label\n")
+        y = 0
+        for gname, items in sub:
+            for lab, t in items:
+                g = [r for r in rows if t(r)]
+                k = sum(r["E17_leakage_risk"] == "high" for r in g)
+                lo, hi = wilson(k, len(g))
+                nl = sum(r["E17_leakage_risk"] == "low" for r in g)
+                f.write(f"{y:.1f} {100 * k / len(g):.1f} {100 * (k / len(g) - lo):.1f} {100 * (hi - k / len(g)):.1f} "
+                        f"{len(g)} {nl} {{{lab} ({nl}/{len(g)})}}\n")
+                tag = "".join(ch for ch in lab.title() if ch.isalpha())
+                macros[f"revSg{tag}N"], macros[f"revSg{tag}High"], macros[f"revSg{tag}Low"] = len(g), k, nl
+                macros[f"revSg{tag}HighPct"] = pct(k / len(g))
+                y += 1
+            y += 0.6
+    macros["revHighAllPct"] = pct(sum(r["E17_leakage_risk"] == "high" for r in rows) / len(rows))
+    macros["revLowAllAdni"] = sum(r["E17_leakage_risk"] == "low" and has(r["E2_datasets"], "ADNI") for r in rows)
+
     # §9 Kaggle and sensitivity analyses
     write_tab("sensitivity", [
         prop_row(r"High risk, as rated", lambda r: r["E17_leakage_risk"] == "high"),

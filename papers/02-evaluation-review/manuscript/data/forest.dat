@@ -1,0 +1,16 @@
+y d em ep label
+0 -20.0 17.5 19.5 {Split by subject}
+1 20.0 16.8 15.5 {Split by image or slice}
+2 8.0 15.3 15.0 {Split unit not stated}
+3 -10.3 24.1 26.7 {Subject split checkable$^{a}$}
+4 -4.0 17.1 17.4 {Model selection on test set}
+5 8.0 11.4 12.2 {Augmentation before split}
+6 14.0 19.4 18.0 {Leakage risk high}
+7 -10.0 14.2 14.3 {Leakage risk low}
+8 8.2 13.0 14.3 {Early stage reported separately$^{b}$}
+9 26.0 16.4 15.0 {Per-class metrics}
+10 -4.0 15.1 15.3 {Interval, SD or test}
+11 0.0 10.9 10.9 {Non-imaging baseline}
+12 -22.0 13.9 13.9 {No baseline}
+13 0.0 10.9 10.9 {External validation}
+14 4.0 11.7 12.0 {Code available}
