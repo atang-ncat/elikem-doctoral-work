@@ -246,3 +246,77 @@ Sanity checks before the freeze (label-free):
 
 | Date | Section | Change | Reason |
 |---|---|---|---|
+| 2026-11-06 | §3, §5 (post hoc, before any run) | Additions A1–A6 below, after the frozen results were in (results committed 2026-11-05). Recorded here before the first new job starts; every result from them is labelled post hoc. | Reviewer comments on the frozen results: make the nulls interpretable (A1, A3, A4), measure the scan-level split that Paper 2 cannot (A2), and report two outcomes so that they cannot be misread (A5, A6) |
+
+### 9.1 Post hoc additions (2026-11-06)
+
+Fixed before any of them is run. Hypotheses H1–H5 and the frozen outcomes
+are unchanged; these are reported in a separate, labelled section.
+
+**A1. Zero-shot positive control (age).** The same zero-shot pipelines on a
+contrast the features are known to encode (M1: age R² 0.80–0.88).
+- Subjects: full cohort, age < 40 ("young") versus age ≥ 60 ("older"); ages
+  40–59 are excluded. Primary: all such subjects; secondary: Non-Demented
+  subjects only (removes diagnosis from the older group).
+- CLIP and BiomedCLIP: the three §4.1 templates unchanged, with
+  c ∈ {"young adult", "older adult"}; the rest of §4.1 unchanged (mean over
+  templates, slice scores averaged per subject, softmax).
+- LLaVA-Med: the §4.2 protocol with the question "This is an axial
+  T1-weighted MRI slice of the brain of an adult. Which best describes this
+  person? A. young adult B. older adult Answer with the letter only." in
+  both option orders (position bias cancels); every slice of the included
+  subjects; letter mass recorded.
+- Outcome: subject-level AUC of P(older), with a 2,000-resample subject
+  bootstrap CI. The control works if the CI lies above 0.5.
+- Interpretation fixed now: if the control works and dementia (H1) does not,
+  the zero-shot null is about dementia, not a broken pipeline; if the control
+  also fails, the zero-shot results are uninterpretable and are reported as
+  such.
+
+**A2. Scan-level split (condition R).** The unit is a scan, i.e. one repeat
+run within a session (`session`, `repeat` in the inventory); all slices of a
+run stay together, but the runs of one person fall on both sides. The
+second-session reliability subset (19 subjects) is treated the same way
+(each run of each session is a unit); a session-level (visit) split is not
+measured, as too few subjects have two sessions. Runs are assigned to 5
+folds at random per CV repeat; otherwise exactly condition L (slice probe,
+same classifier and C grid, inner CV grouped by run, subject score = mean of
+its out-of-fold slice logits within a repeat), all five encoders, both
+cohorts.
+- Expectation fixed now: from M2 (identity retrieval across runs 0.88–0.98),
+  R is close to L, far above S; the ordering S < R ≤ L on subject-level AUC
+  and three-class balanced accuracy is the prediction.
+
+**A3. Raw-pixel probe (encoder `pixels_56`).** The M2 raw-pixel reference
+(cache slice block-averaged to 56 × 56, z-scored within the head) as a
+fifth-and-a-half "encoder", saved as `data/features/pixels_56.npy`.
+- P on pixels: subject mean of the pixel vectors, then standardise, PCA with
+  k ∈ {4, 8, 16, 32} and the P classifier, k and C chosen jointly by the
+  same inner CV as P+B (PCA fitted on training subjects only).
+- P+B on pixels: exactly the P+B pipeline with the pixel vector as the
+  embedding.
+- Compared with the baseline (Q1, Q3) and with each P probe (paired).
+
+**A4. Brain volume in the features (M3).** As M1 (ridge from the subject
+embedding, Non-Demented subjects, Paper 1 subject folds, alpha by inner
+CV), with targets:
+- nWBV;
+- nWBV with age partialled out (residual of a linear fit of nWBV on age,
+  fitted on the training subjects of each fold);
+- eTIV (head size, roughly independent of age: tests whether the features
+  encode anatomy at all, not only age).
+Out-of-fold R², all five encoders and `pixels_56`, both cohorts.
+
+**A5. Threshold-free three-class metric.** Macro one-vs-rest AUC of the
+three-class probabilities (ND, VMD, MD), from the existing predictions, for
+Q1–Q3 with the same paired bootstrap. Interpretation fixed now: if DINOv2's
+Q2 gain in three-class balanced accuracy is also seen in macro AUC, it is
+ranking and can be reported as a result; if not, it is an operating-point
+effect and is reported with A6.
+
+**A6. Very Mild recall in context.** Very Mild recall is reported only
+beside the per-class recalls (ND, VMD, MD) and Very Mild precision of the
+same model; the headline three-class outcome is balanced accuracy. The
+LLaVA-Med letter mass (§4.2) is reported per slice as a distribution
+(median, quartiles, share of slices under 0.5), as the design's criterion
+is "on most slices".
