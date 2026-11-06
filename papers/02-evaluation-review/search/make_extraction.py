@@ -206,9 +206,13 @@ def cmd_merge(src, which):
         g = got.get(r["study_id"])
         if not g:
             continue
+        flags = [t for t in r["notes"].split() if t.startswith("FLAG-") and t not in g.get("notes", "")]
         for c, *_ in ITEMS:
             if c in g and g[c] != r[c]:
                 r[c] = g[c]
+        # FLAG tags added in the sheet after the reviewer's page was loaded survive a merge.
+        if flags:
+            r["notes"] = (r["notes"].rstrip() + " " + " ".join(flags)).strip()
         if g.get("extracted_on"):
             r["extracted_on"] = g["extracted_on"]
         r["E17_leakage_risk"] = e17(r)

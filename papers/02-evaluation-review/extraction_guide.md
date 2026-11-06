@@ -37,6 +37,10 @@ rulings in the table at the end, not by editing the item definitions.
     so class is confounded with source.
   - `FLAG-pseudo-external`: the paper calls a test "external" or
     "independent" but trained on that dataset (E14 is then `n`).
+  - `FLAG-inferred-E10d`: E10d is `y` because there is no validation set
+    and the paper says choices were made "for best performance" or
+    "optimised in experiments", without saying on which data. The
+    synthesis reports the high-risk rate with and without these studies.
 - Time: about 15–25 minutes per paper. Read the abstract, then the methods
   (data, preprocessing, split, training, evaluation), then the results
   tables. Search the PDF for *split*, *fold*, *subject*, *patient*, *random*,
@@ -229,6 +233,7 @@ reported in the abstract (or else the main results table), for example
 | 2026-11-05 | P03, P22 | E2 when name, citation and counts disagree | The description decides; if still in conflict, the cited source, noted and uncertain (E2 section) |
 | 2026-11-05 | P06, P20 | E10a for scan splits without a subject count | `y` only from the paper's own numbers; otherwise `nr` (E10 section) |
 | 2026-11-05 | P03, P12 | Problems no item captures | Notes tags `FLAG-source-confound`, `FLAG-pseudo-external` (general rules) |
+| 2026-11-05 | S029, S069, S075 (main extraction) | E10d inferred from "best performance" or "optimised" with no validation set | Stays `y`; notes tag `FLAG-inferred-E10d`; sensitivity analysis without them (general rules). Reporting tag only: no coded value changes |
 | 2026-11-05 | P14 | E13 for a classical model on MRI volumes | Both `non-imaging` and `classical-ML` |
 | 2026-11-05 | P18 | E6 for channel attention in a CNN | CNN; `hybrid` needs self-attention or transformer blocks |
 | 2026-11-05 | P21 | E14 when testing without retraining is not stated | `n`, noted |
