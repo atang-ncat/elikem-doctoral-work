@@ -118,11 +118,12 @@ def subject_fold(cond, cohort, rep, fold, subj, emb_subj, slices, feats):
     keep = test["label"].isin(CLASSES).to_numpy()
     info["slice_acc"] = float((lp[keep].argmax(1) == test.loc[keep, "label"].map(LABELS)).mean())
     info["n_train_slices"], info["n_test_slices"] = len(train), len(test)
-    # Subject score = mean of slice logits (Paper 1); stored as log-softmax of the mean.
+    # Slice logits; main() pools them per subject over the folds of a repeat
+    # (Paper 1, src/aggregate.py). Under L a subject's slices fall in several
+    # test folds; under S in one, so pooling equals the per-fold mean.
     df = pd.DataFrame(lp, columns=CLASSES)
     df["subject"] = test["subject"].to_numpy()
-    mean = df.groupby("subject")[CLASSES].mean()
-    return pd.DataFrame(log_softmax(mean.to_numpy(), axis=1), index=mean.index, columns=CLASSES), info
+    return df, info
 
 
 def main():
@@ -159,6 +160,11 @@ def main():
             infos = []
             for r in range(5):
                 parts = [res[i][0] for i, (rr, _) in enumerate(jobs) if rr == r]
+                if args.cond in ("S", "L"):
+                    # Subject score = mean of all its out-of-fold slice logits (Paper 1).
+                    mean = pd.concat(parts).groupby("subject")[CLASSES].mean()
+                    parts = [pd.DataFrame(log_softmax(mean.to_numpy(), axis=1),
+                                          index=mean.index, columns=CLASSES)]
                 lp = pd.concat(parts).sort_index()
                 assert not lp.index.duplicated().any()
                 p = pd.DataFrame(softmax(lp.to_numpy(), axis=1), index=lp.index, columns=CLASSES)
