@@ -567,7 +567,8 @@ on both sides, is reported by \revSubjectA\% of studies from 2018--2020
 and \revSubjectB\% from 2021--2026 (Figure~\ref{fig:splitunit}).
 Image- or slice-level splits rose from \revImageA\% to \revImageB\%, the
 only change in the split unit whose interval excludes zero, and the
-remaining studies split by scan (\revScanA\% and \revScanB\%) or do not
+remaining studies split by scan (\revScanA\% and \revScanB\%;
+\revCiteScan) or do not
 name the unit (\revUnitUnclearA\% and \revUnitUnclearB\%).
 
 The rise is concentrated in the Kaggle-based studies, which are all from
@@ -639,8 +640,8 @@ describes an image-level one, and a reader cannot tell which.
 A stated subject-level split is only as good as the evidence for it
 (RQ2). Of the \revSubjN{} studies that split by subject,
 \revSubjStatedOnly{} state it in a single sentence with no counts or
-procedure. In \revSubjContradicted{} the paper's own numbers contradict
-the claim: subject counts that do not add up to the stated cohort, counts
+procedure. In \revSubjContradicted{} \revCiteSubjContradicted{} the paper's own
+numbers contradict the claim: subject counts that do not add up to the stated cohort, counts
 that match scans rather than people, or a ``subject-level'' split followed
 by a description of sampling images. The remainder give subject counts per set
 or fold that add up to the cohort, a described grouping procedure, or code
@@ -747,15 +748,15 @@ described.
 
 Under this rule, \revHighA\% of studies from 2018--2020 and \revHighB\%
 from 2021--2026 are at high risk, and only \revLowA\% and \revLowB\% at
-low risk. Because recent studies far outnumber earlier ones, the pooled
+low risk (the \revLowAll{} low-risk studies are \revCiteLow). Because recent studies far outnumber earlier ones, the pooled
 estimates for the eligible literature as a whole (\revHighP\% high,
 \revLowP\% low) are close to the 2021--2026 figures.
 
 The \revHighN{} high-risk studies reach that rating by
 \revHighCombos{} different combinations of routes
 (Figure~\ref{fig:upset}). Test-set selection alone
-(\revHighTestSelOnly{} studies) puts more studies at high risk than
-image-level splitting alone (\revHighImageOnly), and \revHighNoImage{} of
+(\revHighTestSelOnly{} studies \revCiteHighTestSelOnly) puts more studies at high
+risk than image-level splitting alone (\revHighImageOnly{} \revCiteHighImageOnly), and \revHighNoImage{} of
 the \revHighN{} high-risk studies did not split by image at all;
 \revHighSubject{} of them split correctly by subject and leaked by another
 route. \revHighMulti{} have two or more routes.
@@ -771,8 +772,8 @@ other route.}
 \label{fig:upset}
 \end{figure} The
 \revUnclearN{} unclear studies are of two kinds: \revUnclearStated{} state
-a subject split without showing it, and \revUnclearNoUnit{} do not name
-the split unit; the remaining \revUnclearOther{} split by scan or give
+a subject split without showing it, and \revUnclearNoUnit{} \revCiteUnclearNoUnit{} do not
+name the split unit; the remaining \revUnclearOther{} split by scan or give
 counts that contradict their claim. Both kinds could move to low risk with
 one table of subject counts, or to high risk with one sentence about how
 the test set was used. The unclear category measures
@@ -941,7 +942,8 @@ Comparing with other deep networks trained by the authors became the norm
 (\revOtherDeepA\% to \revOtherDeepB\%), and studies with no baseline at
 all fell from \revNoBaselineA\% to \revNoBaselineB\%. Such comparisons
 rank architectures; they do not show that imaging adds anything. Only
-\revNonImagingAll{} of the 100 studies trained a non-imaging baseline,
+\revNonImagingAll{} of the 100 studies \revCiteNonImaging{} trained a
+non-imaging baseline,
 such as a model on age and cognitive scores or on brain volumes, and
 \revClassicalAll{} a classical machine-learning model on the same data.
 The non-imaging baselines are not confined to careful studies
@@ -1003,9 +1005,9 @@ retraining.}
 
 \subsection{Code and Split Files}
 
-Code is linked by \revCodeN{} studies and split files by
-\revSplitFilesAll{}. Where code is available, it matters: in
-\revCodeRevealed{} of the \revCodeN{} studies, the released code showed a
+Code is linked by \revCodeN{} studies \revCiteCode{} and split files by
+\revSplitFilesAll{} \revCiteSplitFiles. Where code is available, it
+matters: in \revCodeRevealed{} of the \revCodeN{} studies \revCiteCodeRevealed, the released code showed a
 leakage route that the paper did not describe, such as an image-level split
 or normalisation fitted on all subjects, and the study was rated high risk
 on that evidence. The same routes are presumably present, unseen, in some
@@ -1093,7 +1095,7 @@ Table~\ref{tab:accuracy} and Figure~\ref{fig:accuracy} show the results.
 \subsection{CN versus AD (Primary Analysis)}
 
 For the most common task, the medians are \revAccADCNLowMed\% for low-risk
-($n = \revAccADCNLowN$), \revAccADCNUnclearMed\% for unclear
+($n = \revAccADCNLowN$; \revCiteAccADCNLow), \revAccADCNUnclearMed\% for unclear
 ($n = \revAccADCNUnclearN$) and \revAccADCNHighMed\% for high-risk studies
 ($n = \revAccADCNHighN$): a difference of \revAccADCNHighDiff{} points
 (95\% bootstrap interval \revAccADCNHighDiffCi). Adjusted for data set
@@ -1108,9 +1110,10 @@ figures cluster in a narrow band whatever the risk.
 
 The picture is different where the task is hard. For tasks that include
 MCI or very mild dementia, low-risk studies report a median of
-\revAccEarlyLowMed\% ($n = \revAccEarlyLowN$), against
+\revAccEarlyLowMed\% ($n = \revAccEarlyLowN$; \revCiteAccEarlyLow), against
 \revAccEarlyHighMed\% for high-risk ($n = \revAccEarlyHighN$) and
-\revAccEarlyUnclearMed\% for unclear studies ($n = \revAccEarlyUnclearN$):
+\revAccEarlyUnclearMed\% for unclear studies ($n = \revAccEarlyUnclearN$;
+\revCiteAccEarlyUnclear):
 a difference of \revAccEarlyHighDiff{} points (\revAccEarlyHighDiffCi).
 Unclear studies look like high-risk ones, not like low-risk ones, which is
 what would be expected if many of them leak without saying so.
@@ -1122,8 +1125,9 @@ report the highest numbers. It does not: without them, the medians are
 \revAccEarlyNoKgHighMed\% (high, $n = \revAccEarlyNoKgHighN$). The second
 is that the groups attempt different tasks. Holding task and data fixed,
 for three-class CN/MCI/AD classification on ADNI, low-risk studies report a
-median of \revAccTriLowMed\% ($n = \revAccTriLowN$) and high-risk studies
-\revAccTriHighMed\% ($n = \revAccTriHighN$), a difference of
+median of \revAccTriLowMed\% ($n = \revAccTriLowN$; \revCiteAccTriLow) and
+high-risk studies \revAccTriHighMed\% ($n = \revAccTriHighN$;
+\revCiteAccTriHigh), a difference of
 \revAccTriHighDiff{} points (\revAccTriHighDiffCi). The groups are too small
 for this interval to exclude zero, but the size of the gap is the same as
 in the wider comparison. The route of leakage matters as well. Among
@@ -1139,7 +1143,7 @@ and \revAccConvImage{} of them split by image; those at high risk leak
 through test-set selection or preprocessing only.
 
 The \revKgStageN{} Kaggle studies that stage dementia on the pre-sliced
-releases report a median of \revKgStageMed\%. On the source data of the
+releases \revCiteKgStage{} report a median of \revKgStageMed\%. On the source data of the
 OASIS-derived release, with a subject-level split, four standard architectures reach
 49--52\% image accuracy in participants aged 60 or over
 \citep{tang2026paper1}. Within 2018--2020 alone, where most low-risk studies
