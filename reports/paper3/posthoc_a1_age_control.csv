@@ -1,0 +1,7 @@
+model,subjects,n_young,n_older,auc,lo,hi
+clip,all,125,166,0.3811,0.3157,0.4506
+clip,Non-Demented,125,85,0.3930,0.3176,0.4684
+biomedclip,all,125,166,0.2784,0.2222,0.3388
+biomedclip,Non-Demented,125,85,0.3064,0.2308,0.3808
+llavamed,all,125,166,0.6094,0.5423,0.6758
+llavamed,Non-Demented,125,85,0.5657,0.4911,0.6433

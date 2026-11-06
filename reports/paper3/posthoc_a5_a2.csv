@@ -1,0 +1,123 @@
+kind,cohort,model,other,value,lo,hi,other_value,diff,diff_lo,diff_hi
+vs_baseline,age60,P resnet18,baseline,0.6589,0.5977,0.7176,0.6823,-0.0235,-0.0948,0.0490
+vs_finetuned,age60,P resnet18,ft densenet121,0.6589,0.5977,0.7176,0.6607,-0.0019,-0.0533,0.0499
+vs_finetuned,age60,P resnet18,ft efficientnet_b0,0.6589,0.5977,0.7176,0.6433,0.0155,-0.0428,0.0753
+vs_finetuned,age60,P resnet18,ft resnet18,0.6589,0.5977,0.7176,0.6438,0.0151,-0.0395,0.0701
+vs_finetuned,age60,P resnet18,ft vit_b_16,0.6589,0.5977,0.7176,0.6419,0.0170,-0.0338,0.0666
+vs_baseline,age60,P vit_b_16,baseline,0.6645,0.6018,0.7210,0.6823,-0.0178,-0.0937,0.0552
+vs_finetuned,age60,P vit_b_16,ft densenet121,0.6645,0.6018,0.7210,0.6607,0.0037,-0.0450,0.0524
+vs_finetuned,age60,P vit_b_16,ft efficientnet_b0,0.6645,0.6018,0.7210,0.6433,0.0211,-0.0359,0.0779
+vs_finetuned,age60,P vit_b_16,ft resnet18,0.6645,0.6018,0.7210,0.6438,0.0207,-0.0345,0.0722
+vs_finetuned,age60,P vit_b_16,ft vit_b_16,0.6645,0.6018,0.7210,0.6419,0.0226,-0.0252,0.0669
+vs_baseline,age60,P clip,baseline,0.6031,0.5397,0.6609,0.6823,-0.0792,-0.1605,0.0014
+vs_finetuned,age60,P clip,ft densenet121,0.6031,0.5397,0.6609,0.6607,-0.0576,-0.1168,-0.0008
+vs_finetuned,age60,P clip,ft efficientnet_b0,0.6031,0.5397,0.6609,0.6433,-0.0402,-0.1045,0.0190
+vs_finetuned,age60,P clip,ft resnet18,0.6031,0.5397,0.6609,0.6438,-0.0407,-0.1015,0.0161
+vs_finetuned,age60,P clip,ft vit_b_16,0.6031,0.5397,0.6609,0.6419,-0.0388,-0.1001,0.0216
+vs_baseline,age60,P biomedclip,baseline,0.6806,0.6186,0.7374,0.6823,-0.0017,-0.0780,0.0719
+vs_finetuned,age60,P biomedclip,ft densenet121,0.6806,0.6186,0.7374,0.6607,0.0199,-0.0261,0.0673
+vs_finetuned,age60,P biomedclip,ft efficientnet_b0,0.6806,0.6186,0.7374,0.6433,0.0373,-0.0142,0.0911
+vs_finetuned,age60,P biomedclip,ft resnet18,0.6806,0.6186,0.7374,0.6438,0.0368,-0.0177,0.0905
+vs_finetuned,age60,P biomedclip,ft vit_b_16,0.6806,0.6186,0.7374,0.6419,0.0388,-0.0121,0.0881
+vs_baseline,age60,P dinov2,baseline,0.6847,0.6242,0.7429,0.6823,0.0024,-0.0710,0.0770
+vs_finetuned,age60,P dinov2,ft densenet121,0.6847,0.6242,0.7429,0.6607,0.0240,-0.0257,0.0754
+vs_finetuned,age60,P dinov2,ft efficientnet_b0,0.6847,0.6242,0.7429,0.6433,0.0414,-0.0128,0.0939
+vs_finetuned,age60,P dinov2,ft resnet18,0.6847,0.6242,0.7429,0.6438,0.0409,-0.0145,0.0969
+vs_finetuned,age60,P dinov2,ft vit_b_16,0.6847,0.6242,0.7429,0.6419,0.0429,-0.0086,0.0941
+vs_baseline,age60,P pixels_56,baseline,0.5222,0.4740,0.5726,0.6823,-0.1601,-0.2308,-0.0892
+vs_finetuned,age60,P pixels_56,ft densenet121,0.5222,0.4740,0.5726,0.6607,-0.1385,-0.1931,-0.0802
+vs_finetuned,age60,P pixels_56,ft efficientnet_b0,0.5222,0.4740,0.5726,0.6433,-0.1211,-0.1741,-0.0646
+vs_finetuned,age60,P pixels_56,ft resnet18,0.5222,0.4740,0.5726,0.6438,-0.1216,-0.1782,-0.0647
+vs_finetuned,age60,P pixels_56,ft vit_b_16,0.5222,0.4740,0.5726,0.6419,-0.1196,-0.1707,-0.0679
+vs_baseline,age60,PB resnet18,baseline,0.6657,0.6012,0.7247,0.6823,-0.0166,-0.0670,0.0374
+vs_baseline,age60,PB vit_b_16,baseline,0.6611,0.6008,0.7165,0.6823,-0.0213,-0.0750,0.0325
+vs_baseline,age60,PB clip,baseline,0.6699,0.6113,0.7232,0.6823,-0.0124,-0.0630,0.0365
+vs_baseline,age60,PB biomedclip,baseline,0.6932,0.6336,0.7461,0.6823,0.0109,-0.0445,0.0639
+vs_baseline,age60,PB dinov2,baseline,0.6784,0.6188,0.7315,0.6823,-0.0039,-0.0599,0.0514
+vs_baseline,age60,PB pixels_56,baseline,0.6538,0.5949,0.7100,0.6823,-0.0285,-0.0657,0.0080
+value,age60,baseline,,0.6823,0.6181,0.7385,,,,
+value,age60,ft densenet121,,0.6607,0.6086,0.7080,,,,
+value,age60,ft efficientnet_b0,,0.6433,0.5951,0.6910,,,,
+value,age60,ft resnet18,,0.6438,0.5985,0.6898,,,,
+value,age60,ft vit_b_16,,0.6419,0.5885,0.6929,,,,
+a2,age60,R resnet18,S resnet18|binary auc,0.9624,0.9348,0.9826,0.7043,0.2581,0.1983,0.3165
+a2,age60,L resnet18,R resnet18|binary auc,0.9864,0.9716,0.9959,0.9624,0.0239,0.0107,0.0402
+a2,age60,R resnet18,S resnet18|3class balanced_acc,0.9177,0.8831,0.9483,0.4928,0.4249,0.3584,0.4942
+a2,age60,L resnet18,R resnet18|3class balanced_acc,0.9652,0.9367,0.9874,0.9177,0.0475,0.0260,0.0720
+a2,age60,R vit_b_16,S vit_b_16|binary auc,0.9796,0.9624,0.9922,0.6818,0.2978,0.2328,0.3638
+a2,age60,L vit_b_16,R vit_b_16|binary auc,0.9963,0.9900,0.9997,0.9796,0.0168,0.0066,0.0306
+a2,age60,R vit_b_16,S vit_b_16|3class balanced_acc,0.9392,0.9079,0.9659,0.4904,0.4488,0.3862,0.5111
+a2,age60,L vit_b_16,R vit_b_16|3class balanced_acc,0.9807,0.9590,0.9963,0.9392,0.0414,0.0221,0.0650
+a2,age60,R clip,S clip|binary auc,0.9015,0.8540,0.9434,0.6649,0.2366,0.1835,0.2930
+a2,age60,L clip,R clip|binary auc,0.9469,0.9121,0.9744,0.9015,0.0454,0.0290,0.0631
+a2,age60,R clip,S clip|3class balanced_acc,0.8321,0.7814,0.8772,0.4866,0.3456,0.2776,0.4148
+a2,age60,L clip,R clip|3class balanced_acc,0.9043,0.8655,0.9410,0.8321,0.0722,0.0398,0.1091
+a2,age60,R biomedclip,S biomedclip|binary auc,0.8746,0.8192,0.9245,0.6695,0.2051,0.1653,0.2444
+a2,age60,L biomedclip,R biomedclip|binary auc,0.9137,0.8678,0.9534,0.8746,0.0391,0.0266,0.0525
+a2,age60,R biomedclip,S biomedclip|3class balanced_acc,0.8083,0.7459,0.8635,0.5075,0.3008,0.2376,0.3660
+a2,age60,L biomedclip,R biomedclip|3class balanced_acc,0.8694,0.8107,0.9180,0.8083,0.0611,0.0322,0.0986
+a2,age60,R dinov2,S dinov2|binary auc,0.9906,0.9806,0.9975,0.6810,0.3097,0.2392,0.3832
+a2,age60,L dinov2,R dinov2|binary auc,0.9995,0.9979,1.0000,0.9906,0.0088,0.0025,0.0184
+a2,age60,R dinov2,S dinov2|3class balanced_acc,0.9560,0.9293,0.9786,0.5405,0.4155,0.3377,0.4892
+a2,age60,L dinov2,R dinov2|3class balanced_acc,0.9903,0.9752,1.0000,0.9560,0.0343,0.0144,0.0579
+vs_baseline,full,P resnet18,baseline,0.8325,0.7965,0.8678,0.8690,-0.0365,-0.0711,-0.0028
+vs_finetuned,full,P resnet18,ft densenet121,0.8325,0.7965,0.8678,0.7962,0.0363,0.0032,0.0704
+vs_finetuned,full,P resnet18,ft efficientnet_b0,0.8325,0.7965,0.8678,0.8320,0.0005,-0.0315,0.0322
+vs_finetuned,full,P resnet18,ft resnet18,0.8325,0.7965,0.8678,0.8142,0.0183,-0.0099,0.0469
+vs_finetuned,full,P resnet18,ft vit_b_16,0.8325,0.7965,0.8678,0.8577,-0.0251,-0.0486,-0.0009
+vs_baseline,full,P vit_b_16,baseline,0.8393,0.8011,0.8761,0.8690,-0.0297,-0.0680,0.0092
+vs_finetuned,full,P vit_b_16,ft densenet121,0.8393,0.8011,0.8761,0.7962,0.0431,0.0133,0.0741
+vs_finetuned,full,P vit_b_16,ft efficientnet_b0,0.8393,0.8011,0.8761,0.8320,0.0074,-0.0269,0.0421
+vs_finetuned,full,P vit_b_16,ft resnet18,0.8393,0.8011,0.8761,0.8142,0.0251,-0.0026,0.0549
+vs_finetuned,full,P vit_b_16,ft vit_b_16,0.8393,0.8011,0.8761,0.8577,-0.0183,-0.0440,0.0059
+vs_baseline,full,P clip,baseline,0.8185,0.7825,0.8521,0.8690,-0.0505,-0.0885,-0.0128
+vs_finetuned,full,P clip,ft densenet121,0.8185,0.7825,0.8521,0.7962,0.0223,-0.0183,0.0599
+vs_finetuned,full,P clip,ft efficientnet_b0,0.8185,0.7825,0.8521,0.8320,-0.0135,-0.0487,0.0240
+vs_finetuned,full,P clip,ft resnet18,0.8185,0.7825,0.8521,0.8142,0.0043,-0.0333,0.0402
+vs_finetuned,full,P clip,ft vit_b_16,0.8185,0.7825,0.8521,0.8577,-0.0392,-0.0697,-0.0071
+vs_baseline,full,P biomedclip,baseline,0.8549,0.8183,0.8894,0.8690,-0.0141,-0.0509,0.0229
+vs_finetuned,full,P biomedclip,ft densenet121,0.8549,0.8183,0.8894,0.7962,0.0587,0.0260,0.0922
+vs_finetuned,full,P biomedclip,ft efficientnet_b0,0.8549,0.8183,0.8894,0.8320,0.0229,-0.0086,0.0543
+vs_finetuned,full,P biomedclip,ft resnet18,0.8549,0.8183,0.8894,0.8142,0.0406,0.0110,0.0720
+vs_finetuned,full,P biomedclip,ft vit_b_16,0.8549,0.8183,0.8894,0.8577,-0.0028,-0.0302,0.0256
+vs_baseline,full,P dinov2,baseline,0.8585,0.8232,0.8912,0.8690,-0.0105,-0.0456,0.0256
+vs_finetuned,full,P dinov2,ft densenet121,0.8585,0.8232,0.8912,0.7962,0.0623,0.0308,0.0928
+vs_finetuned,full,P dinov2,ft efficientnet_b0,0.8585,0.8232,0.8912,0.8320,0.0265,-0.0042,0.0599
+vs_finetuned,full,P dinov2,ft resnet18,0.8585,0.8232,0.8912,0.8142,0.0442,0.0169,0.0739
+vs_finetuned,full,P dinov2,ft vit_b_16,0.8585,0.8232,0.8912,0.8577,0.0008,-0.0229,0.0247
+vs_baseline,full,P pixels_56,baseline,0.7094,0.6664,0.7539,0.8690,-0.1596,-0.2024,-0.1176
+vs_finetuned,full,P pixels_56,ft densenet121,0.7094,0.6664,0.7539,0.7962,-0.0868,-0.1323,-0.0431
+vs_finetuned,full,P pixels_56,ft efficientnet_b0,0.7094,0.6664,0.7539,0.8320,-0.1226,-0.1630,-0.0834
+vs_finetuned,full,P pixels_56,ft resnet18,0.7094,0.6664,0.7539,0.8142,-0.1049,-0.1446,-0.0655
+vs_finetuned,full,P pixels_56,ft vit_b_16,0.7094,0.6664,0.7539,0.8577,-0.1483,-0.1852,-0.1104
+vs_baseline,full,PB resnet18,baseline,0.8377,0.8050,0.8704,0.8690,-0.0313,-0.0578,-0.0057
+vs_baseline,full,PB vit_b_16,baseline,0.8390,0.8049,0.8733,0.8690,-0.0300,-0.0565,-0.0032
+vs_baseline,full,PB clip,baseline,0.8556,0.8231,0.8860,0.8690,-0.0134,-0.0360,0.0080
+vs_baseline,full,PB biomedclip,baseline,0.8438,0.8100,0.8759,0.8690,-0.0252,-0.0551,0.0045
+vs_baseline,full,PB dinov2,baseline,0.8509,0.8157,0.8840,0.8690,-0.0181,-0.0502,0.0111
+vs_baseline,full,PB pixels_56,baseline,0.8450,0.8102,0.8789,0.8690,-0.0240,-0.0508,0.0032
+value,full,baseline,,0.8690,0.8389,0.8976,,,,
+value,full,ft densenet121,,0.7962,0.7586,0.8343,,,,
+value,full,ft efficientnet_b0,,0.8320,0.7959,0.8653,,,,
+value,full,ft resnet18,,0.8142,0.7805,0.8472,,,,
+value,full,ft vit_b_16,,0.8577,0.8285,0.8862,,,,
+a2,full,R resnet18,S resnet18|binary auc,0.9675,0.9500,0.9819,0.8982,0.0692,0.0498,0.0908
+a2,full,L resnet18,R resnet18|binary auc,0.9776,0.9635,0.9890,0.9675,0.0101,0.0064,0.0145
+a2,full,R resnet18,S resnet18|3class balanced_acc,0.9237,0.8973,0.9479,0.6513,0.2724,0.1978,0.3433
+a2,full,L resnet18,R resnet18|3class balanced_acc,0.9358,0.9116,0.9561,0.9237,0.0121,0.0032,0.0228
+a2,full,R vit_b_16,S vit_b_16|binary auc,0.9823,0.9699,0.9917,0.8977,0.0847,0.0617,0.1101
+a2,full,L vit_b_16,R vit_b_16|binary auc,0.9913,0.9837,0.9969,0.9823,0.0090,0.0047,0.0144
+a2,full,R vit_b_16,S vit_b_16|3class balanced_acc,0.9477,0.9276,0.9650,0.6197,0.3280,0.2561,0.3937
+a2,full,L vit_b_16,R vit_b_16|3class balanced_acc,0.9672,0.9543,0.9788,0.9477,0.0195,0.0068,0.0360
+a2,full,R clip,S clip|binary auc,0.9461,0.9242,0.9651,0.8854,0.0607,0.0450,0.0781
+a2,full,L clip,R clip|binary auc,0.9591,0.9402,0.9752,0.9461,0.0130,0.0088,0.0175
+a2,full,R clip,S clip|3class balanced_acc,0.8933,0.8585,0.9237,0.5925,0.3008,0.2340,0.3651
+a2,full,L clip,R clip|3class balanced_acc,0.9354,0.9161,0.9534,0.8933,0.0420,0.0189,0.0702
+a2,full,R biomedclip,S biomedclip|binary auc,0.9394,0.9155,0.9612,0.8936,0.0458,0.0332,0.0597
+a2,full,L biomedclip,R biomedclip|binary auc,0.9492,0.9272,0.9686,0.9394,0.0099,0.0066,0.0137
+a2,full,R biomedclip,S biomedclip|3class balanced_acc,0.8595,0.8063,0.9053,0.6387,0.2209,0.1603,0.2814
+a2,full,L biomedclip,R biomedclip|3class balanced_acc,0.8892,0.8420,0.9258,0.8595,0.0296,0.0040,0.0634
+a2,full,R dinov2,S dinov2|binary auc,0.9876,0.9784,0.9943,0.8961,0.0915,0.0667,0.1182
+a2,full,L dinov2,R dinov2|binary auc,0.9957,0.9911,0.9989,0.9876,0.0081,0.0043,0.0134
+a2,full,R dinov2,S dinov2|3class balanced_acc,0.9540,0.9383,0.9685,0.6619,0.2921,0.2181,0.3651
+a2,full,L dinov2,R dinov2|3class balanced_acc,0.9662,0.9537,0.9779,0.9540,0.0122,0.0040,0.0222

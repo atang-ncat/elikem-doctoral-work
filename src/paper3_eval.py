@@ -27,7 +27,7 @@ from probes import ENCODERS, OUT as RUNS3
 from subjects import ROOT
 
 REP = ROOT / "reports" / "paper3"
-CONDS = ["P", "PB", "S", "L", "Z", "ZL"]
+CONDS = ["P", "PB", "S", "L", "R", "Z", "ZL"]  # R: post hoc A2
 CLS = {"3class": CLASSES_3, "binary": CLASSES_2}
 
 
@@ -97,7 +97,7 @@ def main():
         base_p = {t: [b.to_numpy() for b in base[t]] for t in B.TASKS}
         ft = {m: as_tasks(model_per_repeat(cohort, m, idx), subj) for m in FINETUNED}
         for cond in CONDS:
-            for enc in ENCODERS + ["llavamed"]:
+            for enc in ENCODERS + ["pixels_56", "llavamed"]:  # pixels_56: post hoc A3
                 reps = load_cond(cond, cohort, enc)
                 if reps is None:
                     continue

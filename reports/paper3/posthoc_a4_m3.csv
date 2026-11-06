@@ -1,0 +1,37 @@
+encoder,cohort,target,n,r2,r2_sd
+resnet18,full,nWBV,266,0.8487,0.0063
+resnet18,full,nWBV | age,266,0.2769,0.0120
+resnet18,full,eTIV,266,0.6073,0.0249
+resnet18,age60,nWBV,85,0.5718,0.0296
+resnet18,age60,nWBV | age,85,0.2679,0.0543
+resnet18,age60,eTIV,85,0.5714,0.0332
+vit_b_16,full,nWBV,266,0.8672,0.0045
+vit_b_16,full,nWBV | age,266,0.3214,0.0271
+vit_b_16,full,eTIV,266,0.5545,0.0099
+vit_b_16,age60,nWBV,85,0.6245,0.0204
+vit_b_16,age60,nWBV | age,85,0.2886,0.0411
+vit_b_16,age60,eTIV,85,0.2931,0.0457
+clip,full,nWBV,266,0.8540,0.0095
+clip,full,nWBV | age,266,0.2677,0.0159
+clip,full,eTIV,266,0.5645,0.0129
+clip,age60,nWBV,85,0.5114,0.0552
+clip,age60,nWBV | age,85,0.2637,0.0270
+clip,age60,eTIV,85,0.4943,0.0662
+biomedclip,full,nWBV,266,0.8462,0.0081
+biomedclip,full,nWBV | age,266,0.2512,0.0066
+biomedclip,full,eTIV,266,0.5253,0.0181
+biomedclip,age60,nWBV,85,0.6060,0.0523
+biomedclip,age60,nWBV | age,85,0.2442,0.0531
+biomedclip,age60,eTIV,85,0.1575,0.0784
+dinov2,full,nWBV,266,0.8771,0.0047
+dinov2,full,nWBV | age,266,0.3652,0.0295
+dinov2,full,eTIV,266,0.6685,0.0195
+dinov2,age60,nWBV,85,0.6175,0.0189
+dinov2,age60,nWBV | age,85,0.2656,0.0659
+dinov2,age60,eTIV,85,0.4996,0.0591
+pixels_56,full,nWBV,266,-4.0749,7.8593
+pixels_56,full,nWBV | age,266,-2.8261,4.5376
+pixels_56,full,eTIV,266,-4.3533,6.6389
+pixels_56,age60,nWBV,85,0.1652,0.0260
+pixels_56,age60,nWBV | age,85,0.0111,0.0623
+pixels_56,age60,eTIV,85,-0.0424,0.2903
