@@ -247,7 +247,7 @@ improvements. Reporting guidelines address these issues: TRIPOD+AI
 splitting and external validation be described, and PROBAST
 \citep{wolff2019probast} rates the risk of bias of prediction-model
 studies. Our extraction items map onto the analysis and evaluation items of
-TRIPOD+AI (Appendix~\ref{app:tripod}).
+TRIPOD+AI (Supplementary Table~S5).
 
 % ===========================================================================
 \section{Methodology}
@@ -425,7 +425,7 @@ eligible at full text; records after that position were not screened.}
 
 \subsection{Data Extraction and Synthesis}
 
-From each included study (listed in Appendix~\ref{app:included}) we extracted the items in
+From each included study (listed in Supplementary Table~S1) we extracted the items in
 Table~\ref{tab:items} from the paper, its supplement and any linked code,
 following a guide that defines every value and was piloted on 10 papers
 before it was frozen. A value is judged from what the paper reports;
@@ -433,7 +433,7 @@ authors were not contacted, and ``not reported'' is a value. For each
 study, a large language model proposed values with the passage they rest
 on, and the reviewer checked every value against the paper; only the
 reviewer's values are used. The proposals were kept unchanged, so the
-reviewer's corrections can be counted (Appendix~\ref{app:verification}).
+reviewer's corrections can be counted (Supplementary Table~S2).
 The studies were verified in order of how likely their rating was to
 change (low risk first, then unclear, then studies on a list of doubtful
 values), so the counts so far overstate the final correction rate: in the
@@ -474,7 +474,8 @@ protocol (excluding conference papers, excluding Kaggle-based studies,
 treating unclear risk as high); two were added after extraction and are
 marked as such (not counting inferred test-set selection, and rating each
 study on its paper alone, without evidence from released code). Ratings that rest on a judgement call are listed in
-Appendix~\ref{app:borderline}.
+Supplementary Table~S4. The PRISMA 2020 and PRISMA-S checklists are
+Supplementary Tables~S6 and~S7.
 
 \begin{table}[H]
 \centering
@@ -1483,6 +1484,57 @@ these items, which TRIPOD+AI \citep{collins2024tripodai} already requires.
 For data set curators: ship pre-sliced releases with participant
 identifiers in a column and a default subject-level split.
 
+\subsection{Open Gaps}
+
+The review measures how studies are evaluated and reported; several
+questions it raises cannot be answered from the papers themselves.
+
+\paragraph{How much leakage inflates published results.} The gap between
+high- and low-risk studies on early-stage tasks is an association across
+different studies, data sets and models, not a measured inflation. The size
+of the inflation can only be measured by re-evaluating the same models
+under a subject-level split, as \citet{yagis2021leakage} and
+\citet{tang2026paper1} did for a few architectures and data sets. A
+re-evaluation of a random sample of published models, with their own code,
+would turn the association into an estimate.
+
+\paragraph{Splits by scan and by visit.} Splitting by scan or by visit
+keeps a person's slices of one acquisition together but lets their other
+scans cross the split. Such splits were rarely reported here
+(\revScanA\% and \revScanB\% of studies), and how much they leak has,
+to our knowledge, not been measured; the risk rule rates them unclear rather than high for that
+reason. Repeat scans of one session are near-identical, so they may leak
+almost as much as an image split, but this has to be measured.
+
+\paragraph{What the unclear studies did.} Nearly a third of the
+eligible literature (\revUnclearP\%) cannot be classified from what it reports.
+Whether these studies split correctly is unknown, and only their split
+files or the authors can settle it. A follow-up that requests split files
+from a random sample of them would show whether ``unclear'' behaves like
+low or like high risk; the accuracies reported in Section~\ref{sec:accuracy}
+suggest the latter.
+
+\paragraph{Honest early-stage accuracy.} Few studies are at low risk, and
+fewer still report an early-stage class, so how well MCI or very mild
+dementia can be told apart from normal ageing on structural MRI is still
+estimated from a handful of studies and benchmark papers. Low-risk studies
+of early-stage tasks, ideally on more than one data set, are what the
+field lacks most.
+
+\paragraph{Generalisation beyond the training data.} External validation
+was too rare (\revExternalAll{} of 100 studies) to test whether models
+from high-risk studies fail more often on new data than models from
+low-risk studies. That comparison would show directly whether leakage
+matters for clinical use, not only for the reported numbers.
+
+\paragraph{What changes practice.} The high-risk share did not fall, and
+split files and non-imaging baselines stayed rare between the periods,
+although the leakage warnings, TRIPOD+AI and journal code policies
+appeared in between. Whether mandatory split files, data-set releases with
+a default subject-level split, or reviewer checklists change what is
+reported is untested; a before-and-after comparison around a journal's
+policy change would answer it.
+
 \subsection{Limitations}
 
 The review has eight main limitations. First, screening, full-text
@@ -1496,7 +1548,7 @@ Third, \flowTNotRetrieved{} of the \flowTSought{} full texts sought could
 not be obtained. They are mostly conference papers in book series
 (\revNrAConf{} of \revNrAN{} in 2018--2020 against \revRtAConfPct\% of
 retrieved records; \revNrASpringer{} from Springer;
-Appendix~\ref{app:verification}), so conference papers are
+Supplementary Table~S3), so conference papers are
 under-represented in 2018--2020. In the sample, conference papers and
 journal articles are at high risk equally often (\revHighConfPctW\% and
 \revHighJournalPctW\%, weighted). This is only an approximate check, since
@@ -1561,233 +1613,6 @@ A large language model (Claude, Anthropic) proposed full-text eligibility
 decisions and extraction values with supporting passages, which the
 reviewer verified individually, and assisted with code and drafting. All decisions and the
 final text are the authors' responsibility.
-
-\appendix
-\section{Included Studies}
-\label{app:included}
-
-The 100 studies of the review in sample order (S001--S050: 2018--2020;
-S051--S100: 2021--2026) with the items behind their leakage-risk rating.
-Split: subject, scan, image or unclear. Check: how a subject split is shown
-(stated, counts or procedure, code; not verif.\ = no unit stated or
-contradicted). Other: leakage routes reported as present (a visits not
-grouped, b augmentation or oversampling before the split, c preprocessing
-fitted on all data, d model selection on the test set).
-
-{\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{l l c p{2.4cm} l p{1.9cm} l l c l}
-\toprule
-\emph{ID} & \emph{Ref.} & \emph{Year} & \emph{Data} & \emph{Input} & \emph{Primary task} & \emph{Split} & \emph{Check} & \emph{Other} & \emph{Risk} \\
-\midrule
-\endhead
-\tabrows{tab_included}
-\bottomrule
-\end{longtable}
-}
-
-\section{Verification of the Proposals and Retrieval}
-\label{app:verification}
-
-Table~\ref{tab:corrections} counts, for the \revCorrStudies{} studies verified
-so far, how many proposed values the reviewer corrected, by item (a study
-counts once per item, however many of the item's fields changed; E5 and
-E15 include filled-in counts and headline values). Table~\ref{tab:notretrieved}
-compares the full texts that could not be obtained with those that could,
-for the records screened in each period.
-
-\begin{table}[H]
-\centering
-\footnotesize
-\caption{Reviewer corrections of the proposed extraction values, by item.}
-\label{tab:corrections}
-\begin{tabular}{l l c c}
-\toprule
-\emph{Item} & \emph{Name} & \emph{Studies corrected} & \emph{\% of verified} \\
-\midrule
-\tabrows{tab_corrections}
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[H]
-\centering
-\footnotesize
-\caption{Full texts not retrieved and retrieved, by period: number, conference
-papers, Springer records (DOI prefix 10.1007) and median publication year.}
-\label{tab:notretrieved}
-\begin{tabular}{l c c c c}
-\toprule
-& \emph{Records} & \emph{Conference} & \emph{Springer} & \emph{Median year} \\
-\midrule
-\tabrows{tab_notretrieved}
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Borderline Ratings}
-\label{app:borderline}
-
-Table~\ref{tab:borderline} lists the \revBorderlineN{} studies whose rating
-rests on a judgement call that another reviewer could make differently
-(protocol \S7.2). The first group is the inferred test-set selection
-excluded in the sensitivity analysis of Table~\ref{tab:sensitivity}.
-
-\begin{footnotesize}
-\begin{longtable}{p{1.9cm} p{1.1cm} p{3.1cm} p{8.0cm}}
-\caption{Borderline ratings: the study, its rating, the call that decided
-it and the reason.}\label{tab:borderline}\\
-\toprule
-\emph{Study} & \emph{Rating} & \emph{Call} & \emph{Reason} \\
-\midrule
-\endfirsthead
-\toprule
-\emph{Study} & \emph{Rating} & \emph{Call} & \emph{Reason} \\
-\midrule
-\endhead
-\tabrows{tab_borderline}
-\bottomrule
-\end{longtable}
-\end{footnotesize}
-
-
-\section{Extraction Items and TRIPOD+AI}
-\label{app:tripod}
-
-Table~\ref{tab:tripod} maps each extraction item to the TRIPOD+AI items
-\citep{collins2024tripodai} (checklist version of 11 January 2024) that
-already ask authors to report it. Every item that decides the leakage
-rating corresponds to an existing reporting requirement.
-
-\begin{table}[H]
-\centering
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\caption{Extraction items and the TRIPOD+AI items that require the same information.}
-\label{tab:tripod}
-\begin{tabular}{p{0.7cm} p{3.2cm} p{1.6cm} p{8.6cm}}
-\toprule
-\emph{Item} & \emph{Name} & \emph{TRIPOD+AI} & \emph{What TRIPOD+AI asks for} \\
-\midrule
-E2 & Data sets & 5a, 16 & sources of data, separately for development and evaluation; differences between them \\
-E3 & Input & 7, 9b & data pre-processing; definition of the predictors \\
-E4 & Task & 8a & definition of the outcome being predicted \\
-E5 & Sample size & 10, 20b, 21 & study size; characteristics and sample size; participants and events in each analysis \\
-E6 & Architecture & 12c & type of model and all model-building steps \\
-E7 & Evaluation design & 12a, 12c & how the data were used and partitioned; method for internal validation \\
-E8 & Split unit & 12a, 21 & whether and how the data were partitioned; number of participants in each analysis \\
-E9 & Split verifiability & 21, 18e, 18f & participants in each analysis; availability of data and analytical code \\
-E10a & Visits not grouped & 12a & partitioning of the data \\
-E10b & Augmentation before split & 7, 12a, 13 & pre-processing; partitioning; class-imbalance methods \\
-E10c & Fitted on all data & 7, 12b & pre-processing; rescaling and standardisation of predictors \\
-E10d & Selection on test set & 12c, 21 & hyperparameter tuning and internal validation; data used for development, tuning and evaluation \\
-E11 & Early-stage reporting & 23a & performance, including for key subgroups \\
-E12 & Metrics & 12e, 23a & performance measures; estimates with confidence intervals \\
-E13 & Baselines & 12e & comparison of multiple models \\
-E14 & External validation & 5a, 16, 23a & evaluation data sources; differences between development and evaluation data \\
-E15 & Headline result & 23a & model performance estimates \\
-E16 & Availability & 18e, 18f, 22 & data and code sharing; the full prediction model \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Reporting Checklists}
-\label{app:checklists}
-
-Tables~\ref{tab:prisma} and~\ref{tab:prismas} give, for each item of PRISMA
-2020 \citep{page2021prisma} and PRISMA-S \citep{rethlefsen2021prismas},
-where it is reported. Items on effect measures, reporting bias and
-certainty of evidence are written for meta-analyses of interventions; this
-review estimates proportions and associations and does not pool effects,
-so they are answered by the reason they do not apply.
-
-\begin{footnotesize}
-\begin{longtable}{p{0.8cm} p{3.6cm} p{9.6cm}}
-\caption{PRISMA 2020 checklist.}\label{tab:prisma}\\
-\toprule
-\emph{Item} & \emph{Topic} & \emph{Where reported} \\
-\midrule
-\endfirsthead
-\toprule
-\emph{Item} & \emph{Topic} & \emph{Where reported} \\
-\midrule
-\endhead
-1 & Title & Title \\
-2 & Abstract & Abstract \\
-3 & Rationale & Sections~\ref{sec:intro} and~\ref{sec:related} \\
-4 & Objectives & Section~\ref{sec:intro} (research questions) \\
-5 & Eligibility criteria & Section~\ref{sec:methods}, Eligibility Criteria; groupings for synthesis in Data Extraction and Synthesis \\
-6 & Information sources & Section~\ref{sec:methods}, Search (databases and date, 2026-11-03) \\
-7 & Search strategy & Table~\ref{tab:strings} \\
-8 & Selection process & Section~\ref{sec:methods}, Sampling and Selection; single reviewer with calibration (Search validation and calibration); LLM proposals verified by the reviewer \\
-9 & Data collection process & Section~\ref{sec:methods}, Data Extraction and Synthesis; Appendix~\ref{app:verification} \\
-10a & Data items: outcomes & Table~\ref{tab:items} (E8--E10, E15, E17) \\
-10b & Data items: other variables & Table~\ref{tab:items}; ``not reported'' is a value \\
-11 & Risk of bias assessment & Section~\ref{sec:splitting} (leakage-risk rule, E17); borderline ratings in Appendix~\ref{app:borderline} \\
-12 & Effect measures & Section~\ref{sec:methods}, Data Extraction and Synthesis (proportions, differences in percentage points, differences in median accuracy) \\
-13a & Eligibility for each synthesis & Section~\ref{sec:methods}, Data Extraction and Synthesis; Section~\ref{sec:accuracy} (task groups) \\
-13b & Data preparation & Section~\ref{sec:methods}, Data Extraction and Synthesis; derived files (subject counts, paper-only rating) in the repository \\
-13c & Tabulation and display & Tables and figures of Sections~\ref{sec:overview}--\ref{sec:time}; Appendix~\ref{app:included} \\
-13d & Synthesis methods & Section~\ref{sec:methods}, Data Extraction and Synthesis (no meta-analysis, with reason) \\
-13e & Heterogeneity & Section~\ref{sec:methods} (regression adjusted for data set family, input and period); Section~\ref{sec:accuracy} \\
-13f & Sensitivity analyses & Section~\ref{sec:methods}; Table~\ref{tab:sensitivity} \\
-14 & Reporting bias assessment & Not applicable: no effects are pooled; retrieval bias assessed instead (Table~\ref{tab:notretrieved}) \\
-15 & Certainty assessment & Not applicable (no intervention effect); uncertainty given by confidence intervals throughout \\
-16a & Study selection & Figure~\ref{fig:prisma} \\
-16b & Excluded studies & Full-text exclusions with reasons in the repository (\texttt{search/labels/fulltext\_*.csv}) \\
-17 & Study characteristics & Table~\ref{tab:characteristics}; Appendix~\ref{app:included} \\
-18 & Risk of bias in studies & Appendix~\ref{app:included} (rating of every study); Figure~\ref{fig:upset} \\
-19 & Results of individual studies & Appendix~\ref{app:included}; Figure~\ref{fig:accuracy} \\
-20a & Characteristics of syntheses & Sections~\ref{sec:overview} and~\ref{sec:splitting} \\
-20b & Results of syntheses & Sections~\ref{sec:splitting}--\ref{sec:time} \\
-20c & Causes of heterogeneity & Section~\ref{sec:accuracy} \\
-20d & Sensitivity analyses & Table~\ref{tab:sensitivity} \\
-21 & Reporting biases & Not applicable (see item 14); Table~\ref{tab:notretrieved} \\
-22 & Certainty of evidence & Not applicable (see item 15) \\
-23a & Interpretation & Section~\ref{sec:discussion} \\
-23b & Limitations of the evidence & Section~\ref{sec:discussion}, Limitations \\
-23c & Limitations of the review & Section~\ref{sec:discussion}, Limitations \\
-23d & Implications & Section~\ref{sec:discussion}, Recommendations; Section~\ref{sec:conclusion} \\
-24a & Registration & Not registered; the frozen protocol is a tagged commit (\texttt{prereg-paper2}), Section~\ref{sec:methods} \\
-24b & Protocol & Project repository (\texttt{papers/02-evaluation-review/protocol.md}) \\
-24c & Amendments & Dated in the protocol; post hoc analyses marked in Section~\ref{sec:methods} \\
-25 & Support & Funding and Competing Interests \\
-26 & Competing interests & Funding and Competing Interests \\
-27 & Availability of data, code and materials & Data and Code Availability \\
-\bottomrule
-\end{longtable}
-\end{footnotesize}
-
-\begin{footnotesize}
-\begin{longtable}{p{0.8cm} p{3.6cm} p{9.6cm}}
-\caption{PRISMA-S checklist.}\label{tab:prismas}\\
-\toprule
-\emph{Item} & \emph{Topic} & \emph{Where reported} \\
-\midrule
-\endfirsthead
-\toprule
-\emph{Item} & \emph{Topic} & \emph{Where reported} \\
-\midrule
-\endhead
-1 & Database name & Section~\ref{sec:methods}, Search: Scopus, Web of Science Core Collection, IEEE Xplore, each on its own platform \\
-2 & Multi-database searching & Not used: each database was searched separately \\
-3 & Study registries & None searched (prediction-model studies are rarely registered) \\
-4 & Online resources and browsing & None \\
-5 & Citation searching & Not done: the review samples the eligible literature at random, so studies found by other routes could not enter the sample \\
-6 & Contacts & Authors were not contacted (Section~\ref{sec:methods}) \\
-7 & Other methods & Supplementary data set-name searches (Table~\ref{tab:strings}); search validation on 24 known papers \\
-8 & Full search strategies & Table~\ref{tab:strings}, as executed \\
-9 & Limits and restrictions & Table~\ref{tab:strings} caption: 2018 onwards, journal articles and conference papers, English; IEEE Xplore export limited to the top 1,500 by relevance \\
-10 & Search filters & No published filters used \\
-11 & Prior work & Strings developed for this review; validated against known papers \\
-12 & Updates & No update; single search date \\
-13 & Dates of searches & 2026-11-03 for all databases \\
-14 & Peer review & \todo{search peer review: none, or by whom?} \\
-15 & Total records & Table~\ref{tab:searchlog} \\
-16 & Deduplication & Section~\ref{sec:methods}, Search (DOI match, or normalised title and year within one), done in the project's own code \\
-\bottomrule
-\end{longtable}
-\end{footnotesize}
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs,included}
