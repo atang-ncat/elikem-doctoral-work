@@ -1501,7 +1501,7 @@ would turn the association into an estimate.
 \paragraph{Splits by scan and by visit.} Splitting by scan or by visit
 keeps a person's slices of one acquisition together but lets their other
 scans cross the split. Such splits were rarely reported here
-(\revScanA\% and \revScanB\% of studies), and how much they leak has,
+(\revScanA\% of studies in 2018--2020 and \revScanB\% in 2021--2026), and how much they leak has,
 to our knowledge, not been measured; the risk rule rates them unclear rather than high for that
 reason. Repeat scans of one session are near-identical, so they may leak
 almost as much as an image split, but this has to be measured.
@@ -1511,13 +1511,18 @@ eligible literature (\revUnclearP\%) cannot be classified from what it reports.
 Whether these studies split correctly is unknown, and only their split
 files or the authors can settle it. A follow-up that requests split files
 from a random sample of them would show whether ``unclear'' behaves like
-low or like high risk; the accuracies reported in Section~\ref{sec:accuracy}
-suggest the latter.
+low or like high risk. Their reported accuracies point to high: on
+early-stage tasks the unclear studies report a median of
+\revAccEarlyUnclearMed\% ($n = \revAccEarlyUnclearN$), close to the
+high-risk \revAccEarlyHighMed\% and far from the low-risk
+\revAccEarlyLowMed\% (Section~\ref{sec:accuracy}).
 
-\paragraph{Honest early-stage accuracy.} Few studies are at low risk, and
-fewer still report an early-stage class, so how well MCI or very mild
-dementia can be told apart from normal ageing on structural MRI is still
-estimated from a handful of studies and benchmark papers. Low-risk studies
+\paragraph{Honest early-stage accuracy.} Only \revAccEarlyLowN{} studies in
+the sample are at low risk and report an accuracy on a task with an
+early-stage class, so how well MCI or very mild dementia can be told apart
+from normal ageing on structural MRI still rests on a handful of studies
+and on benchmark evaluations
+\citep{bron2015caddementia,samper2018reproducible,wen2020reproducible}. Low-risk studies
 of early-stage tasks, ideally on more than one data set, are what the
 field lacks most.
 
@@ -1528,9 +1533,9 @@ low-risk studies. That comparison would show directly whether leakage
 matters for clinical use, not only for the reported numbers.
 
 \paragraph{What changes practice.} The high-risk share did not fall, and
-split files and non-imaging baselines stayed rare between the periods,
-although the leakage warnings, TRIPOD+AI and journal code policies
-appeared in between. Whether mandatory split files, data-set releases with
+split files and non-imaging baselines stayed rare, although the leakage
+warnings of 2019--2021 preceded the later period and TRIPOD+AI (2024) and
+journal code policies appeared during it. Whether mandatory split files, data-set releases with
 a default subject-level split, or reviewer checklists change what is
 reported is untested; a before-and-after comparison around a journal's
 policy change would answer it.
