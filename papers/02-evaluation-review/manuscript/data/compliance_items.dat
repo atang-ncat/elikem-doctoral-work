@@ -1,0 +1,6 @@
+y label A B
+0 {Split by subject with subject counts} 30.0 16.0
+1 {Separate validation set} 30.0 42.0
+2 {Preprocessing fitted on training data} 6.0 6.0
+3 {Split files released} 2.0 2.0
+4 {Non-imaging baseline} 6.0 6.0

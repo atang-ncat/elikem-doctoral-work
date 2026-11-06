@@ -2,5 +2,5 @@ study_id,E9_paper,E10c_paper,reason
 S013,method-or-counts,,Table 1 gives subjects per split (p3); code link not needed
 S018,stated-only,,paper states one pair per patient and folds without subject counts; the per-fold subject IDs are only in the released files
 S064,stated-only,nr,paper states one first-visit scan per individual (4.3.1) without counts per fold; whole-cohort imputation and normalisation are only in the code
-S067,method-or-counts,,one baseline scan per participant (p3) and a described random 90/10 participant split (p5)
-S085,stated-only,nr,one scan per subject and a stratified 70/15/15 split stated (p6-7); preprocessing on all rows is shown by the code only
+S067,stated-only,,"one baseline scan per participant (p3) and a random 90/10 split of the AD and CN groups (p5), given as percentages without subjects per set; stated-only as in S063 (totals plus percentages or k stay stated-only)"
+S085,stated-only,nr,"one scan per subject and a stratified 70/15/15 split stated (p6-7), without subjects per set; E10c nr: the text describes normalisation before the split, but order of description is not a statement of where the statistics came from (guide P25); preprocessing on all rows is shown by the code only"

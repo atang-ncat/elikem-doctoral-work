@@ -41,6 +41,16 @@ rulings in the table at the end, not by editing the item definitions.
     and the paper says choices were made "for best performance" or
     "optimised in experiments", without saying on which data. The
     synthesis reports the high-risk rate with and without these studies.
+  - `FLAG-borderline`: the rating rests on a judgement call another
+    reviewer could make differently (for example, validation accuracy
+    reported as the headline, low risk on arithmetic from the paper's own
+    counts, visits possibly counted as subjects). Give the one-line reason
+    in `search/labels/borderline.csv`; the appendix table of borderline
+    cases (protocol §7.2) is generated from the tag and that file.
+  - `FLAG-headline-per-image`: the headline accuracy (E15) is computed per
+    image or slice, not per person (no subject-level vote or aggregation
+    for the reported number). Recorded from the doubt-list studies onward
+    and back-filled for the studies already verified.
 - Time: about 15–25 minutes per paper. Read the abstract, then the methods
   (data, preprocessing, split, training, evaluation), then the results
   tables. Search the PDF for *split*, *fold*, *subject*, *patient*, *random*,
@@ -239,3 +249,6 @@ reported in the abstract (or else the main results table), for example
 | 2026-11-05 | P21 | E14 when testing without retraining is not stated | `n`, noted |
 | 2026-11-05 | P21, P25 | Code that contradicts or goes beyond the text | Code can set E10 to `y` and E9 to `not-verifiable`; never changes E8 (general rules) |
 | 2026-11-05 | P25 | E10c for "all the data were normalised" | `nr` unless the source of the statistics is stated or coded |
+| 2026-11-06 | S063, S067 (paper-only rating) | Split given as a total plus percentages, subjects per set only in code | Paper-only E9 `stated-only` for both (totals plus percentages or k stay stated-only) |
+| 2026-11-06 | S029, S043, S045, S069, S073, S075, S092, S100 | Judgement calls to be listed for readers | Notes tag `FLAG-borderline` with a reason in `borderline.csv` (general rules) |
+| 2026-11-06 | all | Headline accuracy per image vs per person | Notes tag `FLAG-headline-per-image` (general rules); reporting tag only |

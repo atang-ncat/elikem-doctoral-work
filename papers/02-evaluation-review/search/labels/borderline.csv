@@ -1,0 +1,9 @@
+study_id,call,reason
+S029,E10d y (inferred),"no validation set (LOOCV only) and feature-selection sizes set for best performance, without saying on which data"
+S069,E10d y (inferred),"no validation set (80/20 train/test per fold) and the three best-performing models selected for the fused network"
+S075,E10d y (inferred),"no validation set (five-fold CV only) and training parameters adjusted for optimal diagnostic performance"
+S045,E10d y,"validation and test data are one set: early stopping on it and validation accuracy reported as the result"
+S100,E10d y,"validation set used for early stopping and its accuracy reported as the result; no test-set result"
+S073,E8 subject; E9 method-or-counts (low),"one scan per subject and no subject in both domains inferred from Table 1 subject totals equal to scan sums; never stated in words"
+S092,E8 subject; E9 method-or-counts (low),"same data table and arithmetic as S073 (same group)"
+S043,E10a n (unclear rating),"text says some subjects' scans at different times were considered separately, which may mean visits counted as subjects; left n"
