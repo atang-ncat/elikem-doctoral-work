@@ -591,8 +591,20 @@ def main():
     for r in ext:
         src = ", ".join(d for d in r["E2_datasets"].split(";") if d not in ("other",)) or "other"
         which = re.sub(r"\s+", " ", r["E14_which"]).replace("&", r"\&")
-        lines.append(f"{r['study_id']} & {r['E1_year']} & {src} & {which} & {r['E17_leakage_risk']} \\\\")
+        lines.append(f"{r['study_id']}~\\citep{{inc{r['study_id']}}} & {r['E1_year']} & {src} & {which} & {r['E17_leakage_risk']} \\\\")
     write_tab("external", lines)
+    # Appendix: every included study with its citation and the rating items
+    risk_mark = {"high": "High", "unclear": "Unclear", "low": "Low"}
+    inc = []
+    for r in sorted(rows, key=lambda r: r["study_id"]):
+        ds = ", ".join(d.replace("Kaggle-4class", "Kaggle-4c").replace("Kaggle-OASIS", "Kaggle-O").replace("OASIS-unspec", "OASIS")
+                       for d in r["E2_datasets"].split(";"))
+        task = re.sub(r"\s+", " ", r["E4_primary_task"]).replace("&", r"\&")[:28].replace("/", "/\\allowbreak{}")
+        inc.append(f"{r['study_id']} & \\citep{{inc{r['study_id']}}} & {r['E1_year']} & {ds} & {r['E3_input'].replace(';', ', ')} & "
+                   f"{task} & {r['E8_split_unit']} & {r['E9_verifiability'].replace('method-or-counts', 'counts').replace('not-verifiable', 'not verif.').replace('stated-only', 'stated')} & "
+                   f"{''.join(c[3] for c in ['E10a_visits_not_grouped', 'E10b_aug_before_split', 'E10c_fit_on_all_data', 'E10d_no_validation_set'] if r[c] == 'y') or '--'} & "
+                   f"{risk_mark[r['E17_leakage_risk']]} \\\\")
+    write_tab("included", inc)
     for k in risks:
         macros[f"revExt{k.capitalize()}"] = sum(r["E17_leakage_risk"] == k for r in ext)
     macros["revExtAibl"] = sum("AIBL" in r["E14_which"] for r in ext)

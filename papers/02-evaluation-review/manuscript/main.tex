@@ -9,6 +9,7 @@
 \usepackage{float}
 \usepackage{array}
 \usepackage{multirow}
+\usepackage{longtable}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xcolor}
@@ -56,26 +57,36 @@ State University, Greensboro, NC, USA}
 \maketitle
 
 \begin{abstract}
+% Numbers are generated from the extraction sheet (draft: \revVerified{} of 100 verified).
 Deep-learning studies that classify Alzheimer's disease (AD) and mild
 cognitive impairment (MCI) from structural MRI often report accuracies
-above 95\%. Two evaluation choices can produce such figures without any
-disease signal: splitting slices or scans of the same person across
-training and test sets, and testing only on the data set used for training.
-Earlier work warned about leakage in this literature up to 2019, but it is
-not known whether practice has changed since. In this work, we review a
-random sample of 100 eligible studies published from 2018 to 2026, drawn in
-a fixed, pre-committed order from \flowTFrame{} deduplicated records in
-Scopus, Web of Science and IEEE Xplore: 50 from 2018--2020, the period
-covered by the earlier warnings, and 50 from 2021--2026. For each study we
-extract the unit on which the data were split, whether a subject-level
-split can be verified from the paper, other sources of leakage, whether
-early-stage classes are reported separately, the metrics and baselines
-reported, and whether the model was tested on an independent cohort. Each
-study is rated for leakage risk by a fixed rule, and the reported accuracy
-is compared across risk categories.
-\todo{Results: split-unit proportions per period; verifiability;
-early-stage and external-validation proportions; accuracy by leakage risk;
-period difference.} \todo{One-sentence conclusion.}
+above 95\%, including for the early stages. Several evaluation choices can
+produce such figures without any disease signal: splitting slices or scans
+of one person across training and test sets, fitting preprocessing or
+augmentation on all data, and choosing the model on the test set. Earlier
+audits warned about leakage in this literature up to 2019, but whether
+practice changed since has not been measured. We reviewed a random sample
+of 100 eligible studies, 50 from 2018--2020 and 50 from 2021--2026, drawn
+in a pre-committed order from \flowTFrame{} records in Scopus, Web of
+Science and IEEE Xplore, and rated each study's leakage risk from what it
+reports. An estimated \revHighP\% of the eligible literature is at high risk
+of leakage and only \revLowP\% at low risk, with no improvement after 2020.
+Image-level splits rose from \revImageA\% to \revImageB\% of studies, driven
+by the pre-sliced Kaggle releases of OASIS: \revKgBHigh\% of the studies
+using them are at high risk. Model selection on the test set was the most
+common single route, and a correct subject-level split did not protect
+against it. Most papers did not say when augmentation or normalisation was
+applied. Reporting of per-class results improved (\revPerClassA\% to
+\revPerClassB\%), but external validation (\revExternalAll{} of 100 studies),
+non-imaging baselines (\revNonImagingAll) and split files
+(\revSplitFilesAll) remained rare. For CN versus AD, reported accuracy did
+not differ by leakage risk (difference \revAccADCNHighDiff{} points, 95\%
+interval \revAccADCNHighDiffCi). For tasks with an early-stage class,
+high-risk studies reported a median of \revAccEarlyHighMed\% and low-risk
+studies \revAccEarlyLowMed\%. Published accuracies for early-stage
+classification from MRI should be read as upper bounds unless the study
+shows how its data were split; we give five reporting items that would
+make this checkable.
 \end{abstract}
 
 \noindent\textbf{Keywords:} Alzheimer's disease; mild cognitive impairment;
@@ -401,7 +412,7 @@ eligible at full text; records after that position were not screened.}
 
 \subsection{Data Extraction and Synthesis}
 
-From each included study we extracted the items in
+From each included study (listed in Appendix~\ref{app:included}) we extracted the items in
 Table~\ref{tab:items} from the paper, its supplement and any linked code,
 following a guide that defines every value and was piloted on 10 papers
 before it was frozen. A value is judged from what the paper reports;
@@ -529,6 +540,23 @@ random split of a data loader therefore splits by image, and a
 subject-level split requires extra code that a paper would be expected to
 describe. Outside Kaggle, the split unit changed little between the
 periods.
+
+Figure~\ref{fig:splitreal} shows what such a split does to these files,
+using one real participant. Each participant contributes the same slice
+indices from three or four repeat scans acquired minutes apart, so a test
+slice almost always has a near-identical twin, the same slice from another
+repeat scan of the same person, in the training set.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/fig_split_real.pdf}
+\caption{A random 80/20 image split of one participant (OAS1\_0312, very
+mild dementia) in the pre-sliced OASIS release used by the Kaggle-based
+studies. Rows: four repeat scans from one session; columns: slice indices.
+Every test slice (orange) has the same slice from another repeat scan in
+training (blue). Images: OASIS-1 \citep{marcus2007oasis}.}
+\label{fig:splitreal}
+\end{figure}
 
 Not naming the unit is the second most common outcome. Of the
 \revUnitUnclearN{} studies that do not name it, \revUnitNoSplit{}
@@ -785,6 +813,24 @@ rating, conversion is a prediction of a future diagnosis, and very mild
 dementia in OASIS is a clinical dementia rating in a cross-sectional
 sample. Results for ``the early stage'' are
 therefore not comparable across studies even when the evaluation is sound.
+
+Figure~\ref{fig:classesreal} shows why the very mild class is the hard
+one. On the same slices, a non-demented 74-year-old and a very mild
+73-year-old look much alike, and both differ from a non-demented
+21-year-old more than from each other: age, not dementia, is the largest
+visible difference in these data.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/fig_classes_real.pdf}
+\caption{Two slice indices from five OASIS-1 participants
+\citep{marcus2007oasis}, one from each class folder of the pre-sliced
+release and a young non-demented participant for comparison. CDR: clinical
+dementia rating (not recorded for the 21-year-old). Slice indices
+are positions in each participant's volume, not matched anatomical
+levels.}
+\label{fig:classesreal}
+\end{figure}
 
 Most studies report the early class separately: \revEarlySepN{} of the
 \revEarlyN, \revEarlyBinary{} as a two-class task of their own (such as
@@ -1290,7 +1336,24 @@ were not pre-specified, and the low-risk groups are small.
 \section{Conclusion}
 \label{sec:conclusion}
 
-\todo{After the final merge.}
+This review asked whether the evaluation of deep-learning models for AD
+classification from MRI improved after the leakage warnings of 2019--2021.
+In a random sample of the eligible literature, it did not. Most studies are
+at high risk of leakage, only about one in ten can be shown to be at low
+risk, and the share split by image grew with the pre-sliced Kaggle releases.
+The problem is less one of method than of reporting and defaults: data
+loaders split by image unless told otherwise, most papers state their split
+in a single sentence, and almost none release the subject identifiers that
+would let a reader check it. Where the honest signal is strong, as for AD
+versus cognitively normal, the reported numbers are high whatever the risk;
+where it is weak, at the early stages that motivate this research, the
+studies at risk report much higher accuracies than those that are not.
+Five items would make most of these studies checkable: the split unit and
+the subject counts of each set, a validation set separate from the test
+set, preprocessing fitted on training data only, released split files,
+and a non-imaging baseline on the same folds. Until they are routine,
+reported accuracies for early-stage classification are best read as
+upper bounds.
 
 
 \section*{Data and Code Availability}
@@ -1299,7 +1362,10 @@ screening and full-text decisions, extraction sheet and analysis code are
 available in the project repository,
 \url{https://github.com/atang-ncat/elikem-doctoral-work}
 \todo{make public or archive on Zenodo before submission}. Abstracts from
-the database exports are not redistributed.
+the database exports are not redistributed. Figures~\ref{fig:splitreal}
+and~\ref{fig:classesreal} use OASIS-1 data (Principal Investigators: D.
+Marcus, R. Buckner, J. Csernansky, J. Morris; P50 AG05681, P01 AG03991,
+P01 AG026276, R01 AG021910, P20 MH071616, U24 RR021382).
 
 \section*{Use of AI Tools}
 A large language model (Claude, Anthropic) proposed full-text eligibility
@@ -1307,7 +1373,31 @@ decisions and extraction values with supporting passages, which the
 reviewer verified individually, and assisted with code and drafting. All decisions and the
 final text are the authors' responsibility.
 
+\appendix
+\section{Included Studies}
+\label{app:included}
+
+The 100 studies of the review in sample order (S001--S050: 2018--2020;
+S051--S100: 2021--2026) with the items behind their leakage-risk rating.
+Split: subject, scan, image or unclear. Check: how a subject split is shown
+(stated, counts or procedure, code; not verif.\ = no unit stated or
+contradicted). Other: leakage routes reported as present (a visits not
+grouped, b augmentation or oversampling before the split, c preprocessing
+fitted on all data, d model selection on the test set).
+
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{l l c p{2.4cm} l p{1.9cm} l l c l}
+\toprule
+\emph{ID} & \emph{Ref.} & \emph{Year} & \emph{Data} & \emph{Input} & \emph{Primary task} & \emph{Split} & \emph{Check} & \emph{Other} & \emph{Risk} \\
+\midrule
+\endhead
+\tabrows{tab_included}
+\bottomrule
+\end{longtable}
+}
+
 \bibliographystyle{unsrtnat}
-\bibliography{refs}
+\bibliography{refs,included}
 
 \end{document}
