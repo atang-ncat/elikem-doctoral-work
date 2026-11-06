@@ -307,6 +307,12 @@ def main():
         v = [100 * x for r, x in acc if early_task(r) and r["E17_leakage_risk"] == k
              and len([c for c in r["E15_task"].split("/") if c.strip()]) == 2]
         macros[f"revAccEarlyBin{k.capitalize()}N"] = len(v)
+    # Within-period check (the sample is stratified by period)
+    for p_, tag in zip(PERIODS, "AB"):
+        for k in ["low", "high"]:
+            v = [100 * x for r, x in acc if early_task(r) and r["stratum"] == p_ and r["E17_leakage_risk"] == k]
+            macros[f"revAccEarly{tag}{k.capitalize()}Med"] = f"{st.median(v):.1f}" if v else "--"
+            macros[f"revAccEarly{tag}{k.capitalize()}N"] = len(v)
     # By route within high risk: image-level split vs other routes only
     for key, t in [("", lambda r: True), ("Early", early_task)]:
         im = [100 * x for r, x in acc if t(r) and r["E17_leakage_risk"] == "high" and r["E8_split_unit"] == "image"]
@@ -365,7 +371,8 @@ def main():
     fam_levels = ["ADNI", "OASIS", "Kaggle", "other"]
     inp = lambda r: "2D" if has(r["E3_input"], "2D", "2.5D") else "3D or other"
     adcn = [(100 * v, r) for r, v in acc if task_kind(r["E15_task"]) == "ADCN"]
-    reg, used = regression(adcn, [("family", family, fam_levels), ("input", inp, ["3D or other", "2D"])], rng)
+    per = ("period", lambda r: r["stratum"], PERIODS)
+    reg, used = regression(adcn, [("family", family, fam_levels), ("input", inp, ["3D or other", "2D"]), per], rng)
     macros["revRegN"] = len(adcn)
     hi_med = sorted(st.median(rng.choices([100 * v for r, v in acc if r["E17_leakage_risk"] == "high" and task_kind(r["E15_task"]) == "ADCN"], k=macros["revAccADCNHighN"]))
                     - st.median(rng.choices([100 * v for r, v in acc if r["E17_leakage_risk"] == "low" and task_kind(r["E15_task"]) == "ADCN"], k=macros["revAccADCNLowN"]))
@@ -378,7 +385,7 @@ def main():
         macros[f"revReg{k.capitalize()}Ci"] = f"{sgn(lo / 100, 1)} to {sgn(hi / 100, 1)}"
     # Exploratory: all tasks, adding task kind.
     allt = [(100 * v, r) for r, v in acc]
-    reg2, _ = regression(allt, [("family", family, fam_levels), ("input", inp, ["3D or other", "2D"]),
+    reg2, _ = regression(allt, [("family", family, fam_levels), ("input", inp, ["3D or other", "2D"]), per,
                                 ("task", lambda r: task_kind(r["E15_task"]), ["ADCN", "binary", "multi"])], rng)
     for k in ["high", "unclear"]:
         e, lo, hi = reg2[k]
@@ -550,23 +557,34 @@ def main():
                           ("Subjects not reported", lambda r: r["E5_subjects_reported"] == "n")]),
            ("Venue", [("Journal", lambda r: r["E1_venue_type"] == "journal"),
                       ("Conference", lambda r: r["E1_venue_type"] == "conference")])]
+    W = {p_: w[p_] / len(by[p_]) for p_ in PERIODS}  # weight per study
+
+    def wshare(g):
+        num = sum(W[r["stratum"]] * (r["E17_leakage_risk"] == "high") for r in g)
+        den = sum(W[r["stratum"]] for r in g)
+        return num / den if den else float("nan")
+    brng = random.Random(SEED + 1)
+    boots = [[by[p_][brng.randrange(len(by[p_]))] for p_ in PERIODS for _ in by[p_]] for _ in range(2000)]
     with (MS / "data" / "subgroups.dat").open("w") as f:
         f.write("y high lo hi n nlow label\n")
         y = 0
         for gname, items in sub:
             for lab, t in items:
                 g = [r for r in rows if t(r)]
-                k = sum(r["E17_leakage_risk"] == "high" for r in g)
-                lo, hi = wilson(k, len(g))
+                est_ = wshare(g)
+                bs_ = sorted(x for x in (wshare([r for r in b_ if t(r)]) for b_ in boots) if x == x)
+                lo, hi = bs_[int(0.025 * len(bs_))], bs_[int(0.975 * len(bs_)) - 1]
+                k = est_ * len(g)
                 nl = sum(r["E17_leakage_risk"] == "low" for r in g)
                 f.write(f"{y:.1f} {100 * k / len(g):.1f} {100 * (k / len(g) - lo):.1f} {100 * (hi - k / len(g)):.1f} "
                         f"{len(g)} {nl} {{{lab} ({nl}/{len(g)})}}\n")
                 tag = "".join(ch for ch in lab.title() if ch.isalpha())
-                macros[f"revSg{tag}N"], macros[f"revSg{tag}High"], macros[f"revSg{tag}Low"] = len(g), k, nl
-                macros[f"revSg{tag}HighPct"] = pct(k / len(g))
+                kraw = sum(r["E17_leakage_risk"] == "high" for r in g)
+                macros[f"revSg{tag}N"], macros[f"revSg{tag}High"], macros[f"revSg{tag}Low"] = len(g), kraw, nl
+                macros[f"revSg{tag}HighPct"] = pct(est_)  # weighted by period
                 y += 1
             y += 0.6
-    macros["revHighAllPct"] = pct(sum(r["E17_leakage_risk"] == "high" for r in rows) / len(rows))
+    macros["revHighAllPct"] = pct(wshare(rows))
     macros["revLowAllAdni"] = sum(r["E17_leakage_risk"] == "low" and has(r["E2_datasets"], "ADNI") for r in rows)
 
     # §6-8 deeper: early-stage classes, uncertainty, baselines, external validation, sample size
@@ -710,11 +728,103 @@ def main():
         macros[f"revAccFam{fam_.capitalize()}Med"] = f"{st.median(v):.1f}" if v else "--"
         macros[f"revAccFam{fam_.capitalize()}N"] = len(v)
 
+    # ---- Verification of the LLM proposals (protocol §6, §7.1): overrides and corrections per item
+    prop = {r["study_id"]: r for r in csv.DictReader((HERE / "labels" / "extraction_proposed.csv").open(encoding="utf-8"))}
+    ver = [r for r in rows if r["extracted_on"]]
+    groups_ = [("E2", "Data sets", ["E2_datasets", "E2_other"]), ("E3", "Input", ["E3_input"]),
+               ("E4", "Task", ["E4_tasks", "E4_primary_task"]),
+               ("E5", "Sample size", ["E5_subjects_reported", "E5_n_subjects", "E5_n_scans", "E5_n_images"]),
+               ("E6", "Architecture", ["E6_family", "E6_pretrained", "E6_pretrain_source"]),
+               ("E7", "Evaluation design", ["E7_eval_design"]), ("E8", "Split unit", ["E8_split_unit"]),
+               ("E9", "Split verifiability", ["E9_verifiability"]),
+               ("E10a", "Visits not grouped", ["E10a_visits_not_grouped"]),
+               ("E10b", "Augmentation before split", ["E10b_aug_before_split"]),
+               ("E10c", "Fitted on all data", ["E10c_fit_on_all_data"]),
+               ("E10d", "Selection on test set", ["E10d_no_validation_set"]),
+               ("E11", "Early-stage reporting", ["E11_early_stage"]), ("E12", "Metrics", ["E12_metrics"]),
+               ("E13", "Baselines", ["E13_baselines"]), ("E14", "External validation", ["E14_external", "E14_which"]),
+               ("E15", "Headline result", ["E15_task", "E15_metric", "E15_value"]),
+               ("E16", "Availability", ["E16_availability"]), ("E17", "Leakage risk (derived)", ["E17_leakage_risk"])]
+    norm = lambda v: re.sub(r"\s+", " ", (v or "").strip())
+    lines, tot, totr = [], 0, 0
+    for code_, name, cols in groups_:
+        n = sum(any(norm(prop[r["study_id"]][c]) != norm(r[c]) for c in cols) for r in ver)
+        lines.append(f"{code_} & {name} & {n} & {pct(n / len(ver)) if ver else '--'} \\\\")
+        if code_ != "E17":
+            tot += n
+        if code_ in ("E8", "E9", "E10a", "E10b", "E10c", "E10d"):
+            totr += n
+        macros[f"revCorr{code_.replace('1', 'One').replace('0', 'Zero').replace('2', 'Two').replace('3', 'Three').replace('4', 'Four').replace('5', 'Five').replace('6', 'Six').replace('7', 'Seven').replace('8', 'Eight').replace('9', 'Nine')}"] = n
+    write_tab("corrections", lines)
+    macros["revCorrStudies"] = len(ver)
+    macros["revCorrItems"] = tot
+    macros["revCorrItemsPossible"] = len(ver) * (len(groups_) - 1)
+    macros["revCorrRating"] = totr
+    macros["revCorrRatingPossible"] = len(ver) * 6
+    macros["revCorrAnyStudy"] = sum(any(norm(prop[r["study_id"]][c]) != norm(r[c]) for _, _, cols in groups_[:-1] for c in cols)
+                                    for r in ver)
+    macros["revCorrRiskChanged"] = sum(prop[r["study_id"]]["E17_leakage_risk"] != r["E17_leakage_risk"] for r in ver)
+    ftall = [x for p_ in PERIODS for x in csv.DictReader((HERE / "labels" / f"fulltext_{p_}.csv").open(encoding="utf-8"))]
+    macros["revFtProposals"] = len(ftall)
+    macros["revFtVerified"] = sum(x["verified_by_reviewer (1/0)"] in ("0", "1") for x in ftall)
+    macros["revFtOverrides"] = sum(x["verified_by_reviewer (1/0)"] == "0" for x in ftall)
+    macros["revFtUncertain"] = sum(x["uncertain (1/0)"] == "1" for x in ftall)
+    macros["revFtReassessed"] = sum(bool(x["reassessed_on"].strip()) for x in ftall)
+
+    # ---- Not-retrieved full texts vs retrieved (records up to each stratum's stop)
+    flow = (MS / "numbers_flow.tex").read_text()
+    stop = {p_: int(re.search(rf"\\flow{t}StopPosition}}{{(\d+)}}", flow).group(1)) for p_, t in zip(PERIODS, "AB")}
+    conf_ = lambda x: bool(re.search(r"conference|proceedings|symposium|workshop|congress|lecture notes|communications in computer",
+                                     x["venue"], re.I))
+    springer = lambda x: "10.1007/" in x["doi_link"]
+    lines = []
+    for p_, t in zip(PERIODS, "AB"):
+        ft_ = [x for x in csv.DictReader((HERE / "labels" / f"fulltext_{p_}.csv").open(encoding="utf-8"))
+               if int(x["position"]) <= stop[p_]]
+        nr_ = [x for x in ft_ if x["reason_if_0"] == "not retrievable"]
+        rt_ = [x for x in ft_ if x["reason_if_0"] != "not retrievable"]
+        for lab, g in [("not retrieved", nr_), ("retrieved", rt_)]:
+            lines.append(f"{p_.replace('-', '--')}, {lab} & {len(g)} & {sum(map(conf_, g))} ({pct(sum(map(conf_, g)) / len(g))}) & "
+                         f"{sum(map(springer, g))} ({pct(sum(map(springer, g)) / len(g))}) & "
+                         f"{int(st.median(int(x['year']) for x in g))} \\\\")
+        macros[f"revNr{t}N"], macros[f"revNr{t}Conf"] = len(nr_), sum(map(conf_, nr_))
+        macros[f"revNr{t}Springer"] = sum(map(springer, nr_))
+        macros[f"revRt{t}ConfPct"] = pct(sum(map(conf_, rt_)) / len(rt_))
+    write_tab("notretrieved", lines)
+    jr = [r for r in rows if r["E1_venue_type"] == "journal"]
+    cr = [r for r in rows if r["E1_venue_type"] == "conference"]
+    macros["revHighJournalPctW"], macros["revHighConfPctW"] = pct(wshare(jr)), pct(wshare(cr))
+
     # §9 Kaggle and sensitivity analyses
+    po = {d["study_id"]: d for d in csv.DictReader((HERE / "labels" / "derived_paper_only.csv").open(encoding="utf-8"))}
+
+    def risk_paper_only(r):
+        d = po.get(r["study_id"])
+        if not d:
+            return r["E17_leakage_risk"]
+        rr = dict(r)
+        if d["E9_paper"]:
+            rr["E9_verifiability"] = d["E9_paper"]
+        if d["E10c_paper"]:
+            rr["E10c_fit_on_all_data"] = d["E10c_paper"]
+        e10 = [rr[c] for c in ["E10a_visits_not_grouped", "E10b_aug_before_split", "E10c_fit_on_all_data",
+                               "E10d_no_validation_set"]]
+        if rr["E8_split_unit"] == "image" or "y" in e10:
+            return "high"
+        if rr["E8_split_unit"] == "subject" and rr["E9_verifiability"] in ("method-or-counts", "code"):
+            return "low"
+        return "unclear"
+    changed = [(r["study_id"], r["E17_leakage_risk"], risk_paper_only(r)) for r in rows
+               if risk_paper_only(r) != r["E17_leakage_risk"]]
+    macros["revPaperOnlyChanged"] = len(changed)
+    macros["revPaperOnlyList"] = ", ".join(f"{a} {b} to {c}" for a, b, c in changed)
+    macros["revCodeStudies"] = len(po)
     write_tab("sensitivity", [
         prop_row(r"High risk, as rated", lambda r: r["E17_leakage_risk"] == "high"),
-        prop_row(r"High risk, inferred test-set selection not counted",
+        prop_row(r"High risk, inferred test-set selection not counted$^{a}$",
                  lambda r: risk_without_inferred_e10d(r) == "high", key="HighNoInferred"),
+        prop_row(r"High risk, rated on the paper alone$^{b}$", lambda r: risk_paper_only(r) == "high", key="HighPaper"),
+        prop_row(r"Low risk, rated on the paper alone$^{b}$", lambda r: risk_paper_only(r) == "low", key="LowPaper"),
         prop_row(r"High or unclear risk", lambda r: r["E17_leakage_risk"] in ("high", "unclear"), key="HighUnclear"),
         prop_row(r"High risk, journal articles only", lambda r: r["E17_leakage_risk"] == "high",
                  lambda r: r["E1_venue_type"] == "journal", key="HighJournal"),

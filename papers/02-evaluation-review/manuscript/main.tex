@@ -421,7 +421,16 @@ before it was frozen. A value is judged from what the paper reports;
 authors were not contacted, and ``not reported'' is a value. For each
 study, a large language model proposed values with the passage they rest
 on, and the reviewer checked every value against the paper; only the
-reviewer's values are used. Twenty randomly drawn studies are extracted
+reviewer's values are used. The proposals were kept unchanged, so the
+reviewer's corrections can be counted (Appendix~\ref{app:verification}):
+in the \revCorrStudies{} studies verified so far, \revCorrItems{} of
+\revCorrItemsPossible{} item values (one per item and study) were corrected,
+\revCorrRating{} of \revCorrRatingPossible{} in the six items that decide the
+leakage rating, and the rating itself changed in \revCorrRiskChanged{}
+studies. None of the \revFtProposals{} full-text decisions proposed in the
+same way was overridden; \revFtUncertain{} were flagged as uncertain and are
+reassessed at least seven days later. \todo{reassessment result, from
+2026-11-12.} Twenty randomly drawn studies are extracted
 again, without the proposals, at least 14 days later to measure
 consistency. \todo{re-extraction agreement on the split unit.}
 
@@ -430,16 +439,24 @@ period; differences between periods (2021--2026 minus 2018--2020) with
 Newcombe's interval \citep{newcombe1998}; and pooled estimates weighted by
 each period's estimated number of eligible studies, with MOVER intervals
 \citep{zou2008mover}, so that they describe the literature as a whole.
+Shares within subgroups of studies (Figure~\ref{fig:subgroups}) are
+weighted in the same way, with stratified bootstrap intervals.
 Reported accuracies are not pooled in a meta-analysis: tasks, data sets and
 splits are too heterogeneous, and whether they are comparable at all is one
 of the questions of this review. Instead, the headline accuracy of CN-versus-AD
 studies is compared across leakage-risk categories by the difference in
 medians with a bootstrap interval (primary), and by a linear regression
-adjusted for data set family (ADNI, OASIS, Kaggle, other) and input type
-(2D or 3D) (secondary). Kaggle-based studies are compared with the other
-studies of the same period, and three sensitivity analyses (excluding
-conference papers, excluding Kaggle-based studies, treating unclear risk as
-high) were planned in the protocol.
+adjusted for data set family (ADNI, OASIS, Kaggle, other), input type
+(2D or 3D) and period (secondary). These accuracy analyses estimate
+associations within the stratified sample, adjusted for or checked within
+period, rather than population shares, and are not weighted: weighting
+would reduce the low-risk groups, most of which are from 2018--2020, to a
+handful of studies. Kaggle-based studies are compared with the other
+studies of the same period. Three sensitivity analyses were planned in the
+protocol (excluding conference papers, excluding Kaggle-based studies,
+treating unclear risk as high); two were added after extraction and are
+marked as such (not counting inferred test-set selection, and rating each
+study on its paper alone, without evidence from released code).
 
 \begin{table}[H]
 \centering
@@ -786,10 +803,11 @@ construction.
 \addplot[ink2, densely dashed, forget plot] coordinates {(\revHighAllPct,-0.5) (\revHighAllPct,17.5)};
 \end{axis}
 \end{tikzpicture}
-\caption{High-risk share by study characteristic (groups from top: data
+\caption{High-risk share by study characteristic, weighted by period
+(95\% stratified bootstrap interval; groups from top: data
 set, input, model, evaluation design, subject reporting, venue). In
-brackets: low-risk studies / studies in the group. Dashed line: all 100
-studies.}
+brackets: low-risk studies / studies in the group (unweighted counts).
+Dashed line: the pooled estimate for all studies.}
 \label{fig:subgroups}
 \end{figure}
 
@@ -983,7 +1001,7 @@ For the most common task, the medians are \revAccADCNLowMed\% for low-risk
 ($n = \revAccADCNUnclearN$) and \revAccADCNHighMed\% for high-risk studies
 ($n = \revAccADCNHighN$): a difference of \revAccADCNHighDiff{} points
 (95\% bootstrap interval \revAccADCNHighDiffCi). Adjusted for data set
-family and input type in a linear regression, the difference is
+family, input type and period in a linear regression, the difference is
 \revRegHigh{} points (\revRegHighCi; $n = \revRegN$). There is no
 detectable association, and both intervals rule out an advantage for
 high-risk studies of more than about \revAccADCNUpper{} points. For this task, honest evaluation already reaches
@@ -1028,8 +1046,13 @@ The \revKgStageN{} Kaggle studies that stage dementia on the pre-sliced
 releases report a median of \revKgStageMed\%. On the source data of the
 OASIS-derived release, with a subject-level split, four standard architectures reach
 49--52\% image accuracy in participants aged 60 or over
-\citep{tang2026paper1}. Across all tasks, adjusted for task type, data set
-family and input type, the difference between high- and low-risk studies
+\citep{tang2026paper1}. Within 2018--2020 alone, where most low-risk studies
+are, the medians for tasks with an early-stage class are
+\revAccEarlyALowMed\% (low, $n = \revAccEarlyALowN$) and
+\revAccEarlyAHighMed\% (high, $n = \revAccEarlyAHighN$), so the gap is not
+an artefact of comparing periods; 2021--2026 has too few low-risk studies
+($n = \revAccEarlyBLowN$) for the same check. Across all tasks, adjusted for
+task type, data set family, input type and period, the difference between high- and low-risk studies
 is \revRegAllHigh{} points (\revRegAllHighCi). These comparisons were not
 pre-specified and the low-risk groups are small, so they are
 hypothesis-generating.
@@ -1256,10 +1279,16 @@ interval). $^{a}$Of studies with an early-stage class.}
 \end{table}
 
 Table~\ref{tab:sensitivity} tests the main estimate against the choices
-behind it, as planned in the protocol. Excluding conference papers leaves
-it unchanged. Not counting the \revInferredFlags{} studies in which
-test-set selection was inferred from wording such as ``optimised for best
-performance'' lowers the high-risk share only slightly. Excluding the
+behind it: three analyses planned in the protocol and two added after
+extraction. Excluding conference papers leaves it unchanged. Not counting
+the \revInferredFlags{} studies in which test-set selection was inferred
+from wording such as ``optimised for best performance'' lowers the
+high-risk share only slightly. Rating each study on its paper alone,
+ignoring what the \revCodeStudies{} studies with usable code revealed,
+changes \revPaperOnlyChanged{} ratings (\revPaperOnlyList): code moves
+studies in both directions, to high when it shows a leak the paper does not
+describe and to low when it shows a split the paper only states, and the
+pooled high-risk share changes from \revHighP\% to \revHighPaperP\%. Excluding the
 Kaggle-based studies removes most of the difference between the periods.
 Treating unclear as high gives the upper bound: in \revHighUnclearP\% of
 the eligible literature, the reported results either are at risk of
@@ -1271,7 +1300,7 @@ leakage or cannot be checked for it.
 \setlength{\tabcolsep}{4pt}
 \caption{Sensitivity of the high-risk share to rating and sample choices:
 percentage (95\% Wilson interval) per period; difference (95\% Newcombe
-interval); pooled estimate (95\% MOVER interval).}
+interval); pooled estimate (95\% MOVER interval). $^{a}$Added after extraction (not in the protocol). $^{b}$Added after extraction; ignores evidence from released code.}
 \label{tab:sensitivity}
 \begin{tabular}{l c c c c}
 \toprule
@@ -1362,9 +1391,14 @@ screening is known to miss more eligible studies than dual screening
 full-text decisions and extraction values. The reviewer checked every one
 against the paper, but may still have been anchored by the proposals.
 Third, \flowTNotRetrieved{} of the \flowTSought{} full texts sought could
-not be obtained; if retrievability is related to evaluation practice (for
-example, through venue), the sample may under-represent some kinds of
-study. Fourth, only the top 1,500 IEEE Xplore records by relevance were
+not be obtained. They are mostly conference papers in book series
+(\revNrAConf{} of \revNrAN{} in 2018--2020 against \revRtAConfPct\% of
+retrieved records; \revNrASpringer{} from Springer;
+Appendix~\ref{app:verification}), so conference papers are
+under-represented in 2018--2020. In the sample, conference papers and
+journal articles are at high risk equally often (\revHighConfPctW\% and
+\revHighJournalPctW\%, weighted), so this is unlikely to bias the main
+estimate, but it cannot be ruled out. Fourth, only the top 1,500 IEEE Xplore records by relevance were
 exported, so some lower-ranked IEEE conference papers are missing from the
 frame. Fifth, all items are judged from what papers report; a study that
 split correctly but did not say so is rated unclear, which measures
@@ -1443,6 +1477,45 @@ fitted on all data, d model selection on the test set).
 \bottomrule
 \end{longtable}
 }
+
+\section{Verification of the Proposals and Retrieval}
+\label{app:verification}
+
+Table~\ref{tab:corrections} counts, for the \revCorrStudies{} studies verified
+so far, how many proposed values the reviewer corrected, by item (a study
+counts once per item, however many of the item's fields changed; E5 and
+E15 include filled-in counts and headline values). Table~\ref{tab:notretrieved}
+compares the full texts that could not be obtained with those that could,
+for the records screened in each period.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Reviewer corrections of the proposed extraction values, by item.}
+\label{tab:corrections}
+\begin{tabular}{l l c c}
+\toprule
+\emph{Item} & \emph{Name} & \emph{Studies corrected} & \emph{\% of verified} \\
+\midrule
+\tabrows{tab_corrections}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Full texts not retrieved and retrieved, by period: number, conference
+papers, Springer records (DOI prefix 10.1007) and median publication year.}
+\label{tab:notretrieved}
+\begin{tabular}{l c c c c}
+\toprule
+& \emph{Records} & \emph{Conference} & \emph{Springer} & \emph{Median year} \\
+\midrule
+\tabrows{tab_notretrieved}
+\bottomrule
+\end{tabular}
+\end{table}
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs,included}
