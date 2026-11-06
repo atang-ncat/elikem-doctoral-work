@@ -1,0 +1,61 @@
+study_id,n_subjects,how
+S001,120,first count in E5_n_subjects
+S002,835,first count in E5_n_subjects
+S004,428,first count in E5_n_subjects
+S005,202,first count in E5_n_subjects
+S008,1211,set by hand: participants behind the paired dataset
+S009,56,first count in E5_n_subjects
+S011,397,first count in E5_n_subjects
+S012,811,first count in E5_n_subjects
+S013,,set by hand: counts only per split in Table 1
+S017,355,set by hand: in-house cohort (primary); ADNI-1 synthesis set not added
+S018,482,first count in E5_n_subjects
+S019,1699,first count in E5_n_subjects
+S020,397,first count in E5_n_subjects
+S021,624,first count in E5_n_subjects
+S023,294,first count in E5_n_subjects
+S024,376,first count in E5_n_subjects
+S025,500,first count in E5_n_subjects
+S026,132,first count in E5_n_subjects
+S027,132,first count in E5_n_subjects
+S028,1189,first count in E5_n_subjects
+S029,308,first count in E5_n_subjects
+S030,326,first count in E5_n_subjects
+S031,,set by hand: counts only per group in Table 1
+S032,1248,first count in E5_n_subjects
+S033,2317,first count in E5_n_subjects
+S034,859,first count in E5_n_subjects
+S035,416,first count in E5_n_subjects
+S036,150,first count in E5_n_subjects
+S038,390,first count in E5_n_subjects
+S039,235,first count in E5_n_subjects
+S040,479,first count in E5_n_subjects
+S041,120,first count in E5_n_subjects
+S043,,set by hand: counts only per group in Table 1
+S044,1551,set by hand: Dataset 1: 252 AD + 672 MCI + 627 NC
+S045,,set by hand: counts only per group in Table 1
+S046,340,first count in E5_n_subjects
+S047,819,first count in E5_n_subjects
+S048,1663,set by hand: group 1: 785 NC + 542 MCI + 336 AD
+S049,69,first count in E5_n_subjects
+S050,210,set by hand: ADNI target set
+S052,639,first count in E5_n_subjects
+S056,1146,first count in E5_n_subjects
+S058,770,first count in E5_n_subjects
+S060,719,first count in E5_n_subjects
+S063,503,set by hand: participants with MRI
+S067,1715,set by hand: 336 AD + 520 CN + 231 MCIc + 628 MCInc
+S069,495,set by hand: DTI set: 381 NC + 9 MCI + 105 AD
+S071,200,first count in E5_n_subjects
+S075,111,set by hand: Huashan classification cohort
+S077,396,first count in E5_n_subjects
+S080,1378,first count in E5_n_subjects
+S082,865,first count in E5_n_subjects
+S083,1541,first count in E5_n_subjects
+S087,373,first count in E5_n_subjects
+S091,219,first count in E5_n_subjects
+S093,520,first count in E5_n_subjects
+S094,,"set by hand: per class in Table 1, not read"
+S096,384,first count in E5_n_subjects
+S098,744,first count in E5_n_subjects
+S100,2042,first count in E5_n_subjects

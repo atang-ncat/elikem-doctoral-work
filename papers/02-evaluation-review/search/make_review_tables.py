@@ -539,6 +539,135 @@ def main():
     macros["revHighAllPct"] = pct(sum(r["E17_leakage_risk"] == "high" for r in rows) / len(rows))
     macros["revLowAllAdni"] = sum(r["E17_leakage_risk"] == "low" and has(r["E2_datasets"], "ADNI") for r in rows)
 
+    # §6-8 deeper: early-stage classes, uncertainty, baselines, external validation, sample size
+    def early_types(r):
+        t = (r["E4_tasks"] + " " + r["E4_primary_task"]).upper()
+        out = set()
+        if re.search(r"SMCI|PMCI|MCIC|MCINC|CONVER|PROGRESS", t):
+            out.add("conv")
+        if re.search(r"EMCI|LMCI", t):
+            out.add("eml")
+        if re.search(r"VMD|VERY ?MILD|CDR ?0\.5|0\.5", t):
+            out.add("vmd")
+        if re.search(r"(?<![SPEL])MCI(?!C|NC)", t):
+            out.add("mci")
+        if not out and re.search(r"STAGE|MILD|MODERATE", t):
+            out.add("stages")
+        return out
+    ear = [r for r in rows if early(r)]
+    et = {k: sum(k in early_types(r) for r in ear) for k in ["mci", "conv", "eml", "vmd", "stages"]}
+    with (MS / "data" / "early_types.dat").open("w") as f:
+        f.write("y n label\n")
+        for i, (k, lab) in enumerate([("mci", "MCI (vs CN or AD)"), ("conv", "MCI conversion (sMCI/pMCI)"),
+                                      ("eml", "Early or late MCI"), ("vmd", "Very mild dementia (CDR 0.5)"),
+                                      ("stages", "Dementia stages, unlabelled")]):
+            f.write(f"{i} {et[k]} {{{lab}}}\n")
+            macros[f"revEt{k.capitalize()}"] = et[k]
+    macros["revEarlyN"] = len(ear)
+    two = lambda task: len([x for x in task.split("/") if x.strip()]) == 2
+    def early_binary(r):
+        for task in re.split(r";", r["E4_tasks"]):
+            task = re.sub(r"\(.*?\)", "", task).strip()
+            if two(task) and re.search(r"MCI|VMD|VERY", task.upper()):
+                return True
+        return False
+    sep = [r for r in ear if r["E11_early_stage"] == "y"]
+    macros["revEarlySepN"] = len(sep)
+    macros["revEarlyBinary"] = sum(early_binary(r) for r in sep)
+    macros["revEarlyPerClassOnly"] = len(sep) - macros["revEarlyBinary"]
+    macros["revEarlyNotSep"] = sum(r["E11_early_stage"] == "n" for r in ear)
+    cv = [r for r in rows if r["E7_eval_design"] in ("kfold", "repeated-kfold", "LOSO")]
+    ho = [r for r in rows if r["E7_eval_design"] == "holdout"]
+    macros["revVarCv"], macros["revCvN"] = sum(has(r["E12_metrics"], "CI-or-variance") for r in cv), len(cv)
+    macros["revVarHo"], macros["revHoN"] = sum(has(r["E12_metrics"], "CI-or-variance") for r in ho), len(ho)
+    macros["revHeadAcc"] = sum(r["E15_metric"].lower().startswith("accuracy") for r in rows)
+    macros["revHeadAuc"] = sum(r["E15_metric"].upper().startswith("AUC") for r in rows)
+    macros["revHeadBal"] = sum(r["E15_metric"].lower().startswith("balanced") for r in rows)
+    ni = [r for r in rows if has(r["E13_baselines"], "non-imaging")]
+    for k in risks:
+        macros[f"revNonImg{k.capitalize()}"] = sum(r["E17_leakage_risk"] == k for r in ni)
+    ext = [r for r in rows if r["E14_external"] == "y"]
+    lines = []
+    for r in ext:
+        src = ", ".join(d for d in r["E2_datasets"].split(";") if d not in ("other",)) or "other"
+        which = re.sub(r"\s+", " ", r["E14_which"]).replace("&", r"\&")
+        lines.append(f"{r['study_id']} & {r['E1_year']} & {src} & {which} & {r['E17_leakage_risk']} \\\\")
+    write_tab("external", lines)
+    for k in risks:
+        macros[f"revExt{k.capitalize()}"] = sum(r["E17_leakage_risk"] == k for r in ext)
+    macros["revExtAibl"] = sum("AIBL" in r["E14_which"] for r in ext)
+    cod = [r for r in rows if has(r["E16_availability"], "code")]
+    macros["revCodeN"] = len(cod)
+    for k in risks:
+        macros[f"revCode{k.capitalize()}"] = sum(r["E17_leakage_risk"] == k for r in cod)
+    macros["revCodeRevealed"] = sum(r["E17_leakage_risk"] == "high" and "code" in (r["E10_evidence"] + r["E9_evidence"] +
+                                    r["E8_evidence"]).lower() for r in cod)
+
+    # Sample size (derived file; see labels/derived_n_subjects.csv)
+    nsub = {}
+    for d in csv.DictReader((HERE / "labels" / "derived_n_subjects.csv").open(encoding="utf-8")):
+        if d["n_subjects"]:
+            nsub[d["study_id"]] = int(d["n_subjects"])
+    macros["revNsubN"] = len(nsub)
+    macros["revNsubMed"] = int(st.median(nsub.values()))
+    q = st.quantiles(list(nsub.values()), n=4)
+    macros["revNsubQ"] = f"{int(q[0])}--{int(q[2])}"
+    for k in risks:
+        v = [nsub[r["study_id"]] for r in rows if r["study_id"] in nsub and r["E17_leakage_risk"] == k]
+        macros[f"revNsub{k.capitalize()}Med"], macros[f"revNsub{k.capitalize()}N"] = (int(st.median(v)) if v else "--"), len(v)
+
+    def spearman(x, y):
+        def rank(a):
+            o = sorted(range(len(a)), key=lambda i: a[i])
+            rk = [0.0] * len(a)
+            i = 0
+            while i < len(o):
+                j = i
+                while j + 1 < len(o) and a[o[j + 1]] == a[o[i]]:
+                    j += 1
+                for t in range(i, j + 1):
+                    rk[o[t]] = (i + j) / 2
+                i = j + 1
+            return rk
+        rx, ry = rank(x), rank(y)
+        mx, my = st.mean(rx), st.mean(ry)
+        num = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+        den = math.sqrt(sum((a - mx) ** 2 for a in rx) * sum((b - my) ** 2 for b in ry))
+        return num / den if den else float("nan")
+    pairs = [(nsub[r["study_id"]], v, r) for r, v in acc if r["study_id"] in nsub]
+    for key, t in [("", lambda r: True), ("ADCN", lambda r: task_kind(r["E15_task"]) == "ADCN")]:
+        pp = [(n, v) for n, v, r in pairs if t(r)]
+        rho = spearman([math.log(n) for n, _ in pp], [v for _, v in pp])
+        bs = []
+        for _ in range(2000):
+            smp = [pp[rng.randrange(len(pp))] for _ in pp]
+            bs.append(spearman([math.log(n) for n, _ in smp], [v for _, v in smp]))
+        bs = sorted(b for b in bs if b == b)
+        macros[f"revRho{key}"] = f"{rho:.2f}".replace("-", "$-$")
+        macros[f"revRho{key}Ci"] = (f"{bs[int(0.025 * len(bs))]:.2f} to {bs[int(0.975 * len(bs)) - 1]:.2f}"
+                                    .replace("-", "$-$"))
+        macros[f"revRho{key}N"] = len(pp)
+    for k in risks:
+        with (MS / "data" / f"nsub_{k}.dat").open("w") as f:
+            f.write("n acc\n")
+            for n, v, r in pairs:
+                if r["E17_leakage_risk"] == k:
+                    f.write(f"{n} {100 * v:.2f}\n")
+    img = [r for r in rows if r["E8_split_unit"] == "image"]
+    macros["revImgN"], macros["revImgNoSubj"] = len(img), sum(r["E5_subjects_reported"] == "n" for r in img)
+    kgs = [r for r in rows if kaggle(r)]
+    macros["revKgEarlySep"] = sum(r["E11_early_stage"] == "y" for r in kgs)
+    macros["revExtNotAibl"] = sum("AIBL" not in r["E14_which"] for r in ext)
+    macros["revAccNoN"] = sum(1 for r, v in acc if r["E5_subjects_reported"] == "n")
+    macros["revAccNoNMed"] = f"{100 * st.median([v for r, v in acc if r['E5_subjects_reported'] == 'n']):.1f}"
+    macros["revAccYesNMed"] = f"{100 * st.median([v for r, v in acc if r['E5_subjects_reported'] == 'y']):.1f}"
+
+    # Accuracy by data set family
+    for fam_ in ["ADNI", "OASIS", "Kaggle", "other"]:
+        v = [100 * x for r, x in acc if family(r) == fam_]
+        macros[f"revAccFam{fam_.capitalize()}Med"] = f"{st.median(v):.1f}" if v else "--"
+        macros[f"revAccFam{fam_.capitalize()}N"] = len(v)
+
     # §9 Kaggle and sensitivity analyses
     write_tab("sensitivity", [
         prop_row(r"High risk, as rated", lambda r: r["E17_leakage_risk"] == "high"),
