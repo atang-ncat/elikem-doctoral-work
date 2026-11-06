@@ -11,8 +11,15 @@ of reviewer-verified rows; \\revVerified says how many rows are verified.
 
 Proportions: per period with 95% Wilson intervals; period difference
 (2021-2026 minus 2018-2020) with Newcombe's hybrid score interval; pooled
-estimate weighted by each period's estimated number of eligible studies
-(normal-approximation interval). A = 2018-2020, B = 2021-2026.
+estimate weighted by each period's estimated number of eligible studies,
+with the MOVER interval built from the two Wilson intervals (Zou and
+Donner 2008; Newcombe's interval is its two-group case). A = 2018-2020,
+B = 2021-2026.
+
+RQ5 (protocol §8): primary = median headline accuracy, high vs low risk,
+CN vs AD only, with a bootstrap interval; secondary = linear regression of
+CN-vs-AD accuracy on risk, adjusted for data set family and input type
+(case-bootstrap intervals). All-task comparisons are exploratory.
 """
 
 import csv
@@ -69,9 +76,66 @@ def has(v, *opts):
     return any(o in v.split(";") for o in opts)
 
 
-def classes(task):
-    t = task.upper().replace("NC", "CN").replace("HC", "CN")
-    return frozenset(x.strip() for x in t.split("/"))
+CN_SYN = {"CN", "NC", "HC", "CU", "CTL", "NORMAL"}
+AD_SYN = {"AD", "ADD"}
+MULTI_WORDS = ("stage", "three-class", "five-class", "multi")
+
+
+def task_kind(task):
+    """'ADCN' (AD vs cognitively normal), 'binary' (any other two-class task) or 'multi'."""
+    parts = [x.strip().upper() for x in task.split("/") if x.strip()]
+    if len(parts) == 2 and {parts[0], parts[1]} & AD_SYN and {parts[0], parts[1]} & CN_SYN:
+        return "ADCN"
+    if len(parts) >= 3 or any(w in task.lower() for w in MULTI_WORDS):
+        return "multi"
+    return "binary"
+
+
+def family(r):
+    """Single data set family for the RQ5 regression (protocol: ADNI / OASIS / Kaggle / other)."""
+    if has(r["E2_datasets"], "Kaggle-OASIS", "Kaggle-4class"):
+        return "Kaggle"
+    if has(r["E2_datasets"], "ADNI"):
+        return "ADNI"
+    if has(r["E2_datasets"], "OASIS-1", "OASIS-2", "OASIS-3", "OASIS-unspec"):
+        return "OASIS"
+    return "other"
+
+
+def ols(y, cols):
+    """Least squares with intercept; drops constant columns. Returns {name: coef}."""
+    import numpy as np
+    names = [k for k, v in cols.items() if len(set(v)) > 1]
+    X = np.column_stack([np.ones(len(y))] + [np.asarray(cols[k], float) for k in names])
+    b, *_ = np.linalg.lstsq(X, np.asarray(y, float), rcond=None)
+    return dict(zip(["_"] + names, b))
+
+
+def regression(data, covars, rng, n_boot=2000):
+    """data: list of (accuracy %, row). Coefficients of high and unclear (vs low) with case-bootstrap CIs."""
+    def design(sample):
+        y = [a for a, _ in sample]
+        cols = {"high": [r["E17_leakage_risk"] == "high" for _, r in sample],
+                "unclear": [r["E17_leakage_risk"] == "unclear" for _, r in sample]}
+        for name, f, levels in covars:
+            for lv in levels[1:]:
+                cols[f"{name}={lv}"] = [f(r) == lv for _, r in sample]
+        return y, cols
+    est = ols(*design(data))
+    boots = {"high": [], "unclear": []}
+    for _ in range(n_boot):
+        smp = [data[rng.randrange(len(data))] for _ in data]
+        if not any(r["E17_leakage_risk"] == "low" for _, r in smp):
+            continue
+        b = ols(*design(smp))
+        for k in boots:
+            if k in b:
+                boots[k].append(b[k])
+    out = {}
+    for k, v in boots.items():
+        v.sort()
+        out[k] = (est.get(k, float("nan")), v[int(0.025 * len(v))], v[int(0.975 * len(v)) - 1])
+    return out, [k for k in est if k != "_"]
 
 
 def risk_without_inferred_e10d(r):
@@ -113,8 +177,10 @@ def main():
             diff = f"{sgn(dd)} ({sgn(lo)} to {sgn(hi)})"
             ps = [k / n for k, n in zip(ks, ns)]
             pp = sum(w[p] * x for p, x in zip(PERIODS, ps))
-            se = math.sqrt(sum(w[p] ** 2 * x * (1 - x) / n for p, x, n in zip(PERIODS, ps, ns)))
-            pooled = f"{pct(pp)} ({pct(max(0, pp - Z * se))}--{pct(min(1, pp + Z * se))})"
+            ci = [wilson(k, n) for k, n in zip(ks, ns)]
+            plo = pp - math.sqrt(sum((w[p] * (x - c[0])) ** 2 for p, x, c in zip(PERIODS, ps, ci)))
+            phi = pp + math.sqrt(sum((w[p] * (c[1] - x)) ** 2 for p, x, c in zip(PERIODS, ps, ci)))
+            pooled = f"{pct(pp)} ({pct(plo)}--{pct(phi)})"
         else:
             diff = pooled = "--"
             pp = float("nan")
@@ -209,7 +275,7 @@ def main():
         prop_row(r"\quad Split files", lambda r: has(r["E16_availability"], "split-files"), key="SplitFiles"),
     ])
 
-    # §8 headline accuracy by leakage risk
+    # §8 RQ5: headline accuracy by leakage risk
     acc = []
     for r in rows:
         try:
@@ -219,45 +285,137 @@ def main():
         if r["E15_metric"].lower().startswith("accuracy") and 0 < v <= 1:
             acc.append((r, v))
     macros["revAccN"] = len(acc)
-    macros["revAccNotNumeric"] = sum(1 for r in rows if not re.fullmatch(r"[0-9.]+", r["E15_value"]))
+    other_metric = [r for r in rows if not r["E15_metric"].lower().startswith("accuracy")]
+    macros["revOtherMetricN"] = len(other_metric)
+    macros["revOtherMetricLow"] = sum(r["E17_leakage_risk"] == "low" for r in other_metric)
+    macros["revAccMissing"] = sum(1 for r in rows if r["E15_metric"].lower().startswith("accuracy")
+                                  and not re.fullmatch(r"[0-9.]+", r["E15_value"]))
+    macros["revLowAll"] = sum(r["E17_leakage_risk"] == "low" for r in rows)
     rng = random.Random(SEED)
     lines = []
     risks = ["low", "unclear", "high"]
-    for subset, key, test in [("All primary tasks", "", lambda r: True),
-                              ("AD vs CN only", "ADCN", lambda r: classes(r["E15_task"]) == {"AD", "CN"})]:
-        lines.append(rf"\multicolumn{{4}}{{l}}{{\emph{{{subset}}}}} \\")
+    early_task = lambda r: bool(re.search(r"MCI|VMD|VERY", r["E15_task"].upper()))
+    # Kaggle OASIS staging (ND/VMD/MD/MoD): headline accuracies, for comparison with subject-level results.
+    kst = sorted(100 * v for r, v in acc if kaggle(r) and early_task(r))
+    macros["revKgStageN"] = len(kst)
+    macros["revKgStageMed"] = f"{st.median(kst):.1f}" if kst else "--"
+    macros["revKgStageMin"] = f"{min(kst):.1f}" if kst else "--"
+
+    def med_diff(a, b):
+        d = st.median(a) - st.median(b)
+        bs = sorted(st.median(rng.choices(a, k=len(a))) - st.median(rng.choices(b, k=len(b)))
+                    for _ in range(5000))
+        return d, bs[124], bs[4874]
+
+    for subset, key, test in [("CN vs AD (primary)", "ADCN", lambda r: task_kind(r["E15_task"]) == "ADCN"),
+                              ("Tasks with an early-stage class (exploratory)", "Early", early_task),
+                              ("All primary tasks (exploratory)", "", lambda r: True)]:
+        lines.append(rf"\multicolumn{{5}}{{l}}{{\emph{{{subset}}}}} \\")
+        grp = {k: sorted(v for r, v in acc if r["E17_leakage_risk"] == k and test(r)) for k in risks}
         for k in risks:
-            vs = sorted(v for r, v in acc if r["E17_leakage_risk"] == k and test(r))
-            if vs:
-                q = st.quantiles(vs, n=4) if len(vs) > 1 else [vs[0]] * 3
-                lines.append(rf"\quad {k.capitalize()} & {len(vs)} & {100 * st.median(vs):.1f} & "
-                             rf"{100 * q[0]:.1f}--{100 * q[2]:.1f} \\")
-                macros[f"revAcc{key}{k.capitalize()}Med"] = f"{100 * st.median(vs):.1f}"
-                macros[f"revAcc{key}{k.capitalize()}N"] = len(vs)
+            vs = grp[k]
+            if not vs:
+                lines.append(rf"\quad {k.capitalize()} & 0 & -- & -- & -- \\")
+                continue
+            q = st.quantiles(vs, n=4) if len(vs) > 1 else [vs[0]] * 3
+            macros[f"revAcc{key}{k.capitalize()}Med"] = f"{100 * st.median(vs):.1f}"
+            macros[f"revAcc{key}{k.capitalize()}N"] = len(vs)
+            if k != "low" and grp["low"]:
+                d, lo, hi = med_diff(vs, grp["low"])
+                dcell = f"{sgn(d, 1)} ({sgn(lo, 1)} to {sgn(hi, 1)})"
+                macros[f"revAcc{key}{k.capitalize()}Diff"] = sgn(d, 1)
+                macros[f"revAcc{key}{k.capitalize()}DiffCi"] = f"{sgn(lo, 1)} to {sgn(hi, 1)}"
             else:
-                lines.append(rf"\quad {k.capitalize()} & 0 & -- & -- \\")
-        hi = [v for r, v in acc if r["E17_leakage_risk"] == "high" and test(r)]
-        lo = [v for r, v in acc if r["E17_leakage_risk"] == "low" and test(r)]
-        if hi and lo:
-            d = st.median(hi) - st.median(lo)
-            boots = sorted(st.median(rng.choices(hi, k=len(hi))) - st.median(rng.choices(lo, k=len(lo)))
-                           for _ in range(5000))
-            macros[f"revAcc{key}Diff"] = f"{100 * d:.1f}"
-            macros[f"revAcc{key}DiffCi"] = f"{sgn(boots[124], 1)} to {sgn(boots[4874], 1)}"
-        if key == "":
+                dcell = "reference"
+            lines.append(rf"\quad {k.capitalize()} & {len(vs)} & {100 * st.median(vs):.1f} & "
+                         rf"{100 * q[0]:.1f}--{100 * q[2]:.1f} & {dcell} \\")
+        if key in ("ADCN", "Early"):
             lines.append(r"\midrule")
+
+    # Secondary (protocol): regression of CN-vs-AD accuracy on risk, adjusted for data set family and input.
+    fam_levels = ["ADNI", "OASIS", "Kaggle", "other"]
+    inp = lambda r: "2D" if has(r["E3_input"], "2D", "2.5D") else "3D or other"
+    adcn = [(100 * v, r) for r, v in acc if task_kind(r["E15_task"]) == "ADCN"]
+    reg, used = regression(adcn, [("family", family, fam_levels), ("input", inp, ["3D or other", "2D"])], rng)
+    macros["revRegN"] = len(adcn)
+    macros["revRegCovars"] = ", ".join(u.replace("=", " ") for u in used if u not in ("high", "unclear"))
+    for k in ["high", "unclear"]:
+        e, lo, hi = reg[k]
+        macros[f"revReg{k.capitalize()}"] = sgn(e / 100, 1)
+        macros[f"revReg{k.capitalize()}Ci"] = f"{sgn(lo / 100, 1)} to {sgn(hi / 100, 1)}"
+    # Exploratory: all tasks, adding task kind.
+    allt = [(100 * v, r) for r, v in acc]
+    reg2, _ = regression(allt, [("family", family, fam_levels), ("input", inp, ["3D or other", "2D"]),
+                                ("task", lambda r: task_kind(r["E15_task"]), ["ADCN", "binary", "multi"])], rng)
+    for k in ["high", "unclear"]:
+        e, lo, hi = reg2[k]
+        macros[f"revRegAll{k.capitalize()}"] = sgn(e / 100, 1)
+        macros[f"revRegAll{k.capitalize()}Ci"] = f"{sgn(lo / 100, 1)} to {sgn(hi / 100, 1)}"
     write_tab("accuracy", lines)
     (MS / "data").mkdir(exist_ok=True)
     jit = random.Random(SEED)
+    grp_of = lambda r: "ADCN" if task_kind(r["E15_task"]) == "ADCN" else "Early" if early_task(r) else "Other"
+    for old_f in (MS / "data").glob("acc_*_[AB].dat"):
+        old_f.unlink()
     for i, k in enumerate(risks):
-        for p, tag in zip(PERIODS, "AB"):
-            with (MS / "data" / f"acc_{k}_{tag}.dat").open("w") as f:
+        for g, off in [("ADCN", -0.18), ("Early", 0.0), ("Other", 0.18)]:
+            with (MS / "data" / f"acc_{k}_{g}.dat").open("w") as f:
                 f.write("x y\n")
                 for r, v in acc:
-                    if r["E17_leakage_risk"] == k and r["stratum"] == p:
-                        f.write(f"{i + 1 + (-0.12 if tag == 'A' else 0.12) + jit.uniform(-0.08, 0.08):.3f} "
-                                f"{100 * v:.2f}\n")
+                    if r["E17_leakage_risk"] == k and grp_of(r) == g:
+                        f.write(f"{i + 1 + off + jit.uniform(-0.07, 0.07):.3f} {100 * v:.2f}\n")
 
+    # §5 extra descriptive counts
+    subj = [r for r in rows if r["E8_split_unit"] == "subject"]
+    macros["revSubjN"] = len(subj)
+    macros["revSubjTestSel"] = sum(r["E10d_no_validation_set"] == "y" for r in subj)
+    macros["revSubjOtherLeak"] = sum(any(r[c] == "y" for c in ["E10a_visits_not_grouped", "E10b_aug_before_split",
+                                                                 "E10c_fit_on_all_data", "E10d_no_validation_set"])
+                                     for r in subj)
+    macros["revSubjContradicted"] = sum(r["E9_verifiability"] == "not-verifiable" for r in subj)
+    macros["revSubjStatedOnly"] = sum(r["E9_verifiability"] == "stated-only" for r in subj)
+    nsrc = [sum(r[c] == "y" for c in ["E10a_visits_not_grouped", "E10b_aug_before_split", "E10c_fit_on_all_data",
+                                       "E10d_no_validation_set"]) + (r["E8_split_unit"] == "image") for r in rows]
+    macros["revTwoPlusSources"] = sum(n >= 2 for n in nsrc)
+    unc = [r for r in rows if r["E8_split_unit"] == "unclear"]
+    macros["revUnitUnclearN"] = len(unc)
+    macros["revUnitNoSplit"] = sum(bool(re.match(r"no (train/test )?split", r["E8_evidence"].lower())) for r in unc)
+    macros["revAccuracyReported"] = sum(has(r["E12_metrics"], "accuracy") for r in rows)
+
+    # §9 RQ6: Kaggle-based studies vs the rest, within 2021-2026 (no Kaggle study is from 2018-2020)
+    b = by["2021-2026"]
+    kgb = [r for r in b if kaggle(r)]
+    okb = [r for r in b if not kaggle(r)]
+    macros["revKgA"] = sum(kaggle(r) for r in by["2018-2020"])
+
+    def kg_row(label, test, denom=lambda r: True, key=None):
+        ks, ns = [], []
+        for g in (kgb, okb):
+            d = [r for r in g if denom(r)]
+            ks.append(sum(bool(test(r)) for r in d))
+            ns.append(len(d))
+        cells = [cell(k, n) for k, n in zip(ks, ns)]
+        if min(ns) > 0:
+            dd, lo, hi = newcombe(ks[1], ns[1], ks[0], ns[0])
+            diff = f"{sgn(dd)} ({sgn(lo)} to {sgn(hi)})"
+        else:
+            diff = "--"
+        if key:
+            macros[f"revKgB{key}"], macros[f"revOtB{key}"] = (pct(k / n) if n else "--" for k, n in zip(ks, ns))
+        return f"{label} & {cells[0]} & {cells[1]} & {diff} \\\\"
+
+    macros["revKgBN"], macros["revOtBN"] = len(kgb), len(okb)
+    write_tab("kaggle", [
+        kg_row("Split by subject", lambda r: r["E8_split_unit"] == "subject", key="Subject"),
+        kg_row("Split by image or slice", lambda r: r["E8_split_unit"] == "image", key="Image"),
+        kg_row("Split unit not stated", lambda r: r["E8_split_unit"] == "unclear", key="Unclear"),
+        kg_row("Early stage reported separately$^{a}$", lambda r: r["E11_early_stage"] == "y", early, key="Early"),
+        kg_row("Per-class metrics", lambda r: has(r["E12_metrics"], "per-class"), key="PerClass"),
+        kg_row("Non-imaging baseline", lambda r: has(r["E13_baselines"], "non-imaging"), key="NonImaging"),
+        kg_row("External validation", lambda r: r["E14_external"] == "y", key="External"),
+        kg_row("Leakage risk high", lambda r: r["E17_leakage_risk"] == "high", key="High"),
+        kg_row("Leakage risk low", lambda r: r["E17_leakage_risk"] == "low", key="Low"),
+    ])
     # §9 Kaggle and sensitivity analyses
     write_tab("sensitivity", [
         prop_row(r"High risk, as rated", lambda r: r["E17_leakage_risk"] == "high"),

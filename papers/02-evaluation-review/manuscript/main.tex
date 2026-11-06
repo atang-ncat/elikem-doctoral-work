@@ -400,11 +400,18 @@ consistency. \todo{re-extraction agreement on the split unit.}
 Proportions are reported with 95\% Wilson intervals \citep{wilson1927} per
 period; differences between periods (2021--2026 minus 2018--2020) with
 Newcombe's interval \citep{newcombe1998}; and pooled estimates weighted by
-each period's estimated number of eligible studies, so that they describe
-the literature as a whole, which is dominated by recent studies. Reported
-accuracies are not pooled in a meta-analysis: tasks, data sets and splits
-are too heterogeneous, and whether they are comparable at all is one of
-the questions of this review.
+each period's estimated number of eligible studies, with MOVER intervals
+\citep{zou2008mover}, so that they describe the literature as a whole.
+Reported accuracies are not pooled in a meta-analysis: tasks, data sets and
+splits are too heterogeneous, and whether they are comparable at all is one
+of the questions of this review. Instead, the headline accuracy of CN-versus-AD
+studies is compared across leakage-risk categories by the difference in
+medians with a bootstrap interval (primary), and by a linear regression
+adjusted for data set family (ADNI, OASIS, Kaggle, other) and input type
+(2D or 3D) (secondary). Kaggle-based studies are compared with the other
+studies of the same period, and three sensitivity analyses (excluding
+conference papers, excluding Kaggle-based studies, treating unclear risk as
+high) were planned in the protocol.
 
 \begin{table}[H]
 \centering
@@ -451,22 +458,22 @@ update with the extraction sheet.}
 
 Table~\ref{tab:characteristics} describes the 100 studies. ADNI is the
 most common data source (\revADNI{} studies), followed by the OASIS
-releases (\revOASIS{}); \revKaggle{} studies use one of the pre-sliced
-Kaggle releases (\revKaggleB{} of them from 2021--2026). Two-dimensional
-input is the norm (\revTwoD{} studies use 2D or 2.5D slices, \revThreeD{}
-use 3D volumes or patches), and most models are convolutional;
-transformer or hybrid models appear in \revTransformer{} studies.
-\revEarlyClass{} studies include an early-stage class (MCI or very mild
-dementia) in at least one task. Most evaluate on a single hold-out split
-(\revHoldout{} studies), and \revSubjReported{} report how many people the
-data came from.
+releases (\revOASIS{}). \revKaggle{} studies use one of the pre-sliced
+Kaggle releases, all of them from 2021--2026. Two-dimensional input is the
+most common (\revTwoD{} studies use 2D or 2.5D slices, \revThreeD{} use 3D
+volumes or patches), and most models are convolutional; transformer or
+hybrid models appear in \revTransformer{} studies. \revEarlyClass{}
+studies include an early-stage class (MCI or very mild dementia) in at
+least one task. Half evaluate on a single hold-out split (\revHoldout{}
+studies), and \revSubjReported{} report how many people the data came
+from; the others give only numbers of scans or images.
 
 \begin{table}[H]
 \centering
 \footnotesize
 \caption{Characteristics of the included studies by period: number of
-studies (percentage of the period). A study can count in several data set
-and input rows.}
+studies (percentage of the period). A study can count in several data set,
+input and model rows.}
 \label{tab:characteristics}
 \begin{tabular}{l c c c}
 \toprule
@@ -481,32 +488,40 @@ and input rows.}
 \section{Data Splitting and Leakage}
 \label{sec:splitting}
 
-\paragraph{The split unit.} Table~\ref{tab:splitting} shows how the
+\paragraph{The split unit (RQ1).} Table~\ref{tab:splitting} shows how the
 studies divided their data. A subject-level split, the only one that
 prevents a person from appearing on both sides, is reported by
 \revSubjectA\% of studies from 2018--2020 and \revSubjectB\% from
 2021--2026. Image- or slice-level splits rose from \revImageA\% to
-\revImageB\%, and \revUnitUnclearA\% and \revUnitUnclearB\% of studies did
-not state the unit at all. In most of these the methods section has a
-single sentence such as ``the images were randomly divided into training
-and test sets'', which does not say whether a person's images were kept
+\revImageB\%, the only change in the split unit whose interval excludes
+zero. The remaining studies split by scan (\revScanA\% and \revScanB\%) or
+do not name the unit (\revUnitUnclearA\% and \revUnitUnclearB\%). Of the
+\revUnitUnclearN{} studies that do not name it, \revUnitNoSplit{} describe
+no split at all; the others describe a random division of ``the data'' or
+``the images'' without saying whether a person's images were kept
 together.
 
-\paragraph{Can a subject split be checked?} A stated subject-level split is
-only as good as the evidence for it. Among the studies that split by
-subject, \revVerifiableA\% (2018--2020) and \revVerifiableB\% (2021--2026)
-give subject counts per set, a described grouping procedure, or code or
-split files; the rest state the split in one sentence, or give counts that
-contradict it.
+\paragraph{Can a subject split be checked? (RQ2)} A stated subject-level
+split is only as good as the evidence for it. Of the \revSubjN{} studies
+that split by subject, \revSubjStatedOnly{} state it in a single sentence
+with no counts or procedure, and in \revSubjContradicted{} the counts the
+paper gives contradict the claim (for example, more ``subjects'' than the
+data set contains, or numbers that match scans rather than people). Only
+\revVerifiableA\% (2018--2020) and \revVerifiableB\% (2021--2026) of
+subject splits give subject counts per set, a described grouping
+procedure, or code or split files.
 
 \paragraph{Other leakage.} The most common other source is model
 selection on the test set: \revTestSelA\% and \revTestSelB\% of studies
 have no separate validation set and choose the epoch, the model or its
-hyperparameters by test performance. Augmentation or oversampling of the
-whole data set before the split (\revAugA\% and \revAugB\%), normalisation
-or feature selection fitted on all data (\revFitA\% and \revFitB\%), and
-repeat visits of a person on both sides (\revVisitsA\% and \revVisitsB\%)
-are rarer, but each is enough on its own to inflate the test result.
+hyperparameters by test performance. A correct split unit does not protect
+against it: \revSubjTestSel{} of the \revSubjN{} subject-split studies
+select on the test set, and \revSubjOtherLeak{} have at least one other
+leakage source. Augmentation or oversampling of the whole data set before
+the split (\revAugA\% and \revAugB\%), normalisation or feature selection
+fitted on all data (\revFitA\% and \revFitB\%), and repeat visits of a
+person on both sides (\revVisitsA\% and \revVisitsB\%) are rarer. Sources
+accumulate: \revTwoPlusSources{} studies have two or more.
 
 \paragraph{Leakage risk.} To summarise each study, we rate its leakage risk
 from what it reports. A study is at high risk if it splits by image or
@@ -520,17 +535,18 @@ pre-sliced releases a subject-level split requires parsing participant
 identifiers from file names, which a reader would expect to be described.
 Under this rule, \revHighA\% of studies from 2018--2020 and \revHighB\%
 from 2021--2026 are at high risk, and only \revLowA\% and \revLowB\% at
-low risk; across the eligible literature, the pooled estimates are
-\revHighP\% high and \revLowP\% low.
+low risk. Because recent studies far outnumber earlier ones, the pooled
+estimates for the eligible literature as a whole (\revHighP\% high,
+\revLowP\% low) are close to the 2021--2026 figures.
 
 \begin{table}[H]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \caption{Data splitting and leakage risk: percentage of studies (95\%
-Wilson interval) per period; difference in percentage points (95\%
-Newcombe interval); pooled estimate weighted by the estimated number of
-eligible studies per period.}
+Wilson interval) per period; difference in percentage points, 2021--2026
+minus 2018--2020 (95\% Newcombe interval); pooled estimate weighted by the
+estimated number of eligible studies per period (95\% MOVER interval).}
 \label{tab:splitting}
 \begin{tabular}{l c c c c}
 \toprule
@@ -546,23 +562,24 @@ eligible studies per period.}
 \label{sec:reporting}
 
 Early-stage detection is the clinical motivation of most of these studies,
-yet a single accuracy over all classes can hide a poor result for MCI or
-very mild dementia. Of the studies with an early-stage class,
-\revEarlySepA\% (2018--2020) and \revEarlySepB\% (2021--2026) report it
-separately, as its own binary task or as a per-class figure
-(Table~\ref{tab:reporting}). Accuracy is reported by almost every study;
-balanced accuracy, which corrects for class imbalance, by
-\revBalAccAll{} of 100, and any measure of uncertainty (an interval, a
-standard deviation across folds or runs, or a statistical test) by
-\revVarianceA\% and \revVarianceB\%.
+and a single accuracy over all classes can hide a poor result for MCI or
+very mild dementia. Most studies avoid this: of those with an early-stage
+class, \revEarlySepA\% (2018--2020) and \revEarlySepB\% (2021--2026)
+report it separately, as its own binary task or as a per-class figure
+(Table~\ref{tab:reporting}, RQ3), and per-class metrics became more common
+(\revPerClassA\% to \revPerClassB\%). Other reporting is thin. Accuracy is
+reported by \revAccuracyReported{} of the 100 studies; balanced accuracy,
+which corrects for class imbalance, by \revBalAccAll; and any measure of
+uncertainty (an interval, a standard deviation across folds or runs, or a
+statistical test) by \revVarianceA\% and \revVarianceB\%.
 
 The comparisons that would show whether a deep network adds anything are
-mostly missing. Most studies compare their model only with other deep
-networks they trained (\revOtherDeepA\% and \revOtherDeepB\%), or with
-none (\revNoBaselineA\% and \revNoBaselineB\%). Only \revNonImagingAll{}
-of the 100 studies trained a non-imaging baseline such as age and
-cognitive scores or brain volumes, and \revClassicalAll{} a classical
-machine-learning model on the same data.
+mostly missing. Comparing with other deep networks trained by the authors
+became the norm (\revOtherDeepA\% to \revOtherDeepB\%), and studies with
+no baseline at all fell from \revNoBaselineA\% to \revNoBaselineB\%. Only
+\revNonImagingAll{} of the 100 studies trained a non-imaging baseline,
+such as a model on age and cognitive scores or on brain volumes, and
+\revClassicalAll{} a classical machine-learning model on the same data.
 
 \begin{table}[H]
 \centering
@@ -570,7 +587,7 @@ machine-learning model on the same data.
 \setlength{\tabcolsep}{4pt}
 \caption{Reporting, baselines, external validation and availability:
 percentage of studies (95\% Wilson interval) per period; difference
-(95\% Newcombe interval); pooled estimate.}
+(95\% Newcombe interval); pooled estimate (95\% MOVER interval).}
 \label{tab:reporting}
 \begin{tabular}{l c c c c}
 \toprule
@@ -587,40 +604,60 @@ percentage of studies (95\% Wilson interval) per period; difference
 
 Testing a trained model, without retraining, on an independent cohort is
 the most direct check of generalisation, and it also guards against
-leakage that a methods section does not reveal. It is rare:
-\revExternalAll{} of the 100 studies do it (Table~\ref{tab:reporting}).
-Availability is no better. Code is linked by \revCodeAll{} studies and
-split files by \revSplitFilesAll{}, so for almost every study a reader
-cannot check from released material which people were tested.
+leakage that a methods section does not reveal. It is rare (RQ4):
+\revExternalAll{} of the 100 studies do it (Table~\ref{tab:reporting}),
+most often by training on ADNI and testing on AIBL. Availability is no
+better. Code is linked by \revCodeAll{} studies and split files by
+\revSplitFilesAll{}, so for almost every study a reader cannot check from
+released material which people were tested.
 
 % ===========================================================================
 \section{Reported Accuracy and Leakage Risk}
 \label{sec:accuracy}
 
-If leakage inflates results, studies at high risk should report higher
-accuracy. Table~\ref{tab:accuracy} and Figure~\ref{fig:accuracy} compare
-the headline accuracy of the \revAccN{} studies that report one as a
-proportion. Across all primary tasks, the median is \revAccHighMed\% for
-high-risk and \revAccLowMed\% for low-risk studies (difference
-\revAccDiff{} points, 95\% bootstrap interval \revAccDiffCi). The tasks
-differ between the groups, from AD versus cognitively normal to
-four-class dementia staging and MCI conversion, so the comparison is
-repeated within one task. Restricted to AD versus cognitively normal,
-the medians are \revAccADCNHighMed\% (high, $n = \revAccADCNHighN$) and
-\revAccADCNLowMed\% (low, $n = \revAccADCNLowN$), a difference of
-\revAccADCNDiff{} points (\revAccADCNDiffCi). \todo{Adjusted comparison
-(data set family, input type) after the final merge; small low-risk
-groups.}
+If leakage inflates results, studies at higher risk should report higher
+accuracy (RQ5). The comparison uses the headline accuracy of each study
+(\revAccN{} studies; \revOtherMetricN{} headline another metric, mostly
+AUC, and \revAccMissing{} give no single headline value).
+Table~\ref{tab:accuracy} and Figure~\ref{fig:accuracy} show the results.
+
+\paragraph{CN versus AD (primary).} For the most common task, the medians
+are \revAccADCNLowMed\% for low-risk ($n = \revAccADCNLowN$),
+\revAccADCNUnclearMed\% for unclear ($n = \revAccADCNUnclearN$) and
+\revAccADCNHighMed\% for high-risk studies ($n = \revAccADCNHighN$): a
+difference of \revAccADCNHighDiff{} points (95\% bootstrap interval
+\revAccADCNHighDiffCi). Adjusted for data set family and input type in a
+linear regression, the difference is \revRegHigh{} points
+(\revRegHighCi; $n = \revRegN$). There is no detectable association. For
+this task, honest evaluation already reaches the low 90s, so there is
+little room for leakage to add.
+
+\paragraph{Tasks with an early-stage class (exploratory).} The picture is
+different where the task is hard. For tasks that include MCI or very mild
+dementia, low-risk studies report a median of \revAccEarlyLowMed\%
+($n = \revAccEarlyLowN$), against \revAccEarlyHighMed\% for high-risk
+($n = \revAccEarlyHighN$) and \revAccEarlyUnclearMed\% for unclear studies
+($n = \revAccEarlyUnclearN$): a difference of \revAccEarlyHighDiff{}
+points (\revAccEarlyHighDiffCi). The \revKgStageN{} Kaggle studies that
+stage dementia on the pre-sliced OASIS release report a median of
+\revKgStageMed\%. On the source data of that release, with a
+subject-level split, four standard architectures reach 49--52\% image
+accuracy in participants aged 60 or over \citep{tang2026paper1}. Across all tasks, adjusted for task type, data set
+family and input type, high-risk studies report \revRegAllHigh{} points
+more than low-risk studies (\revRegAllHighCi). These comparisons were not
+pre-specified and the low-risk groups are small, so they are
+hypothesis-generating.
 
 \begin{table}[H]
 \centering
 \footnotesize
 \caption{Headline accuracy (\%) by leakage risk: number of studies,
-median and interquartile range.}
+median, interquartile range, and difference in medians from low-risk
+studies (95\% bootstrap interval).}
 \label{tab:accuracy}
-\begin{tabular}{l c c c}
+\begin{tabular}{l c c c c}
 \toprule
-& \emph{Studies} & \emph{Median} & \emph{IQR} \\
+& \emph{Studies} & \emph{Median} & \emph{IQR} & \emph{Difference} \\
 \midrule
 \tabrows{tab_accuracy}
 \bottomrule
@@ -641,23 +678,32 @@ median and interquartile range.}
   legend style={draw=none, font=\footnotesize, at={(0.03,0.03)}, anchor=south west},
   legend cell align=left]
 \addplot[only marks, mark=*, mark size=2.4pt, color=seriesA, mark options={fill=seriesA, draw=white, line width=0.4pt}]
-  table[x=x, y=y] {data/acc_low_A.dat};
-\addlegendentry{2018--2020}
+  table[x=x, y=y] {data/acc_low_ADCN.dat};
+\addlegendentry{CN vs AD}
 \addplot[only marks, mark=square*, mark size=2.2pt, color=seriesB, mark options={fill=seriesB, draw=white, line width=0.4pt}]
-  table[x=x, y=y] {data/acc_low_B.dat};
-\addlegendentry{2021--2026}
+  table[x=x, y=y] {data/acc_low_Early.dat};
+\addlegendentry{With an early-stage class}
+\addplot[only marks, mark=triangle*, mark size=2.4pt, color=ink2, mark options={fill=ink2, draw=white, line width=0.4pt}]
+  table[x=x, y=y] {data/acc_low_Other.dat};
+\addlegendentry{Other tasks}
 \addplot[only marks, mark=*, mark size=2.4pt, color=seriesA, mark options={fill=seriesA, draw=white, line width=0.4pt}, forget plot]
-  table[x=x, y=y] {data/acc_unclear_A.dat};
+  table[x=x, y=y] {data/acc_unclear_ADCN.dat};
 \addplot[only marks, mark=square*, mark size=2.2pt, color=seriesB, mark options={fill=seriesB, draw=white, line width=0.4pt}, forget plot]
-  table[x=x, y=y] {data/acc_unclear_B.dat};
+  table[x=x, y=y] {data/acc_unclear_Early.dat};
+\addplot[only marks, mark=triangle*, mark size=2.4pt, color=ink2, mark options={fill=ink2, draw=white, line width=0.4pt}, forget plot]
+  table[x=x, y=y] {data/acc_unclear_Other.dat};
 \addplot[only marks, mark=*, mark size=2.4pt, color=seriesA, mark options={fill=seriesA, draw=white, line width=0.4pt}, forget plot]
-  table[x=x, y=y] {data/acc_high_A.dat};
+  table[x=x, y=y] {data/acc_high_ADCN.dat};
 \addplot[only marks, mark=square*, mark size=2.2pt, color=seriesB, mark options={fill=seriesB, draw=white, line width=0.4pt}, forget plot]
-  table[x=x, y=y] {data/acc_high_B.dat};
+  table[x=x, y=y] {data/acc_high_Early.dat};
+\addplot[only marks, mark=triangle*, mark size=2.4pt, color=ink2, mark options={fill=ink2, draw=white, line width=0.4pt}, forget plot]
+  table[x=x, y=y] {data/acc_high_Other.dat};
 \end{axis}
 \end{tikzpicture}
-\caption{Headline accuracy of each study by leakage risk and period (all
-primary tasks; points jittered horizontally).}
+\caption{Headline accuracy of each study by leakage risk and type of
+primary task (points jittered horizontally). Leakage risk makes little
+difference for CN versus AD, where accuracy is high in every group, and a
+large one for tasks with an early-stage class.}
 \label{fig:accuracy}
 \end{figure}
 
@@ -665,23 +711,54 @@ primary tasks; points jittered horizontally).}
 \section{Change over Time and the Kaggle Releases}
 \label{sec:time}
 
-Practice has not improved since the earlier warnings. The share of
-studies at high risk is \revHighA\% in 2018--2020 and \revHighB\% in
-2021--2026 (Table~\ref{tab:splitting}), and the share at low risk
-\revLowA\% and \revLowB\%. The shift is driven by image-level splits,
-which are tied to the pre-sliced Kaggle releases: \revKgHigh{} of the
-\revKgN{} Kaggle-based studies are at high risk (\revKgImage{} of them
-split by image), against \revNotKgHigh{} of the \revNotKgN{} other studies
-(\revNotKgHighPct\%).
+There is no sign that practice improved after the earlier warnings
+(RQ6). The share of studies at high risk went from \revHighA\% in
+2018--2020 to \revHighB\% in 2021--2026, and the share at low risk from
+\revLowA\% to \revLowB\% (Table~\ref{tab:splitting}). Neither difference
+is precise enough to show a change in either direction, but the rise in
+image-level splits is. Reporting, by contrast, did improve: per-class
+metrics and author-trained comparison models became more common, and
+studies with no baseline rarer (Table~\ref{tab:reporting}). What did not
+change is what a reader needs to trust the numbers: non-imaging baselines
+(\revNonImagingA\% and \revNonImagingB\%), external validation
+(\revExternalA\% and \revExternalB\%) and split files
+(\revSplitFilesA\% and \revSplitFilesB\%) stayed rare. Studies now report
+more about their results, but not more about how those results were
+obtained.
 
-Table~\ref{tab:sensitivity} shows that the main estimate does not depend
-on single rating choices. Not counting the \revInferredFlags{} studies in
-which test-set selection was inferred from wording such as ``optimised for
-best performance'' changes the high-risk share only slightly; restricting
-to journal articles leaves it unchanged in direction; and excluding the
+Much of the rise in image-level splits comes with the pre-sliced Kaggle
+releases. All \revKaggle{} Kaggle-based studies are from 2021--2026, so
+Table~\ref{tab:kaggle} compares them with the other studies of that
+period. \revKgBImage\% of Kaggle-based studies split by image, against
+\revOtBImage\% of the others, and \revKgBHigh\% are at high risk, against
+\revOtBHigh\%; none is at low risk.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Kaggle-based studies and the other studies of 2021--2026:
+percentage (95\% Wilson interval) and difference (95\% Newcombe
+interval). $^{a}$Of studies with an early-stage class.}
+\label{tab:kaggle}
+\begin{tabular}{l c c c}
+\toprule
+& \emph{Kaggle} ($n = \revKgBN$) & \emph{Other} ($n = \revOtBN$) & \emph{Difference} \\
+\midrule
+\tabrows{tab_kaggle}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sensitivity} tests the main estimate against the choices
+behind it, as planned in the protocol. Excluding conference papers leaves
+it unchanged. Not counting the \revInferredFlags{} studies in which
+test-set selection was inferred from wording such as ``optimised for best
+performance'' lowers the high-risk share only slightly. Excluding the
 Kaggle-based studies removes most of the difference between the periods.
-Treating unclear as high, the upper bound on the share of studies whose
-reported results may be inflated by leakage is \revHighUnclearP\%.
+Treating unclear as high gives the upper bound: in \revHighUnclearP\% of
+the eligible literature, the reported results either are at risk of
+leakage or cannot be checked for it.
 
 \begin{table}[H]
 \centering
@@ -689,7 +766,7 @@ reported results may be inflated by leakage is \revHighUnclearP\%.
 \setlength{\tabcolsep}{4pt}
 \caption{Sensitivity of the high-risk share to rating and sample choices:
 percentage (95\% Wilson interval) per period; difference (95\% Newcombe
-interval); pooled estimate.}
+interval); pooled estimate (95\% MOVER interval).}
 \label{tab:sensitivity}
 \begin{tabular}{l c c c c}
 \toprule
