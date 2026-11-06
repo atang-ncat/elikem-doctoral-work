@@ -1490,60 +1490,123 @@ For data set curators: ship pre-sliced releases with participant
 identifiers in a column and a default subject-level split.
 
 \subsection{Open Gaps}
+\label{sec:gaps}
 
-The review measures how studies are evaluated and reported; several
-questions it raises cannot be answered from the papers themselves.
+This review describes how the field evaluates and reports its models. Its
+findings also show what the field does not yet know: questions that the
+published studies cannot answer, however carefully they are read, and that
+need new studies, new data releases or new policies to close.
+Table~\ref{tab:gaps} lists nine such gaps in three groups, each with the
+finding of this review that exposes it and the kind of work that would
+close it. The text below explains each.
 
-\paragraph{How much leakage inflates published results.} The gap between
-high- and low-risk studies on early-stage tasks is an association across
-different studies, data sets and models, not a measured inflation. The size
-of the inflation can only be measured by re-evaluating the same models
-under a subject-level split, as \citet{yagis2021leakage} and
-\citet{tang2026paper1} did for a few architectures and data sets. A
-re-evaluation of a random sample of published models, with their own code,
-would turn the association into an estimate.
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\caption{Open gaps in the evaluation of deep learning for AD classification
+from MRI, the evidence for each from this review, and what would close it.}
+\label{tab:gaps}
+\begin{tabular}{p{0.4cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+& \emph{Gap} & \emph{What this review shows} & \emph{What would close it} \\
+\midrule
+\multicolumn{4}{l}{\emph{What the published results mean}} \\
+1 & How much leakage inflates accuracy & Early-stage accuracy is \revAccEarlyHighDiff{} points higher at high risk, as an association across studies & Re-evaluating published models with their own code under a subject-level split \\
+2 & What the unclear studies did & \revUnclearP\% of the literature cannot be rated; their accuracies resemble the high-risk ones & Split files requested from a random sample of unclear studies \\
+3 & Honest early-stage accuracy & Only \revAccEarlyLowN{} low-risk studies report an early-stage task & Low-risk studies of early-stage tasks on several data sets, with intervals \\
+4 & Uncertainty of reported results & \revVarianceA\% and \revVarianceB\% report any interval or spread; headline unit (image or person) not always stated & Intervals and the unit of the headline metric as a reporting norm \\
+\midrule
+\multicolumn{4}{l}{\emph{What the evaluation designs leave untested}} \\
+5 & Leakage through scans and visits & Scan-level splits are rare and rated unclear; repeat visits are rarely mentioned & Experiments comparing subject-, visit-, scan- and image-level splits on the same data \\
+6 & Whether imaging adds to simple predictors & \revNonImagingAll{} of 100 studies compare with a non-imaging baseline & Age, cognitive and volume baselines on the same folds as standard \\
+7 & Generalisation to new data & \revExternalAll{} of 100 studies test on an independent data set & External validation across sites, scanners and populations \\
+\midrule
+\multicolumn{4}{l}{\emph{What would change practice}} \\
+8 & Data releases that invite leakage & Pre-sliced Kaggle releases: \revKgBHigh\% of their studies at high risk; one release of undocumented origin & Releases with participant identifiers, provenance and a default subject-level split \\
+9 & Whether guidelines and policies work & High-risk share did not fall after the warnings, TRIPOD+AI and code policies & Before-and-after studies around journal or data-set policy changes \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\paragraph{Splits by scan and by visit.} Splitting by scan or by visit
-keeps a person's slices of one acquisition together but lets their other
-scans cross the split. Such splits were rarely reported here
-(\revScanA\% of studies in 2018--2020 and \revScanB\% in 2021--2026), and how much they leak has,
-to our knowledge, not been measured; the risk rule rates them unclear rather than high for that
-reason. Repeat scans of one session are near-identical, so they may leak
-almost as much as an image split, but this has to be measured.
+\paragraph{What the published results mean.} The first gap is the size of
+the problem. This review shows that high-risk studies report higher
+early-stage accuracies than low-risk ones (Section~\ref{sec:accuracy}),
+but the studies differ in data, models and tasks, so the difference is an
+association, not a measured inflation. Experiments that hold a model fixed
+and change only the split show that the inflation can be large
+\citep{yagis2021leakage,tang2026paper1}, but they cover a few
+architectures and data sets. How much the published literature as a whole
+is inflated would need the published models themselves to be re-run under
+a subject-level split; the few studies that release code
+(Section~\ref{sec:external}) show that this is possible for a minority of
+them.
 
-\paragraph{What the unclear studies did.} Nearly a third of the
-eligible literature (\revUnclearP\%) cannot be classified from what it reports.
-Whether these studies split correctly is unknown, and only their split
-files or the authors can settle it. A follow-up that requests split files
-from a random sample of them would show whether ``unclear'' behaves like
-low or like high risk. Their reported accuracies point to high: on
-early-stage tasks the unclear studies report a median of
-\revAccEarlyUnclearMed\% ($n = \revAccEarlyUnclearN$), close to the
-high-risk \revAccEarlyHighMed\% and far from the low-risk
-\revAccEarlyLowMed\% (Section~\ref{sec:accuracy}).
+The second gap is the \revUnclearP\% of the literature whose split cannot
+be judged from the paper. The review rates these studies unclear rather
+than guessing, but their reported accuracies on early-stage tasks
+(median \revAccEarlyUnclearMed\%) are close to those of high-risk studies
+(\revAccEarlyHighMed\%) and far from low-risk ones
+(\revAccEarlyLowMed\%). Whether they leak can only be settled with their
+split files or code; a follow-up that requests these from a random sample
+of unclear studies would show which way the category leans.
 
-\paragraph{Honest early-stage accuracy.} Only \revAccEarlyLowN{} studies in
-the sample are at low risk and report an accuracy on a task with an
-early-stage class, so how well MCI or very mild dementia can be told apart
-from normal ageing on structural MRI still rests on a handful of studies
-and on benchmark evaluations
-\citep{bron2015caddementia,samper2018reproducible,wen2020reproducible}. Low-risk studies
-of early-stage tasks, ideally on more than one data set, are what the
-field lacks most.
+The third gap follows from the first two: how well the early stages can
+be classified at all. Only \revAccEarlyLowN{} studies in the sample are at
+low risk and report an accuracy on a task with an MCI or very mild
+dementia class. Together with benchmark evaluations
+\citep{bron2015caddementia,samper2018reproducible,wen2020reproducible},
+they are the evidence for honest early-stage performance, and that
+evidence is thin, mostly from ADNI, and without intervals.
 
-\paragraph{Generalisation beyond the training data.} External validation
-was too rare (\revExternalAll{} of 100 studies) to test whether models
-from high-risk studies fail more often on new data than models from
-low-risk studies. That comparison would show directly whether leakage
-matters for clinical use, not only for the reported numbers.
+The fourth gap concerns the numbers themselves. Few studies report an
+interval or a spread across folds (\revVarianceA\% and \revVarianceB\%),
+and papers do not always say whether the headline accuracy is computed
+per image or per person. Without either, a reader cannot tell whether two studies, or
+two models in one study, differ at all; on test sets of a few dozen to a
+few hundred participants, many reported differences are smaller than the
+uncertainty of a single estimate \citep{varoquaux2018cv}.
 
-\paragraph{What changes practice.} The high-risk share did not fall, and
-split files and non-imaging baselines stayed rare, although the leakage
-warnings of 2019--2021 preceded the later period and TRIPOD+AI (2024) and
-journal code policies appeared during it. Whether mandatory split files, data-set releases with
-a default subject-level split, or reviewer checklists change what is
-reported is untested; a before-and-after comparison around a journal's
-policy change would answer it.
+\paragraph{What the evaluation designs leave untested.} The fifth gap is
+the leakage through units between the image and the person. A split by
+scan or session keeps one acquisition together but lets a person's other
+scans, often taken minutes apart, cross the split; a split by visit does
+the same for longitudinal data. Scan-level splits were reported by
+\revScanA\% of studies in 2018--2020 and \revScanB\% in 2021--2026, and the risk rule rates them
+unclear because how much they leak has, to our knowledge, not been
+measured. Repeat scans of one session are near-identical, so they may leak
+nearly as much as an image split; experiments that compare subject-,
+visit-, scan- and image-level splits on the same data would settle it.
+
+The sixth gap is whether imaging adds anything to what is known without
+it. Age, cognitive scores and global brain volumes separate the diagnostic
+groups well, especially in the early stages, yet only \revNonImagingAll{}
+of the 100 studies compare their model with such a baseline. Most compare
+architectures with each other, which ranks the architectures but does not
+show that the image contributes beyond these simple predictors.
+
+The seventh gap is generalisation. Only \revExternalAll{} studies test
+their model on an independent data set, too few to ask whether models from
+high-risk studies fail more often on new data than models from low-risk
+studies. That comparison would show whether leakage matters for clinical
+use and not only for the reported numbers, and it needs external
+validation across sites, scanners and populations to become routine.
+
+\paragraph{What would change practice.} The eighth gap lies with the data
+rather than the studies. The pre-sliced Kaggle releases come without
+participant identifiers in a column, without a default split, and, for one
+of them, without a documented origin; \revKgBHigh\% of the studies that use
+them are at high risk. Releases that carry identifiers, provenance and a
+subject-level split by default would remove the most common route to
+leakage at its source, and whether they do so is itself testable.
+
+The ninth gap is what works. The high-risk share did not fall between the
+periods, although the leakage warnings of 2019--2021 preceded the later
+period and TRIPOD+AI \citep{collins2024tripodai} and journal code policies
+appeared during it. Whether mandatory split files, reviewer checklists or
+data releases with default splits change what is reported is untested;
+comparisons before and after a journal or a data-set provider changes its
+policy would answer it.
 
 \subsection{Limitations}
 
