@@ -365,6 +365,18 @@ def main():
                     if r["E17_leakage_risk"] == k and grp_of(r) == g:
                         f.write(f"{i + 1 + off + jit.uniform(-0.07, 0.07):.3f} {100 * v:.2f}\n")
 
+    # §9 RQ6: within-period year trend (descriptive only, protocol §8)
+    years = sorted({int(r["E1_year"]) for r in rows})
+    with (MS / "data" / "year_risk.dat").open("w") as f:
+        f.write("year label n high unclear low\n")
+        for y in range(years[0], years[-1] + 1):
+            g = [r for r in rows if int(r["E1_year"]) == y]
+            n = len(g)
+            share = {k: (100 * sum(r["E17_leakage_risk"] == k for r in g) / n if n else 0) for k in risks}
+            f.write(f"{y} {{{y} ($n={n}$)}} {n} {share['high']:.1f} {share['unclear']:.1f} {share['low']:.1f}\n")
+    macros["revYearsMissing"] = ", ".join(str(y) for y in range(years[0], years[-1] + 1)
+                                          if not any(int(r["E1_year"]) == y for r in rows)) or "none"
+
     # §5 extra descriptive counts
     subj = [r for r in rows if r["E8_split_unit"] == "subject"]
     macros["revSubjN"] = len(subj)
