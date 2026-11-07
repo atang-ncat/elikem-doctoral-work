@@ -85,7 +85,7 @@ every probe. Zero-shot staging is at chance, and a post hoc positive
 control shows it cannot be interpreted: CLIP and BiomedCLIP rank young
 brains as older, and LLaVA-Med does not follow the answer
 format. Frozen probes match or exceed the fine-tuned networks, but on
-ranking (macro AUC) the difference is not resolved. The features encode
+ranking (macro AUC) the difference is not resolved in this cohort. The features encode
 the person: with no task training, the nearest neighbour of a slice is
 another scan of the same participant in \idEnc{} of cases, and splitting by
 scan rather than participant already gives participant-level AUCs of up to
@@ -152,10 +152,11 @@ on about 130 training participants per fold, where a network with millions
 of parameters can fit the individual faster than the disease. The two
 readings call for different responses: the first for different data
 (registered volumes, other modalities), the second for better use of the
-images we have. Foundation models, large networks pretrained on millions
-of images and meant to be adapted to many tasks
-\citep{bommasani2021opportunities,moor2023generalist}, are the natural test
-of the second reading. They can be used in three ways:
+images we have. Foundation models, large networks pretrained on broad
+data, mostly without task labels, and meant to be adapted to many tasks
+\citep{bommasani2021opportunities,moor2023generalist}
+(Section~\ref{sec:related-fm}), are the natural test of the second
+reading. They can be used in three ways:
 
 \begin{itemize}
   \item \emph{Fine-tuning:} all weights are updated on the target task.
@@ -275,6 +276,27 @@ shortcut from the data, by restricting the cohort, and measured what the
 images add to age and volume \citep{tang2026paper1}.
 
 \subsection{Foundation Models and Transfer in Medical Imaging}
+\label{sec:related-fm}
+
+The term \emph{foundation model} was introduced for models trained on broad
+data at scale, usually with objectives that need no task labels, that can
+then be adapted to a wide range of downstream tasks
+\citep{bommasani2021opportunities}. Three properties set them apart from
+networks built for one task. First, their pretraining data are large and
+varied: CLIP was trained on 400 million image--text pairs from the web
+\citep{radford2021clip}, and DINOv2 on 142 million curated images
+\citep{oquab2024dinov2}. Second, the training objective comes from the data
+themselves, for example matching an image with its caption (contrastive
+image--text learning) or matching two views of the same image
+(self-distillation), rather than from expert labels. Third, they are meant
+to be reused without being built again: by fine-tuning all weights, by
+fitting a small classifier on frozen features (linear probing), or with no
+training at all (zero-shot use, by comparing an image with text or asking
+a question about it). Medical versions follow the same recipe on medical
+data, such as BiomedCLIP on 15 million figure--caption pairs from the
+biomedical literature \citep{zhang2025biomedclip} and LLaVA-Med on the same
+source \citep{li2023llavamed}, and are proposed as the basis of
+general-purpose medical AI \citep{moor2023generalist}.
 
 Pretraining on ImageNet \citep{deng2009imagenet} and fine-tuning on the
 target task is the default in medical imaging, but its benefit is smaller
@@ -498,8 +520,14 @@ participant stay in one fold.
 
 \subsection{Encoders}
 
-Table~\ref{tab:encoders} lists the encoders. All are used frozen, with no
-gradient update on OASIS data. Each slice is taken from the companion
+Table~\ref{tab:encoders} lists the encoders. CLIP, BiomedCLIP, DINOv2 and
+LLaVA-Med are foundation models in the sense of
+Section~\ref{sec:related-fm}: pretrained at scale without task labels and
+meant for reuse. The supervised ImageNet ResNet18 and ViT-B/16 are not;
+they are the reference, because they are the starting weights of the
+companion study's fine-tuned networks, so they separate the effect of
+freezing from the effect of large-scale pretraining. All are used frozen,
+with no gradient update on OASIS data. Each slice is taken from the companion
 study's preprocessing cache (head crop, zero-padding to a square, 224 pixels),
 scaled to $[0, 1]$, replicated to three channels and normalised with the
 encoder's own mean and standard deviation. The embedding is the
@@ -685,8 +713,10 @@ read from the run records (\texttt{reports/paper3/runtime.md}).
 This subsection brings every condition together with the baseline and the
 fine-tuned networks, before the hypotheses are taken in turn.
 Table~\ref{tab:main-age60} gives every condition in the primary cohort and
-Figure~\ref{fig:auc} shows the binary AUCs. The full cohort is in
-Appendix~\ref{app:full}.
+Figure~\ref{fig:auc} shows the binary AUCs. Table~\ref{tab:main-full} gives
+the same conditions in the full cohort, where age separates most of the
+classes; each subsection below reports the primary cohort first and then
+the full cohort.
 
 \begin{table}[H]
 \centering
@@ -706,6 +736,21 @@ added post hoc (A5). $^{\dagger}$Raw-pixel probe, added post hoc (A3).}
 Condition & Encoder & Binary AUC & $-$ baseline & 3-class bal.\ acc. & Macro AUC & Very Mild recall \\
 \midrule
 \tabrows{tab_main_age60}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{All conditions in the full cohort (347 participants; 345 in
+three-class scoring). Layout as Table~\ref{tab:main-age60}.}
+\label{tab:main-full}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Condition & Encoder & Binary AUC & $-$ baseline & 3-class bal.\ acc. & Macro AUC & Very Mild recall \\
+\midrule
+\tabrows{tab_main_full}
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -810,7 +855,7 @@ interval lies above zero, and one lies below it (DINOv2, \vOldPBDinoAucD{}
 \vOldPBDinoAucDCI{}). H3 holds: no encoder adds measurable information to
 age and two volumes. In the full cohort, where age separates the classes,
 probes reach \rFullPAuc{} (baseline \vFullBaseAuc{}) and P+B \rFullPBAuc{},
-again with no interval above zero (Appendix~\ref{app:full}).
+again with no interval above zero (Table~\ref{tab:main-full}).
 
 \subsection{Frozen Probes Versus Fine-Tuned Networks (Q2)}
 \label{sec:res-ft}
@@ -824,12 +869,15 @@ and \qOldBaAbove{} of 20 intervals lie above zero, including all four for
 DINOv2 (\qOldDinoBa{}). Section~\ref{sec:ph-ft} shows that this advantage
 comes from where the fine-tuned networks place their decision threshold,
 not from better ranking: on macro AUC, none of the 20 intervals lies above
-zero.
+zero. In the full cohort, where age carries most of the signal, the probes
+are further ahead in balanced accuracy (\qFullBa{}; \qFullBaAbove{} of 20
+intervals above zero), led by BiomedCLIP (\qFullBiomedBa{}) and DINOv2
+(\qFullDinoBa{}).
 
 \begin{table}[H]
 \centering
-\caption{Frozen P probes minus fine-tuned networks, age~$\geq$60 cohort.
-For each probe, the first line is the difference in three-class balanced
+\caption{Frozen P probes minus fine-tuned networks, in the age~$\geq$60
+cohort and the full cohort. For each probe, the first line is the difference in three-class balanced
 accuracy and the second the difference in macro AUC (post hoc, A5).
 Paired 95\% bootstrap intervals; bold where the interval excludes zero.}
 \label{tab:q2}
@@ -838,7 +886,11 @@ Paired 95\% bootstrap intervals; bold where the interval excludes zero.}
 \toprule
 P probe & $-$ DenseNet121 & $-$ EfficientNet-B0 & $-$ ResNet18 & $-$ ViT-B/16 \\
 \midrule
+\multicolumn{5}{l}{\emph{Age $\geq$ 60 cohort}} \\
 \tabrows{tab_q2_age60}
+\midrule
+\multicolumn{5}{l}{\emph{Full cohort}} \\
+\tabrows{tab_q2_full}
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -863,7 +915,10 @@ higher MMSE (\wOldMissedMmse{} versus \wOldCaughtMmse{}) and higher nWBV
 (\wOldMissedNwbv{} versus \wOldCaughtNwbv{}): on these measures they look
 like healthy older adults. The errors are thus partly shared, which points
 to a limit of the data for these participants rather than of any one
-method, but most misses are model-specific.
+method, but most misses are model-specific. In the full cohort, which H4
+does not cover, Very Mild recall of the probes is \rFullPVmd{}, against
+\vFullBaseVmd{} for the baseline and \fFullVmd{} for the fine-tuned
+networks (Table~\ref{tab:main-full}).
 
 \subsection{Identity and Age in the Features, and the Slice-Level Split (H5)}
 \label{sec:res-mech}
@@ -996,7 +1051,12 @@ the fine-tuned networks (\aOldFtMauc{}): the 20 differences range from
 \aOldQMauc{}, with \aOldQMaucAbove{} intervals above zero and
 \aOldQMaucBelow{} below (Table~\ref{tab:q2}). By the interpretation fixed in
 advance, DINOv2's gain in balanced accuracy is an operating-point effect,
-not better ranking.
+not better ranking. In the full cohort, the probes' macro AUC
+(\aFullPMauc{}) is again below the baseline's \aFullBaseMauc{} (differences
+\aFullPMaucD{}), but against the fine-tuned networks (\aFullFtMauc{}),
+\aFullQMaucAbove{} of the 20 differences lie above zero and
+\aFullQMaucBelow{} below (\aFullQMauc{}), so there the probes rank some
+participants better than some fine-tuned networks.
 
 Table~\ref{tab:perclass} shows where it comes from. The fine-tuned networks
 almost never predict Mild dementia in the primary cohort (Mild recall
@@ -1005,20 +1065,26 @@ baseline). The Very Mild gain over the baseline is bought at the other
 classes: the probes predict Very Mild for \kOldPShareVmd{} of participants
 against the baseline's \kOldBaseShareVmd{}, with Non-Demented recall falling
 from \kOldBaseNd{} to \kOldPNd{}, and Very Mild precision stays at
-\kOldPPrecVmd{} (baseline \kOldBasePrecVmd{}).
+\kOldPPrecVmd{} (baseline \kOldBasePrecVmd{}). The full cohort shows the
+same pattern in Mild recall (fine-tuned \kFullFtMd{}, probes \kFullPMd{},
+baseline \kFullBaseMd{}).
 
 \begin{table}[H]
 \centering
 \caption{Per-class recall, Very Mild precision and the share of
-participants predicted Very Mild, age~$\geq$60 cohort (post hoc, A6). Mean
-over repeats.}
+participants predicted Very Mild, in the age~$\geq$60 cohort and the full
+cohort (post hoc, A6). Mean over repeats.}
 \label{tab:perclass}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
 Model & Bal.\ acc. & Recall ND & Recall Very Mild & Recall Mild & Precision Very Mild & Predicted Very Mild \\
 \midrule
+\multicolumn{7}{l}{\emph{Age $\geq$ 60 cohort}} \\
 \tabrows{tab_perclass_age60}
+\midrule
+\multicolumn{7}{l}{\emph{Full cohort}} \\
+\tabrows{tab_perclass_full}
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -1100,8 +1166,8 @@ the age + nWBV + eTIV baseline.}
 of five frozen encoders, with or without the baseline variables, beats a
 logistic regression on age, nWBV and eTIV in participants aged 60 or over,
 and Very Mild recall stays below 0.5 for every probe. Frozen features
-perform about as well as fine-tuned networks, and on ranking the two
-cannot be told apart. This makes the first reading of the
+perform about as well as fine-tuned networks, and in that cohort the two
+cannot be told apart on ranking. This makes the first reading of the
 companion study's null result more likely: on these files, 2D slices carry
 little early-stage information beyond what age and two global volumes
 already provide, whichever way the network is trained. Larger, biomedical
@@ -1144,7 +1210,7 @@ in three-class balanced accuracy (\qOldResnetResnetBa{}
 AUC (\qOldResnetResnetAuc{} \qOldResnetResnetAucCI{} and \qOldVitVitAuc{}
 \qOldVitVitAucCI{}), but every interval includes zero, and on macro AUC,
 which does not depend on a threshold, no probe is ahead of any fine-tuned
-network (Section~\ref{sec:ph-ft}). A frozen encoder cannot memorise individuals,
+network in this cohort (Section~\ref{sec:ph-ft}). A frozen encoder cannot memorise individuals,
 yet the probes still did not reach the baseline. This makes it less likely
 that fine-tuning on about 130 participants was what held the companion
 study's networks back. The frozen route was also inexpensive: feature
@@ -1246,54 +1312,5 @@ P01 AG026276, R01 AG021910, P20 MH071616, U24 RR021382.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
-
-\appendix
-\section{Full Cohort}
-\label{app:full}
-
-\begin{table}[H]
-\centering
-\caption{All conditions in the full cohort (347 participants; 345 in
-three-class scoring). Layout as Table~\ref{tab:main-age60}.}
-\label{tab:main-full}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{llccccc}
-\toprule
-Condition & Encoder & Binary AUC & $-$ baseline & 3-class bal.\ acc. & Macro AUC & Very Mild recall \\
-\midrule
-\tabrows{tab_main_full}
-\bottomrule
-\end{tabular}}
-\end{table}
-
-\begin{table}[H]
-\centering
-\caption{Frozen P probes minus fine-tuned networks, full cohort. Layout as
-Table~\ref{tab:q2}.}
-\label{tab:q2-full}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lcccc}
-\toprule
-P probe & $-$ DenseNet121 & $-$ EfficientNet-B0 & $-$ ResNet18 & $-$ ViT-B/16 \\
-\midrule
-\tabrows{tab_q2_full}
-\bottomrule
-\end{tabular}}
-\end{table}
-
-\begin{table}[H]
-\centering
-\caption{Per-class recall, full cohort (post hoc, A6). Layout as
-Table~\ref{tab:perclass}.}
-\label{tab:perclass-full}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lcccccc}
-\toprule
-Model & Bal.\ acc. & Recall ND & Recall Very Mild & Recall Mild & Precision Very Mild & Predicted Very Mild \\
-\midrule
-\tabrows{tab_perclass_full}
-\bottomrule
-\end{tabular}}
-\end{table}
 
 \end{document}
