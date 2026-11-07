@@ -130,100 +130,19 @@ classification remains far from solved
 
 The gap between these two sets of numbers can arise from how a study is
 evaluated rather than from what its model has learned. Three groups of
-evaluation choices matter, and this review rates each of them.
-
-\paragraph{The split unit.} A brain MRI study yields many images per
-person. One 3D volume is cut into dozens of 2D slices, a session may
-include repeat acquisitions, and longitudinal cohorts add follow-up visits
-over several years. The \emph{split unit} is the level at which data are
-assigned to the training and test sets: the image level (single slices),
-the scan level (whole volumes or sessions) or the subject level (people).
-Only a subject-level split keeps every image of a person on one side. Under
-an image-level split, neighbouring slices of the same volume, which are
-nearly identical, fall into both sets; under a scan-level split, other
-scans or visits of the same person do. A model can then score well by
-recognising the person, from anatomy, scanner or image contrast, instead
-of the disease
-\citep{yagis2021leakage,wen2020reproducible,geirhos2020shortcut}. A
-subject-level split also has to be shown, not only stated: subject counts
-per set, a described grouping procedure or released split files let a
-reader check it.
-
-\paragraph{Other leakage.} A subject-level split is necessary but not
-sufficient. Four further routes let information from the test set reach
-training \citep{kapoor2023leakage} (Figure~\ref{fig:routes}):
-\begin{itemize}
-  \item \emph{Visits not grouped.} When a person has several visits, a
-  split by visit places the same brain in both sets, even if each visit
-  is treated as a separate ``subject''.
-  \item \emph{Augmentation or oversampling before the split.} Rotated,
-  flipped or synthetic copies of an image are near-duplicates of it. If
-  they are created before the split, copies of one image end up on both
-  sides.
-  \item \emph{Preprocessing fitted on all data.} Intensity normalisation,
-  feature selection or dimensionality reduction computed on the whole
-  dataset carries statistics of the test set into the model.
-  \item \emph{Model selection on the test set.} If the architecture,
-  hyperparameters or training epoch are chosen by test accuracy, often
-  because there is no separate validation set, the reported accuracy is
-  the best of many attempts on the same data and overstates performance on
-  new data.
-\end{itemize}
-A reader can rule out these routes only if the paper says when each step
-was applied and on which data. Together with the split unit, they decide
-each study's leakage-risk rating (Section~\ref{sec:splitting}). A study
-is at high risk if it splits by image or if any other route is reported as
-present; at low risk if it splits by subject, shows the subjects in each
-set (counts, a described procedure or split files) and reports no other
-route; and unclear otherwise.
-
-\paragraph{What is reported.} A study's \emph{task} is the set of classes
-it separates, such as cognitively normal (CN) versus AD, CN versus MCI
-versus AD, or stable versus progressive MCI (sMCI versus pMCI); tasks with
-an early-stage class include MCI or very mild dementia. The \emph{headline
-accuracy} is the single accuracy a study reports as its main result for its
-primary task. Even a leakage-free evaluation can mislead if the report
-hides where a model fails, so what a report shows matters as much as how
-the evaluation was done (Sections~\ref{sec:reporting}
-and~\ref{sec:external}):
-\begin{itemize}
-  \item \emph{Early-stage classes.} MCI and very mild dementia are the
-  stages at which detection would matter most, and the hardest to
-  classify. Overall accuracy on a multi-class task can stay high while the
-  early-stage class is often missed; only per-class results show this.
-  \item \emph{Uncertainty.} On a small test set, differences of several
-  percentage points lie within the error bars \citep{varoquaux2018cv}, so
-  an interval or the variation across folds is needed to read a result.
-  \item \emph{Baselines.} AD is associated with age and brain atrophy, so a
-  simple model on age and global brain volumes can already separate the
-  classes. Without such a comparison it is unclear whether a deep model
-  has learned more \citep{tang2026paper1}.
-  \item \emph{External validation.} A model tested only on held-out data
-  from the dataset it was trained on may rely on site, scanner or protocol
-  features. Testing on an independent cohort shows whether it generalises
-  \citep{roberts2021pitfalls,arbabshirani2017single}.
-  \item \emph{Availability.} Released code, trained models and split files
-  let others check the split and rerun the evaluation; without them, a
-  reader has only the paper's description.
-\end{itemize}
-
-\begin{figure}[t]
-\centering
-\resizebox{\linewidth}{!}{\input{diagrams/leakage_routes}}
-\caption{Three routes by which test information reaches training, each
-rated in this review: (a)~splitting slices instead of people, (b)~fitting
-preprocessing, augmentation or oversampling on all data before the split,
-and (c)~choosing the model on the test set. Top row: the leaky practice;
-bottom row: the safe one.}
-\label{fig:routes}
-\end{figure}
+evaluation choices matter: the \emph{split unit}, that is, whether the
+training and test sets are separated by person, by scan or by image;
+\emph{other leakage}, by which test information reaches training even
+when the split is correct; and \emph{what is reported}, which decides
+whether a reader can check either. Sections~\ref{sec:extraction}
+and~\ref{sec:rating} define each group and how this review rates it.
 
 Consider a study that uses one of the pre-sliced Open Access Series of
 Imaging Studies (OASIS) releases now
 distributed on Kaggle \citep{aithal2023kaggle}. Each participant
 contributes 61 consecutive axial slices from each of three or four repeat
 acquisitions, sorted into class folders. Loading the folders and splitting
-the images at random---the default of standard data loaders---places
+the images at random, the default of standard data loaders, places
 near-identical slices of every participant in both the training and the
 test set. A companion study shows that, under such a split, four common
 architectures reach 96--99\% image accuracy on these files, and that under
@@ -231,12 +150,7 @@ a subject-level split none of them outperforms a logistic regression on age
 and two global brain volumes \citep{tang2026paper1}. The study's methods
 section may describe this split in a single sentence (``the images were
 randomly divided into training and test sets''), and a reader who does not
-know how the files are organised cannot tell that it leaks. Two such
-pre-sliced releases appear in this literature: the OASIS-derived release
-above and a ``4 class'' release of undocumented origin with the same four
-classes. We call them the \emph{Kaggle releases}, as opposed to the
-\emph{source releases} of OASIS, which provide full 3D volumes
-\citep{marcus2007oasis}.
+know how the files are organised cannot tell that it leaks.
 
 The core question for this literature is therefore not which architecture
 is best, but how many of the reported results are estimates of
@@ -493,6 +407,113 @@ eligible at full text; records after that position were not screened.}
 \label{fig:prisma}
 \end{figure}
 
+\subsection{Data Extraction}
+\label{sec:extraction}
+
+\paragraph{Datasets.} Two pre-sliced releases, with slices sorted into
+class folders, appear in this literature: an OASIS-derived release
+\citep{aithal2023kaggle} and a ``4 class'' release of undocumented origin
+with the same four classes. We call them the \emph{Kaggle releases}, as
+opposed to the \emph{source releases} of OASIS, which provide full 3D
+volumes \citep{marcus2007oasis}.
+
+\paragraph{Tasks and reporting.} A study's \emph{task} is the set of classes
+it separates, such as cognitively normal (CN) versus AD, CN versus MCI
+versus AD, or stable versus progressive MCI (sMCI versus pMCI); tasks with
+an early-stage class include MCI or very mild dementia. The \emph{headline
+accuracy} is the single accuracy a study reports as its main result for its
+primary task. Even a leakage-free evaluation can mislead if the report
+hides where a model fails, so what a report shows matters as much as how
+the evaluation was done (Sections~\ref{sec:reporting}
+and~\ref{sec:external}):
+\begin{itemize}
+  \item \emph{Early-stage classes.} MCI and very mild dementia are the
+  stages at which detection would matter most, and the hardest to
+  classify. Overall accuracy on a multi-class task can stay high while the
+  early-stage class is often missed; only per-class results show this.
+  \item \emph{Uncertainty.} On a small test set, differences of several
+  percentage points lie within the error bars \citep{varoquaux2018cv}, so
+  an interval or the variation across folds is needed to read a result.
+  \item \emph{Baselines.} AD is associated with age and brain atrophy, so a
+  simple model on age and global brain volumes can already separate the
+  classes. Without such a comparison it is unclear whether a deep model
+  has learned more \citep{tang2026paper1}.
+  \item \emph{External validation.} A model tested only on held-out data
+  from the dataset it was trained on may rely on site, scanner or protocol
+  features. Testing on an independent cohort shows whether it generalises
+  \citep{roberts2021pitfalls,arbabshirani2017single}.
+  \item \emph{Availability.} Released code, trained models and split files
+  let others check the split and rerun the evaluation; without them, a
+  reader has only the paper's description.
+\end{itemize}
+
+\subsection{Leakage-Risk Rating}
+\label{sec:rating}
+
+\paragraph{The split unit.} A brain MRI study yields many images per
+person. One 3D volume is cut into dozens of 2D slices, a session may
+include repeat acquisitions, and longitudinal cohorts add follow-up visits
+over several years. The \emph{split unit} is the level at which data are
+assigned to the training and test sets: the image level (single slices),
+the scan level (whole volumes or sessions) or the subject level (people).
+Only a subject-level split keeps every image of a person on one side. Under
+an image-level split, neighbouring slices of the same volume, which are
+nearly identical, fall into both sets; under a scan-level split, other
+scans or visits of the same person do. A model can then score well by
+recognising the person, from anatomy, scanner or image contrast, instead
+of the disease
+\citep{yagis2021leakage,wen2020reproducible,geirhos2020shortcut}. A
+subject-level split also has to be shown, not only stated: subject counts
+per set, a described grouping procedure or released split files let a
+reader check it.
+
+\paragraph{Other leakage.} A subject-level split is necessary but not
+sufficient. Four further routes let information from the test set reach
+training \citep{kapoor2023leakage} (Figure~\ref{fig:routes}):
+\begin{itemize}
+  \item \emph{Visits not grouped.} When a person has several visits, a
+  split by visit places the same brain in both sets, even if each visit
+  is treated as a separate ``subject''.
+  \item \emph{Augmentation or oversampling before the split.} Rotated,
+  flipped or synthetic copies of an image are near-duplicates of it. If
+  they are created before the split, copies of one image end up on both
+  sides.
+  \item \emph{Preprocessing fitted on all data.} Intensity normalisation,
+  feature selection or dimensionality reduction computed on the whole
+  dataset carries statistics of the test set into the model.
+  \item \emph{Model selection on the test set.} If the architecture,
+  hyperparameters or training epoch are chosen by test accuracy, often
+  because there is no separate validation set, the reported accuracy is
+  the best of many attempts on the same data and overstates performance on
+  new data.
+\end{itemize}
+A reader can rule out these routes only if the paper says when each step
+was applied and on which data.
+
+\paragraph{The rating.} The split unit and the four routes decide each
+study's leakage-risk rating. A study is at high risk if it splits by image or if any other route is reported as
+present; at low risk if it splits by subject, shows the subjects in each
+set (counts, a described procedure or split files) and reports no other
+route; and unclear otherwise. The rule is
+applied mechanically from the extracted items. A study that states a
+subject-level split in one sentence, with no counts or procedure, is
+therefore rated unclear rather than low: the claim cannot be checked, and
+for the pre-sliced releases a subject-level split requires parsing
+participant identifiers from file names, which a reader would expect to be
+described. Results for each route and for the rating are in
+Section~\ref{sec:splitting}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\input{diagrams/leakage_routes}}
+\caption{Three routes by which test information reaches training, each
+rated in this review: (a)~splitting slices instead of people, (b)~fitting
+preprocessing, augmentation or oversampling on all data before the split,
+and (c)~choosing the model on the test set. Top row: the leaky practice;
+bottom row: the safe one.}
+\label{fig:routes}
+\end{figure}
+
 % ===========================================================================
 % Every number below comes from search/make_review_tables.py
 % (numbers_review.tex, tab_*.tex). Do not edit numbers by hand. Prose
@@ -536,8 +557,8 @@ study; NACC, National Alzheimer's Coordinating Center.}
 \section{Data Splitting and Leakage}
 \label{sec:splitting}
 
-This section answers RQ1 and RQ2 and builds up the leakage-risk rating
-used in the rest of the review: first the split unit, then whether a
+This section answers RQ1 and RQ2 and applies the leakage-risk rating of
+Section~\ref{sec:rating}: first the split unit, then whether a
 subject-level split can be checked, then the other routes by which test
 information reaches training (Figure~\ref{fig:routes}), and finally which
 kinds of study are at risk. Table~\ref{tab:splitting} gives every
@@ -718,18 +739,8 @@ unit, leak-prone means by image or by scan, and safe means by subject
 
 \subsection{Leakage Risk}
 
-The five routes combine into one rating per study. A study is at high risk
-if it splits by image or slice, or if any of the four other routes is
-reported as present. It is at low risk if it splits by subject and gives
-subject counts, a described procedure or split files, with no other route
-present. Every other study is rated unclear. A study that states a
-subject-level split in one sentence, with no counts or procedure, is
-therefore rated unclear rather than low: the claim cannot be checked, and
-for the pre-sliced releases a subject-level split requires parsing
-participant identifiers from file names, which a reader would expect to be
-described.
-
-Under this rule, \revHighA\% of studies from 2018--2020 and \revHighB\%
+The five routes combine into one rating per study
+(Section~\ref{sec:rating}). Under this rule, \revHighA\% of studies from 2018--2020 and \revHighB\%
 from 2021--2026 are at high risk, and only \revLowA\% and \revLowB\% at
 low risk (the \revLowAll{} low-risk studies are \revCiteLow). Because recent studies far outnumber earlier ones, the pooled
 estimates for the eligible literature as a whole (\revHighP\% high,
