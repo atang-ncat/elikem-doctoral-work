@@ -71,28 +71,27 @@ A Pre-registered Benchmark}
 \begin{abstract}
 Fine-tuned 2D networks do not beat a logistic regression on age and two
 brain volumes for dementia staging from OASIS-1 MRI slices, once the data
-are split by participant and age is controlled. One explanation is that
-fine-tuning on about 130 training participants is the bottleneck. We test
-it with features learned elsewhere: frozen ImageNet (ResNet18, ViT-B/16),
+are split by participant and age is controlled. Fine-tuning on about 130
+training participants may be the bottleneck. We test this with features learned elsewhere: frozen ImageNet (ResNet18, ViT-B/16),
 web image--text (CLIP), biomedical image--text (BiomedCLIP) and
 self-supervised (DINOv2) encoders, read out by linear probes, and three
 zero-shot vision--language models (CLIP, BiomedCLIP, LLaVA-Med), on the
-same participants, folds and baseline as the fine-tuned networks, with
-hypotheses fixed in advance. In participants aged 60 or over, no probe
+fine-tuned networks' participants, folds and baseline, with hypotheses
+fixed in advance. In participants aged 60 or over, no probe
 beats the baseline AUC of \vOldBaseAuc{} (probes \rOldPAuc{}; paired
 differences \rOldPAucD{}), and adding the encoders to the baseline does not
-help either (differences \rOldPBAucD{}). Very Mild recall stays below 0.5 for
+help (differences \rOldPBAucD{}). Very Mild recall stays below 0.5 for
 every probe. Zero-shot staging is at chance, and a post hoc positive
-control shows why it cannot be interpreted: CLIP and BiomedCLIP rank young
-brains as older than old ones, and LLaVA-Med does not follow the answer
+control shows it cannot be interpreted: CLIP and BiomedCLIP rank young
+brains as older, and LLaVA-Med does not follow the answer
 format. Frozen probes match or exceed the fine-tuned networks, but on
-ranking (macro AUC) the difference is not resolved. The features do encode
-the person: with no training on the task, the nearest neighbour of a slice
-is another scan of the same participant in \idEnc{} of cases, and a split by
-scan rather than by participant already gives subject-level AUCs of up to
+ranking (macro AUC) the difference is not resolved. The features encode
+the person: with no task training, the nearest neighbour of a slice is
+another scan of the same participant in \idEnc{} of cases, and splitting by
+scan rather than participant already gives participant-level AUCs of up to
 \vOldRDinoAuc{}. Larger and medical pretrained models therefore do not change
-the answer of the fine-tuned networks, and leaked splits succeed by
-recognising people, whatever the model.
+the fine-tuned networks' answer, and leaked splits succeed by recognising
+people, whatever the model.
 \end{abstract}
 
 \keywords{Alzheimer's disease \and dementia staging \and structural MRI
@@ -480,8 +479,10 @@ A result against H2 or H3 would be the positive finding.
 
 We use the OASIS-1 slice release as distributed in JPEG folders
 \citep{aithal2023kaggle}: 86,437 axial T1-weighted slices (indices 100--160
-of each acquisition) from 347 participants, with two to four repeat
-acquisitions each. Labels are Non-Demented (266 participants; CDR~0 or not
+of each acquisition) from 347 participants. Participants have two to four
+repeat acquisitions (one has six); nineteen Non-Demented participants also
+have a reliability rescan session, which we treat as part of the same
+participant. Labels are Non-Demented (266 participants; CDR~0 or not
 rated), Very Mild (58; CDR~0.5), Mild (21; CDR~1) and Moderate (2; CDR~2).
 The slices are neither skull-stripped nor registered. The \emph{age~$\geq$60
 cohort} (166 participants, of whom 85 are Non-Demented, all with a CDR of
@@ -618,9 +619,10 @@ The hypotheses H1--H5 are those of Section~\ref{sec:problem}.
 
 This section first describes the computing environment and the cost of
 the runs, then reports the pre-registered results in the order of the
-hypotheses: zero-shot classification (H1), probes against the baseline
-(H2, H3), probes against fine-tuned networks (Q2), Very Mild dementia (H4,
-Q4) and the mechanism analyses (H5). The post hoc analyses follow in
+hypotheses: zero-shot classification of dementia stage (H1), frozen-feature
+probes versus the baseline (H2, H3), frozen probes versus fine-tuned
+networks (Q2), recognition of Very Mild dementia (H4, Q4), and identity and
+age in the features together with the slice-level split (H5). The post hoc analyses follow in
 Section~\ref{sec:posthoc}.
 
 \subsection{Experimental Setup and Computing Environment}
@@ -680,19 +682,24 @@ read from the run records (\texttt{reports/paper3/runtime.md}).
 
 \subsection{Overview of All Conditions}
 
-
-Table~\ref{tab:main-old} gives every condition in the primary cohort and
+This subsection brings every condition together with the baseline and the
+fine-tuned networks, before the hypotheses are taken in turn.
+Table~\ref{tab:main-age60} gives every condition in the primary cohort and
 Figure~\ref{fig:auc} shows the binary AUCs. The full cohort is in
 Appendix~\ref{app:full}.
 
 \begin{table}[H]
 \centering
-\caption{All conditions in the age~$\geq$60 cohort (166 participants).
-Mean over five repeats [95\% participant bootstrap interval]. ``$-$ baseline''
+\caption{All conditions in the age~$\geq$60 cohort (166 participants; 164 in
+three-class scoring). Mean over five repeats; for the probe and zero-shot
+rows, binary AUC is followed by its 95\% participant bootstrap interval. The
+baseline and fine-tuned rows are point estimates on the same folds; their
+intervals are reported in the companion study \citep{tang2026paper1}.
+``$-$ baseline''
 is the paired difference from the age + nWBV + eTIV baseline; bold where
 the interval excludes zero. Macro AUC is the three-class one-vs-rest AUC,
 added post hoc (A5). $^{\dagger}$Raw-pixel probe, added post hoc (A3).}
-\label{tab:main-old}
+\label{tab:main-age60}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{llccccc}
 \toprule
@@ -742,10 +749,12 @@ lies to its right.}
 \label{fig:auc}
 \end{figure}
 
-\subsection{Zero-Shot Staging Is at Chance (H1)}
+\subsection{Zero-Shot Classification of Dementia Stage (H1)}
 \label{sec:res-zero}
 
-Table~\ref{tab:zeroshot} gives the zero-shot results. In the primary
+This subsection compares the dementia scores of the three zero-shot models
+with chance, the criterion of H1. Table~\ref{tab:zeroshot} gives the
+results. In the primary
 cohort, CLIP has an AUC of \vOldZClipAuc{} \vOldZClipAucCI{}, BiomedCLIP
 \vOldZBiomedAuc{} \vOldZBiomedAucCI{} with a balanced accuracy of
 \vOldZBiomedBa{}, and LLaVA-Med \vOldZLlavaAuc{} \vOldZLlavaAucCI{}. All
@@ -766,7 +775,8 @@ accuracy for CDR~0 versus $\geq$0.5. Age control (post hoc, A1): AUC of
 $P(\text{older})$ for young ($<$40, n = \cNYoung) versus older ($\geq$60)
 participants, all ($n = \cNAllOlder$ older) or Non-Demented only
 ($n = \cNNdOlder$ older). An AUC below 0.5 means the model ranks young
-brains as older. 95\% participant bootstrap intervals.}
+brains as older. AUCs with 95\% participant bootstrap intervals; balanced
+accuracy without an interval.}
 \label{tab:zeroshot}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lccccc}
@@ -780,17 +790,19 @@ Model & AUC & 3-class bal.\ acc. & AUC & All & Non-Demented \\
 \end{tabular}}
 \end{table}
 
-\subsection{Frozen Probes Do Not Beat the Baseline (H2, H3)}
+\subsection{Frozen-Feature Probes Versus the Age and Brain-Volume Baseline (H2, H3)}
 \label{sec:res-probes}
 
-In the primary cohort, the participant-level probes reach AUCs of
+This subsection compares the frozen-feature probes, alone (Q1, H2) and
+combined with the baseline variables (Q3, H3), with the logistic regression
+on age, nWBV and eTIV. In the primary cohort, the participant-level probes reach AUCs of
 \rOldPAuc{} against the baseline's \vOldBaseAuc{}. Every paired difference
 is negative (\rOldPAucD{}); \hTwoBelow{} of five intervals lie below zero
 (CLIP, \vOldPClipAucD{} \vOldPClipAucDCI{}; DINOv2, \vOldPDinoAucD{}
 \vOldPDinoAucDCI{}) and \hTwoAbove{} lie above it, so H2 holds. Three-class
 balanced accuracy is \rOldPBa{} against the baseline's \vOldBaseBa{}, with
 differences of \rOldPBaD{}, all intervals including zero. Slice probes (S)
-do no better than participant-level probes (Table~\ref{tab:main-old}).
+do no better than participant-level probes (Table~\ref{tab:main-age60}).
 
 Adding the encoders to the baseline variables (P+B) gives AUCs of
 \rOldPBAuc{}, with differences from the baseline of \rOldPBAucD{}; no
@@ -800,10 +812,12 @@ age and two volumes. In the full cohort, where age separates the classes,
 probes reach \rFullPAuc{} (baseline \vFullBaseAuc{}) and P+B \rFullPBAuc{},
 again with no interval above zero (Appendix~\ref{app:full}).
 
-\subsection{Frozen Versus Fine-Tuned (Q2)}
+\subsection{Frozen Probes Versus Fine-Tuned Networks (Q2)}
 \label{sec:res-ft}
 
-Table~\ref{tab:q2} compares each probe with each fine-tuned network. On
+This subsection compares each frozen probe with each of the companion
+study's fine-tuned networks on the same folds (Q2); Table~\ref{tab:q2} gives
+the paired differences. On
 binary AUC, the differences range from \qOldAuc{} and no interval excludes
 zero. On three-class balanced accuracy, every probe is ahead (\qOldBa{}),
 and \qOldBaAbove{} of 20 intervals lie above zero, including all four for
@@ -829,10 +843,12 @@ P probe & $-$ DenseNet121 & $-$ EfficientNet-B0 & $-$ ResNet18 & $-$ ViT-B/16 \\
 \end{tabular}}
 \end{table}
 
-\subsection{Very Mild Dementia (H4, Q4)}
+\subsection{Recognition of Very Mild Dementia (H4, Q4)}
 \label{sec:res-vmd}
 
-Very Mild recall is \rOldPVmd{} for the five probes, so H4 holds (highest
+This subsection compares Very Mild recall across the probes, the baseline
+and the fine-tuned networks (H4), and which Very Mild participants each
+model misses (Q4). Very Mild recall is \rOldPVmd{} for the five probes, so H4 holds (highest
 \hFourMax{}). This is above the baseline's \vOldBaseVmd{} and similar to the
 fine-tuned networks' \fOldVmd{}, but Section~\ref{sec:ph-ft} shows that the
 gain over the baseline is paid for in the other classes. Of the \wOldN{}
@@ -849,9 +865,12 @@ like healthy older adults. The errors are thus partly shared, which points
 to a limit of the data for these participants rather than of any one
 method, but most misses are model-specific.
 
-\subsection{What the Features Encode, and Why Leaked Splits Succeed (H5)}
+\subsection{Identity and Age in the Features, and the Slice-Level Split (H5)}
 \label{sec:res-mech}
 
+This subsection examines what the frozen features encode with no training
+on the task, identity across scans (M2) and age (M1), and compares the same
+slice probe under the subject-grouped and slice-level splits (H5).
 Table~\ref{tab:mechanism} summarises the mechanism analyses. With no
 training on the task, the nearest neighbour of a slice among all other
 scans at the same index is a scan of the same participant in \idEnc{} of
@@ -918,10 +937,11 @@ After the results above were committed, six additions were recorded in the
 design document, with their interpretation, before any of them was run.
 They are labelled post hoc throughout.
 
-\subsection{Zero-Shot Age Control (A1)}
+\subsection{Zero-Shot Age Classification as a Positive Control (A1)}
 \label{sec:ph-zero}
 
-A zero-shot null is only informative if the pipeline can detect a contrast
+This subsection compares the zero-shot scores of young and older
+participants, as a positive control for the dementia results of H1. A zero-shot null is only informative if the pipeline can detect a contrast
 the features are known to encode. We therefore asked the same models to
 separate young ($<$40) from older ($\geq$60) participants, with the same
 templates and \{c\} $\in$ \{``young adult'', ``older adult''\}, and with
@@ -940,9 +960,10 @@ results of all three models cannot be interpreted: they say nothing about
 whether these models could stage dementia, only that their text side does
 not map these images onto the intended words.
 
-\subsection{Raw-Pixel Probe (A3)}
+\subsection{Probe on Raw Pixels (A3)}
 
-If the encoders added nothing to raw images, the probe nulls would say
+This subsection compares a probe on raw pixels with the encoder probes and
+the baseline. If the encoders added nothing to raw images, the probe nulls would say
 little about the encoders. A probe on the 56$\times$56 raw pixels
 (principal components chosen by inner cross-validation) reaches an AUC of
 only \vOldPPixelsAuc{} \vOldPPixelsAucCI{} in the primary cohort, below
@@ -951,9 +972,10 @@ baseline. The encoders therefore extract information that raw pixels do not
 expose to a linear probe; that information is still not more than age and
 two volumes provide.
 
-\subsection{Brain Volume in the Features (A4)}
+\subsection{Brain Volume and Head Size in the Features (A4)}
 
-Table~\ref{tab:mechanism} shows that the participant embeddings predict
+This subsection examines how well the participant embeddings predict brain
+volume and head size. Table~\ref{tab:mechanism} shows that the participant embeddings predict
 nWBV with $R^2$ \vFullNwbv{} in the full cohort and \vOldNwbv{} in the
 primary cohort. With age partialled out, $R^2$ is \vFullResid{} and
 \vOldResid{}: the features carry information on brain volume beyond age.
@@ -965,7 +987,9 @@ beat it.
 \subsection{Threshold-Free Comparison and Per-Class Recall (A5, A6)}
 \label{sec:ph-ft}
 
-On three-class macro AUC, which does not depend on a decision threshold, no
+This subsection compares the probes, the baseline and the fine-tuned
+networks on a threshold-free metric (A5) and on per-class recall (A6). On
+three-class macro AUC, which does not depend on a decision threshold, no
 probe beats the baseline in the primary cohort (\aOldPMauc{} against
 \aOldBaseMauc{}; differences \aOldPMaucD{}), and the probes no longer beat
 the fine-tuned networks (\aOldFtMauc{}): the 20 differences range from
@@ -999,9 +1023,10 @@ Model & Bal.\ acc. & Recall ND & Recall Very Mild & Recall Mild & Precision Very
 \end{tabular}}
 \end{table}
 
-\subsection{Splitting by Scan Instead of by Participant (A2)}
+\subsection{Splitting by Participant, Scan and Slice (A2)}
 
-Leaked studies differ in what they split. Some shuffle slices (L); others
+This subsection compares the same slice probe under three splits: by
+participant (S), by scan (R) and by slice (L). Leaked studies differ in what they split. Some shuffle slices (L); others
 keep each scan together but not each person, which the companion
 systematic review could not assess from published reports
 \citep{tang2026paper2}. Condition R measures this case: every repeat run is
@@ -1090,6 +1115,41 @@ Unless the images carry disease information beyond global atrophy that a
 linear readout can reach, the best a probe can do is approach the
 baseline, which is what we observe. P+B tests the remaining possibility
 directly, and finds no added value.
+
+\paragraph{Choice of encoder and of training regime.} The choice of encoder,
+the experimental variable in most foundation-model studies, mattered less
+than the evaluation. In the primary cohort, the probe AUCs spanned
+\rOldPAuc{}, a spread of \rOldPAucSpread{} between the best encoder, the
+ImageNet ResNet18 (\vOldPResnetAuc{}), and the worst, CLIP
+(\vOldPClipAuc{}), with overlapping intervals
+(Table~\ref{tab:main-age60}). Biomedical pretraining did not help:
+BiomedCLIP (\vOldPBiomedAuc{}) was below both ImageNet encoders, and the
+self-supervised DINOv2 (\vOldPDinoAuc{}) was below BiomedCLIP. The design
+did not compare encoders with each other, so this ranking is descriptive.
+The spread was about a third of the leakage effect on the same slices
+(\xOldLSAuc{} from the subject-grouped to the slice-level split, and
+\xOldRSAuc{} to the scan-level split) and of the same order as the gap
+between the probes and the baseline (\rOldPAucD{}). Under leakage, the two
+image--text encoders, CLIP and BiomedCLIP, had the lowest slice-level AUCs
+and also the lowest identity retrieval (\idClip{} and \idBiomed{}, against
+\idVit{} to \idResnet{} for the others). The encoders may therefore differ
+more in how well they recognise a person than in how much disease
+information they carry; we did not test this.
+
+The cleanest contrast between frozen and fine-tuned use holds the
+initialisation fixed: ResNet18 and ViT-B/16 frozen against the same networks
+fine-tuned from the same ImageNet weights. The frozen versions were ahead
+in three-class balanced accuracy (\qOldResnetResnetBa{}
+\qOldResnetResnetBaCI{} and \qOldVitVitBa{} \qOldVitVitBaCI{}) and in binary
+AUC (\qOldResnetResnetAuc{} \qOldResnetResnetAucCI{} and \qOldVitVitAuc{}
+\qOldVitVitAucCI{}), but every interval includes zero, and on macro AUC,
+which does not depend on a threshold, no probe is ahead of any fine-tuned
+network (Section~\ref{sec:ph-ft}). A frozen encoder cannot memorise individuals,
+yet the probes still did not reach the baseline. This makes it less likely
+that fine-tuning on about 130 participants was what held the companion
+study's networks back. The frozen route was also inexpensive: feature
+extraction took \rtFeatRange{} seconds per encoder on one GPU, and the
+probes ran on CPUs (Section~\ref{sec:setup}).
 
 \paragraph{Why leaked splits succeed.} The encoders recognise a person
 across repeat scans with no training at all, and so do raw pixels. Under
@@ -1194,7 +1254,7 @@ P01 AG026276, R01 AG021910, P20 MH071616, U24 RR021382.
 \begin{table}[H]
 \centering
 \caption{All conditions in the full cohort (347 participants; 345 in
-three-class scoring). Layout as Table~\ref{tab:main-old}.}
+three-class scoring). Layout as Table~\ref{tab:main-age60}.}
 \label{tab:main-full}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{llccccc}

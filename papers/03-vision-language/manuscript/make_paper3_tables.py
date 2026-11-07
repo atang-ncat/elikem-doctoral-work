@@ -66,6 +66,11 @@ def rng(vals, d=3, signed=False):
     return f"{f(lo, d)} to {f(hi, d)}" if signed or lo < 0 else f"{num(lo, d)}--{num(hi, d)}"
 
 
+def shown(v, d=3):
+    """The value as printed in a table (format rounding, not pandas' half-to-even)."""
+    return float(f"{v:.{d}f}")
+
+
 def m(name, text):
     assert name.isalpha(), name
     assert name not in macros, f"duplicate macro {name}"
@@ -194,6 +199,17 @@ for (coh, met), g in a2.groupby(["cohort", "metric"]):
     lr = lr.set_index(lr.model.str.split().str[1])
     share = rs["diff"] / (rs["diff"] + lr["diff"].reindex(rs.index))
     m(f"x{COH[coh]}Share{mm}", f"{100 * share.min():.0f}--{100 * share.max():.0f}")
+    # whole leakage effect L - S per encoder, from the rounded values shown in the ladder table
+    sv = rs["other_value"].map(shown)
+    lv = lr["value"].reindex(rs.index).map(shown)
+    m(f"x{COH[coh]}LS{mm}", rng(lv - sv, signed=True))
+
+# spread of the P probe AUC across the five encoders (Discussion), from the rounded values shown
+for coh in COH:
+    g = vb[(vb.cohort == coh) & (vb.cond == "P") & vb.encoder.isin(ENC5) &
+           (vb.task == "binary") & (vb.metric == "auc")]
+    vals = g["value"].map(shown)
+    m(f"r{COH[coh]}PAucSpread", f"{vals.max() - vals.min():.2f}")
 
 
 # slice accuracy per condition (mean over folds), from the run records
