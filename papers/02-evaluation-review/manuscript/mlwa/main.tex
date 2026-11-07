@@ -1556,10 +1556,27 @@ separate from the test set, or use nested cross-validation, and fit
 normalisation, feature selection and oversampling within the training data
 only; release the subject identifiers of each split; report early-stage
 classes separately and compare against a non-imaging baseline (age and
-global brain volumes) on the same folds. For reviewers and editors: ask for
-these items, which TRIPOD+AI \citep{collins2024tripodai} already requires.
-For dataset curators: ship pre-sliced releases with participant
-identifiers in a column and a default subject-level split.
+global brain volumes) on the same folds. For dataset curators: ship
+pre-sliced releases with participant identifiers in a column and a default
+subject-level split.
+
+\paragraph{Implications for reviewers and editors.} Four of the five
+reporting items can be checked from the PDF alone: the number of subjects
+in each set, a validation set separate from the test set, normalisation,
+feature selection and oversampling fitted on training data only, and a
+non-imaging baseline on the same folds. Only the fifth, split files, needs
+a link to be followed. Together the four address every route that the
+leakage-risk rating counts (Section~\ref{sec:rating}), and TRIPOD+AI
+\citep{collins2024tripodai} already requires them, so a reviewer can ask
+for them before reading the results. Comparisons of architectures across
+high-risk studies are uninformative. In a controlled experiment on the
+pre-sliced OASIS release, the largest difference between four
+architectures under a subject-level split was less than a tenth of the
+effect of the split itself on the same outcome \citep{tang2026paper1}.
+Across studies that split their data differently, a ranking of
+architectures by reported accuracy can therefore reflect how much each
+study leaked more than which architecture is better; an architectural
+claim needs a comparison under one leakage-free protocol.
 
 \subsection{Open Gaps in Evaluation Practice}
 \label{sec:gaps}
