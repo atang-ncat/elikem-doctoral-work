@@ -116,13 +116,27 @@ systematic review; meta-research
 \section{Introduction}
 \label{sec:intro}
 
-Automated classification of Alzheimer's disease (AD) from structural
-magnetic resonance imaging (MRI) is one
-of the most studied applications of deep learning in medical imaging. The
-number of primary studies has grown quickly: a scoping search of PubMed
-alone finds about 45 matching records for 2018 and 369 for 2025. Many of
-these studies report accuracies above 95\%, including for mild cognitive impairment (MCI) and very
-mild dementia, the stages at which automated detection would matter most.
+Alzheimer's disease (AD) is the leading cause of dementia
+\citep{scheltens2021alzheimers}, which affected an estimated 57.4 million
+people worldwide in 2019, a number projected to reach about 153 million by
+2050 \citep{gbd2022dementia}. Automated classification of AD from
+structural magnetic resonance imaging (MRI) has become one of the most
+studied applications of deep learning in medical imaging
+\citep{wen2020reproducible}.
+
+The early stages are where such a tool would matter most. Mild cognitive
+impairment (MCI) and very mild dementia mark the transition from normal
+ageing to dementia, and they are the hardest stages to separate from
+normal ageing on MRI \citep{bron2015caddementia,wen2020reproducible}. They
+have also become more important for treatment: the first antibodies shown
+in phase 3 trials to slow decline, lecanemab and donanemab, were tested in
+early AD, that is, in MCI and mild dementia
+\citep{vandyck2023lecanemab,sims2023donanemab}. A model that recognises
+the early stages from a routine scan would matter far more than one that
+recognises dementia that is already clinically evident.
+
+Many deep-learning studies nonetheless report accuracies above 95\%,
+including for MCI and very mild dementia (Section~\ref{sec:accuracy}).
 Accuracies of that size are hard to reconcile with benchmarks that
 evaluate models under a fixed, leakage-free protocol, where early-stage
 classification remains far from solved
@@ -152,21 +166,25 @@ section may describe this split in a single sentence (``the images were
 randomly divided into training and test sets''), and a reader who does not
 know how the files are organised cannot tell that it leaks.
 
-The core question for this literature is therefore not which architecture
-is best, but how many of the reported results are estimates of
-generalisation in the first place. Wen et al.\ \citep{wen2020reproducible}
-reviewed 32 studies published up to January 2019 and found possible
-leakage in half of them. Since then, three things have changed: easy-to-use pre-sliced
-datasets have appeared, new architecture families (vision transformers,
-hybrid and spiking networks) have been introduced, and the volume of
-publications has grown several-fold. Whether evaluation practice improved
-after the leakage warnings, or whether the new datasets made leakage more
-common, has not been measured.
+How common these problems are has been measured only once. To our
+knowledge, the only audit of evaluation practice in deep learning for AD
+from MRI is that of Wen et al.\ \citep{wen2020reproducible}, which
+reviewed 32 convolutional-network studies published up to January 2019
+and found possible leakage in half of them. It covered the studies its
+search found rather than a random sample, so its proportions do not
+estimate the literature as a whole, and, to our knowledge, no audit has
+compared reported accuracy with leakage risk across studies. The field has
+changed since: the pre-sliced Kaggle releases appeared, new architecture
+families (vision transformers, hybrid and spiking networks) were
+introduced, and the volume of publications grew (\flowAFrame{} records in
+our search for 2018--2020, \flowBFrame{} for 2021--2026). Whether
+evaluation practice improved after the leakage warnings, or whether the
+new datasets made leakage more common, has not been measured.
 
-To address this question, we review a random sample of eligible studies
-from two periods: 2018--2020, which overlaps the period audited by Wen et
-al., and 2021--2026, and answer six research questions (RQ1--RQ6). The
-key contributions of this work are:
+To address this, we review a random sample of eligible studies from two
+periods, 2018--2020, which overlaps the period audited by Wen et al., and
+2021--2026, and answer six research questions (RQ1--RQ6). The key
+contributions of this work are:
 \begin{itemize}
   \item First, we measure how often studies split by subject, scan or
   image, or do not say, and whether a claimed subject-level split can be
