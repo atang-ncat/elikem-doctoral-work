@@ -167,12 +167,36 @@ if __name__ == "__main__":
 
 
 def thumbnails():
-    """Preprocessed slices of one participant for the architecture diagram."""
+    """Image thumbnails for the methodology diagram (diagrams/pipeline.tex):
+    preprocessed slices of one participant (thumb_*), released JPEGs of three
+    participants (raw_*) and the preprocessing steps of one slice (pre_*)."""
     for k in [115, 130, 145]:
         u8, _ = process(path("OAS1_0001", "ND", 1, k), 224)
         z, m = zscore(u8)
         img = np.where(m, np.clip((z + 2.5) / 5 * 255, 0, 255), 0).astype(np.uint8)
         Image.fromarray(img).resize((112, 112), Image.BILINEAR).save(OUT / f"thumb_{k}.png")
+    subj = load_subjects().set_index("subject")
+    for s in ["OAS1_0004", "OAS1_0003", "OAS1_0035"]:
+        g = raw(s, subj.loc[s, "label"], 1, 130).astype(np.uint8)
+        Image.fromarray(g).resize((g.shape[1] // 2, g.shape[0] // 2), Image.BILINEAR).save(OUT / f"raw_{s}.png")
+    s, k = "OAS1_0001", 130
+    g = raw(s, "ND", 1, k)
+    m = head_mask(g)
+    ys, xs = np.where(m)
+    y0, y1 = max(ys.min() - MARGIN, 0), min(ys.max() + MARGIN + 1, g.shape[0])
+    x0, x1 = max(xs.min() - MARGIN, 0), min(xs.max() + MARGIN + 1, g.shape[1])
+    crop = np.where(m, g, 0)[y0:y1, x0:x1]
+    h, w = crop.shape
+    sq = np.zeros((max(h, w),) * 2, np.float32)
+    sq[(sq.shape[0] - h) // 2:(sq.shape[0] - h) // 2 + h, (sq.shape[1] - w) // 2:(sq.shape[1] - w) // 2 + w] = crop
+    rgb = np.repeat(g.astype(np.uint8)[..., None], 3, -1)
+    edge = m & ~np.roll(m, 1, 0) | m & ~np.roll(m, -1, 0) | m & ~np.roll(m, 1, 1) | m & ~np.roll(m, -1, 1)
+    edge = edge | np.roll(edge, 1, 0) | np.roll(edge, 1, 1)
+    rgb[edge] = (237, 161, 0)
+    for name, img in [("pre_raw", g), ("pre_crop", crop), ("pre_pad", sq)]:
+        a = img.astype(np.uint8)
+        Image.fromarray(a).resize((a.shape[1] // 2, a.shape[0] // 2), Image.BILINEAR).save(OUT / f"{name}.png")
+    Image.fromarray(rgb).resize((g.shape[1] // 2, g.shape[0] // 2), Image.BILINEAR).save(OUT / "pre_mask.png")
 
 
 if __name__ == "__main__":

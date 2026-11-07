@@ -99,94 +99,6 @@ On these files, accuracies of 95\% or more are common, including for the
 Very Mild class, which in the clinic is the hardest to recognise and the
 stage at which intervention would matter most \citep{petersen2004mci}.
 
-The way a study divides its data into a training set and a test set
-largely decides what such numbers mean. The evaluation choices used on
-these files fall broadly into three groups:
-
-\begin{itemize}
-  \item \emph{Image-level splitting:} all slices are pooled, shuffled and
-  divided at random, for example 80\% for training and 20\% for testing.
-  This is what standard data loaders do by default, and it needs no
-  knowledge of which image belongs to whom. Its weakness is that every
-  participant then has slices on both sides of the split. A test slice
-  usually has a near-identical twin in the training set (the same slice
-  from another repeat scan of the same person), so the model can be right by
-  recognising the person rather than the disease
-  \citep{yagis2021leakage,wen2020reproducible}. The resulting accuracy
-  describes how well the model remembers the people it has seen, not how
-  well it would do on a new patient.
-  \item \emph{Subject-level splitting:} participants, not images, are
-  assigned to training or test, so every slice of a person is on one side
-  only. This removes the identity shortcut and gives an honest estimate for
-  new people. On a data set of this size, however, a single split leaves
-  only a handful of the rarer classes in the test set: a 15\% test set of
-  OASIS-1 holds about three Mild participants, so one participant moves
-  Mild recall by a third. Results from one split therefore vary strongly
-  with which people happened to be drawn \citep{varoquaux2018cv}, and
-  small differences between architectures cannot be told apart from
-  chance.
-  \item \emph{Subject-level splitting with confound control:} participants
-  are split, the whole analysis is repeated over many different splits so
-  that every person is tested once in each repeat, and the image model is
-  compared, on the same people, with a simple model that uses only
-  non-imaging information such as age. This answers a question the other
-  two cannot: whether the images add anything to what the patient's age
-  already tells us. Repeating the splits makes the comparison stable, and
-  the non-imaging baseline shows how much of the performance a model could
-  reach without looking at the brain at all. Few studies on OASIS-1 report
-  this comparison.
-\end{itemize}
-
-Consider a typical OASIS-1 participant. Each MRI session in the release
-contains three or four repeat acquisitions of the same T1-weighted scan,
-and each acquisition contributes the same 61 slice indices. A random split
-of images will almost always place slice 130 of acquisition 1 in the
-training set and slice 130 of acquisition 2, a near-identical image of the
-same brain, in the test set. A classifier that has memorised the
-participant then labels the test slice correctly without having learned
-anything about dementia. Now consider the class structure: OASIS-1 recruited
-adults aged 18 to 96, and every participant under 60 is either rated CDR~0
-or not rated at all; in the released files all of them are labelled
-Non-Demented. A model that only recognises a young brain will therefore
-score well on more than half of the participants.
-Figure~\ref{fig:problem} shows both problems on the released files, and
-what they do to accuracy.
-
-\begin{figure}[!tbp]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_problem.pdf}
-\caption{Two shortcuts in the OASIS-1 slice release. (a)~Slice 130 of one
-participant from two repeat acquisitions is almost identical (pixel
-correlation $r = 0.95$ after preprocessing), whereas the same slice index in
-another participant is not ($r = 0.12$). Under a random image split, one
-copy usually lands in training and the other in test. (b)~Age of every
-participant by class: all 181 participants under 60 are filed as
-Non-Demented, and the youngest participant with dementia is 62.
-(c)~Image accuracy under the two kinds of split. Left: Yagis et al.\
-trained 2D CNNs on an OASIS data set with \emph{random} labels, which no
-model can learn; a slice-level split still gave about 96\% accuracy and a
-subject-level split about 50\% \citep{yagis2021leakage}. Right: the four
-models of this work (bars: mean; whiskers: range over models), with a
-subject-level split in the full cohort and in participants aged 60 or over.
-OASIS-1 data \citep{marcus2007oasis}.}
-\label{fig:problem}
-\end{figure}
-
-The core challenge in evaluating MRI-based dementia staging on OASIS-1 is
-thus an attribution problem: how much of the reported performance comes from
-the split, how much from age, and how much, if anything, from disease
-information in the images. This matters most for Very Mild dementia, where
-the clinical value of automated detection lies. Existing work on this data
-has three limitations: architectures are compared under image-level splits
-that cannot separate them; results are reported in the full cohort, where
-age alone separates most classes; and the per-class performance on Very
-Mild dementia is rarely reported at the participant level.
-
-To address these limitations, we run a pre-registered evaluation in which
-the split, the cohort and the comparison with a non-imaging baseline are
-the experimental factors, and the architectures are held to identical data,
-preprocessing and training budgets.
-
 The key contributions of this work are:
 \begin{itemize}
   \item First, we measure the leakage effect on purpose. Every architecture is
@@ -319,9 +231,20 @@ answered, and motivates the evaluation in Section~\ref{sec:methods}.
 \section{Materials and Methods}
 \label{sec:methods}
 
-In this section, we describe how the evaluation separates the three
-possible sources of performance: the split, age, and the images. In a
-conventional OASIS slice study, the JPEGs are loaded, split at random, and
+The core challenge in evaluating MRI-based dementia staging on OASIS-1 is
+an attribution problem: how much of the reported performance comes from
+the split, how much from age, and how much, if anything, from disease
+information in the images. This matters most for Very Mild dementia, where
+the clinical value of automated detection lies. Existing work on this data
+has three limitations: architectures are compared under image-level splits
+that cannot separate them; results are reported in the full cohort, where
+age alone separates most classes; and the per-class performance on Very
+Mild dementia is rarely reported at the participant level.
+
+To address these limitations, we run a pre-registered evaluation in which
+the split, the cohort and the comparison with a non-imaging baseline are
+the experimental factors, and the architectures are held to identical data,
+preprocessing and training budgets. In a conventional OASIS slice study, the JPEGs are loaded, split at random, and
 fed to a network whose image accuracy is reported. Our pipeline keeps the
 same data and the same networks but adds three things: a label and
 demographic check that defines an age~$\geq$60 cohort, two splitting
@@ -330,15 +253,20 @@ same folds. Every prediction is aggregated to one score per participant
 before evaluation. Figure~\ref{fig:pipeline} illustrates this end-to-end
 design.
 
-\begin{figure}[t]
+\begin{figure}[!t]
 \centering
 \resizebox{\linewidth}{!}{\input{diagrams/pipeline}}
-\caption{Overview of the evaluation pipeline. The released slices are
-checked against the OASIS-1 clinical table and split into two cohorts.
-After identical preprocessing, every model is trained under an image-level
-(leaked) and a subject-grouped protocol. Slice predictions are averaged per
-participant, and two paired comparisons are made: leaked versus grouped
-(C1) and image model versus a demographic baseline on the same folds (C2).}
+\caption{Methodology overview. (a)~The released slices are checked against
+the OASIS-1 clinical table and split into a full and an age~$\geq$60
+cohort. (b)~Every slice is preprocessed identically for all models and
+protocols. (c)~Each model is trained under an image-level (leaked) and a
+subject-grouped protocol. (d)~Every slice of participant $i$ passes through
+the same backbone $\phi_\theta$ and linear head $W$; slice logits are
+averaged into one three-class probability $p_i$ and one binary score $s_i$
+per participant. (e)~A logistic regression on age, nWBV and eTIV is scored
+on the same grouped folds, and two paired comparisons are made: leaked
+versus grouped (C1) and image model versus baseline (C2). Thumbnails:
+OASIS-1 data \citep{marcus2007oasis}.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -558,7 +486,84 @@ ratio. (e)~Resizing to 224$\times$224 and z-scoring inside the mask.
 \end{figure}
 
 \subsection{Evaluation Protocols}
+\label{sec:protocols}
 
+The way a study divides its data into a training set and a test set
+largely decides what its accuracy on OASIS-1 means. The evaluation choices
+used on the slice files fall broadly into three groups:
+
+\begin{itemize}
+  \item \emph{Image-level splitting:} all slices are pooled, shuffled and
+  divided at random, for example 80\% for training and 20\% for testing.
+  This is what standard data loaders do by default, and it needs no
+  knowledge of which image belongs to whom. Its weakness is that every
+  participant then has slices on both sides of the split. A test slice
+  usually has a near-identical twin in the training set (the same slice
+  from another repeat scan of the same person), so the model can be right by
+  recognising the person rather than the disease
+  \citep{yagis2021leakage,wen2020reproducible}. The resulting accuracy
+  describes how well the model remembers the people it has seen, not how
+  well it would do on a new patient.
+  \item \emph{Subject-level splitting:} participants, not images, are
+  assigned to training or test, so every slice of a person is on one side
+  only. This removes the identity shortcut and gives an honest estimate for
+  new people. On a data set of this size, however, a single split leaves
+  only a handful of the rarer classes in the test set: a 15\% test set of
+  OASIS-1 holds about three Mild participants, so one participant moves
+  Mild recall by a third. Results from one split therefore vary strongly
+  with which people happened to be drawn \citep{varoquaux2018cv}, and
+  small differences between architectures cannot be told apart from
+  chance.
+  \item \emph{Subject-level splitting with confound control:} participants
+  are split, the whole analysis is repeated over many different splits so
+  that every person is tested once in each repeat, and the image model is
+  compared, on the same people, with a simple model that uses only
+  non-imaging information such as age. This answers a question the other
+  two cannot: whether the images add anything to what the patient's age
+  already tells us. Repeating the splits makes the comparison stable, and
+  the non-imaging baseline shows how much of the performance a model could
+  reach without looking at the brain at all. Few studies on OASIS-1 report
+  this comparison.
+\end{itemize}
+
+Consider a typical OASIS-1 participant. Each MRI session in the release
+contains three or four repeat acquisitions of the same T1-weighted scan,
+and each acquisition contributes the same 61 slice indices. A random split
+of images will almost always place slice 130 of acquisition 1 in the
+training set and slice 130 of acquisition 2, a near-identical image of the
+same brain, in the test set. A classifier that has memorised the
+participant then labels the test slice correctly without having learned
+anything about dementia. Now consider the class structure: OASIS-1 recruited
+adults aged 18 to 96, and every participant under 60 is either rated CDR~0
+or not rated at all; in the released files all of them are labelled
+Non-Demented. A model that only recognises a young brain will therefore
+score well on more than half of the participants.
+Figure~\ref{fig:problem} shows both problems on the released files, and
+what they do to accuracy.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_problem.pdf}
+\caption{Two shortcuts in the OASIS-1 slice release. (a)~Slice 130 of one
+participant from two repeat acquisitions is almost identical (pixel
+correlation $r = 0.95$ after preprocessing), whereas the same slice index in
+another participant is not ($r = 0.12$). Under a random image split, one
+copy usually lands in training and the other in test. (b)~Age of every
+participant by class: all 181 participants under 60 are filed as
+Non-Demented, and the youngest participant with dementia is 62.
+(c)~Image accuracy under the two kinds of split. Left: Yagis et al.\
+trained 2D CNNs on an OASIS data set with \emph{random} labels, which no
+model can learn; a slice-level split still gave about 96\% accuracy and a
+subject-level split about 50\% \citep{yagis2021leakage}. Right: the four
+models of this work (bars: mean; whiskers: range over models), with a
+subject-level split in the full cohort and in participants aged 60 or over.
+OASIS-1 data \citep{marcus2007oasis}.}
+\label{fig:problem}
+\end{figure}
+
+Our two protocols implement the first group, as a leaked control, and the
+third, as the valid protocol; the non-imaging baseline that completes the
+third group is described in Section~\ref{sec:baseline}.
 Figure~\ref{fig:splits} contrasts the two protocols, which share all other
 settings.
 
@@ -603,20 +608,10 @@ ViT-B/16 \citep{dosovitskiy2021vit}. Each is initialised from ImageNet
 \citep{deng2009imagenet} weights (torchvision, PyTorch
 \citep{paszke2019pytorch}), and its classification layer is replaced by a
 three-class linear head (Non-Demented, Very Mild, Mild).
-Figure~\ref{fig:model} shows how a backbone is used: every slice of a
+Figure~\ref{fig:pipeline}d shows how a backbone is used: every slice of a
 participant passes through the same network, and the slice logits are
 averaged into one participant score, as formulated in
 Section~\ref{sec:problem}.
-
-\begin{figure}[t]
-\centering
-\resizebox{\linewidth}{!}{\input{diagrams/model}}
-\caption{Slice classifier and participant-level aggregation. Each
-preprocessed slice of participant $i$ passes through the same backbone
-$\phi_\theta$ and linear head $W$. Slice logits are averaged, giving one
-three-class probability $p_i$ and one binary score $s_i$ per participant.}
-\label{fig:model}
-\end{figure}
 
 Training uses AdamW \citep{loshchilov2019adamw} with weight decay 0.05, a
 one-cycle learning-rate schedule \citep{smith2019onecycle}, batch size 128
@@ -629,6 +624,7 @@ gives 4 models $\times$ 2 protocols $\times$ 2 cohorts $\times$ 5 repeats
 $\times$ 5 folds = 400 training runs, on four NVIDIA RTX 6000 Ada GPUs.
 
 \subsection{Non-Imaging Baseline}
+\label{sec:baseline}
 
 The baseline $h(a_i)$ is a logistic regression (scikit-learn
 \citep{pedregosa2011sklearn}) on age, nWBV and eTIV, standardised, class-weighted and with its regularisation chosen by inner
