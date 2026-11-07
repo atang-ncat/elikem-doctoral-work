@@ -177,23 +177,27 @@ periods, 2018--2020, which overlaps the period audited by Wen et al., and
 2021--2026, and answer six research questions (RQ1--RQ6). The key
 contributions of this work are:
 \begin{itemize}
-  \item First, we measure how often studies split by subject, scan or
-  image, or do not say, and whether a claimed subject-level split can be
-  verified from the paper (RQ1--RQ2).
-  \item Second, we measure how often early-stage classes are reported
-  separately, together with per-class metrics, uncertainty, non-imaging
-  baselines and external validation (RQ3--RQ4).
-  \item Third, we test whether studies at high or unclear risk of leakage
-  report higher accuracy than studies at low risk, after accounting for
-  dataset and input type (RQ5), and whether practice differs between the
-  two periods and between Kaggle-based and other studies (RQ6).
-  \item Finally, the review is run on a random sample drawn in a fixed,
-  pre-committed order, with the protocol frozen in a tagged commit before
-  screening, so that every proportion is an estimate for the eligible
-  literature rather than for the studies that were easiest to find. Each
-  proportion is estimated for each period and, weighted by the estimated
-  number of eligible studies in each period, for the literature as a whole
-  (the \emph{pooled} estimate).
+  \item \emph{An estimate for the literature, not for a convenience set.}
+  The 100 studies are a random sample, drawn in a fixed order with the
+  protocol frozen before screening, so every proportion estimates the
+  eligible literature of each period and, weighted by the estimated number
+  of eligible studies per period, of the whole (the \emph{pooled}
+  estimate). This applies to how studies split their data and whether a
+  subject-level split can be checked (RQ1--RQ2), and to how they report
+  early-stage classes, uncertainty, baselines and external validation
+  (RQ3--RQ4).
+  \item \emph{Leakage risk set against reported accuracy.} To our
+  knowledge, this is the first comparison across studies of reported
+  accuracy by leakage risk, for CN versus AD and for tasks with an
+  early-stage class (RQ5).
+  \item \emph{Change after the warnings.} The two periods compare practice
+  before and after the leakage warnings, and the Kaggle-based studies with
+  the other studies of the same period (RQ6).
+  \item \emph{A checkable reporting standard.} Five reporting items would
+  let a reader or reviewer check a study's evaluation from the paper; we
+  give the share of studies that report each. The search, screening order,
+  decisions, extraction sheet and analysis code are shared in the project
+  repository.
 \end{itemize}
 
 The remainder of this paper is organised as follows.
@@ -267,6 +271,22 @@ record we screened records in a random, pre-committed order until a fixed
 number of eligible studies had been reached. The protocol was frozen
 before any screening decision, as a tagged commit (\texttt{prereg-paper2})
 in the project repository; later changes are dated in the protocol.
+Figure~\ref{fig:design} summarises the design.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\input{diagrams/review_design}}
+\caption{Review design. (a)~Three databases were searched with four
+concept blocks and a dataset-name search, and the records were
+deduplicated into one sampling frame. (b)~Within each period, records were
+screened in a random order fixed before screening until 50 studies were
+eligible. (c)~Items extracted from each study (Supplementary Table~S5).
+(d)~Leakage-risk rating: the split unit and the other leakage routes, shown
+as leaky (top) and safe (bottom) practice, decide whether a study is at
+high, low or unclear risk (Section~\ref{sec:rating}). (e)~Estimates and
+comparisons.}
+\label{fig:design}
+\end{figure}
 
 \subsection{Eligibility Criteria}
 
@@ -478,7 +498,7 @@ reader check it.
 
 \paragraph{Other leakage.} A subject-level split is necessary but not
 sufficient. Four further routes let information from the test set reach
-training \citep{kapoor2023leakage} (Figure~\ref{fig:routes}):
+training \citep{kapoor2023leakage} (Figure~\ref{fig:design}d):
 \begin{itemize}
   \item \emph{Visits not grouped.} When a person has several visits, a
   split by visit places the same brain in both sets, even if each visit
@@ -511,17 +531,6 @@ for the pre-sliced releases a subject-level split requires parsing
 participant identifiers from file names, which a reader would expect to be
 described. Results for each route and for the rating are in
 Section~\ref{sec:splitting}.
-
-\begin{figure}[H]
-\centering
-\resizebox{\linewidth}{!}{\input{diagrams/leakage_routes}}
-\caption{Three routes by which test information reaches training, each
-rated in this review: (a)~splitting slices instead of people, (b)~fitting
-preprocessing, augmentation or oversampling on all data before the split,
-and (c)~choosing the model on the test set. Top row: the leaky practice;
-bottom row: the safe one.}
-\label{fig:routes}
-\end{figure}
 
 % ===========================================================================
 % Every number below comes from search/make_review_tables.py
@@ -569,7 +578,7 @@ study; NACC, National Alzheimer's Coordinating Center.}
 This section answers RQ1 and RQ2 and applies the leakage-risk rating of
 Section~\ref{sec:rating}: first the split unit, then whether a
 subject-level split can be checked, then the other routes by which test
-information reaches training (Figure~\ref{fig:routes}), and finally which
+information reaches training, and finally which
 kinds of study are at risk. Table~\ref{tab:splitting} gives every
 proportion with its interval.
 
@@ -696,7 +705,7 @@ or code, and reports no other leakage source.}
 \subsection{Other Leakage, and What Papers Do Not Say}
 
 The split unit is one of five routes rated in this review
-(Figure~\ref{fig:routes}). For each, Figure~\ref{fig:routestatus} shows
+(Figure~\ref{fig:design}d). For each, Figure~\ref{fig:routestatus} shows
 how many papers report leakage, report the safe practice, or say nothing.
 Silence dominates every route except the split unit and the validation
 set. \revNrAugmentationTiming{} papers do not say whether augmentation or
