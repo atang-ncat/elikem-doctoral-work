@@ -54,23 +54,23 @@ Q2 in macro AUC (P probe minus fine-tuned), age60:
 
 | comparison | metric | first | second | difference [95% CI] |
 |---|---|---|---|---|
-| R resnet18 − S resnet18 | binary auc | 0.962 | 0.704 | +0.258 [+0.198, +0.316] |
-| L resnet18 − R resnet18 | binary auc | 0.986 | 0.962 | +0.024 [+0.011, +0.040] |
+| R resnet18 − S resnet18 | binary auc | 0.963 | 0.710 | +0.253 [+0.198, +0.310] |
+| L resnet18 − R resnet18 | binary auc | 0.987 | 0.963 | +0.024 [+0.011, +0.040] |
 | R resnet18 − S resnet18 | 3class balanced_acc | 0.918 | 0.493 | +0.425 [+0.358, +0.494] |
 | L resnet18 − R resnet18 | 3class balanced_acc | 0.965 | 0.918 | +0.048 [+0.026, +0.072] |
-| R vit_b_16 − S vit_b_16 | binary auc | 0.980 | 0.682 | +0.298 [+0.233, +0.364] |
+| R vit_b_16 − S vit_b_16 | binary auc | 0.980 | 0.687 | +0.292 [+0.226, +0.359] |
 | L vit_b_16 − R vit_b_16 | binary auc | 0.996 | 0.980 | +0.017 [+0.007, +0.031] |
 | R vit_b_16 − S vit_b_16 | 3class balanced_acc | 0.939 | 0.490 | +0.449 [+0.386, +0.511] |
 | L vit_b_16 − R vit_b_16 | 3class balanced_acc | 0.981 | 0.939 | +0.041 [+0.022, +0.065] |
-| R clip − S clip | binary auc | 0.902 | 0.665 | +0.237 [+0.183, +0.293] |
-| L clip − R clip | binary auc | 0.947 | 0.902 | +0.045 [+0.029, +0.063] |
+| R clip − S clip | binary auc | 0.903 | 0.670 | +0.233 [+0.182, +0.286] |
+| L clip − R clip | binary auc | 0.947 | 0.903 | +0.045 [+0.029, +0.062] |
 | R clip − S clip | 3class balanced_acc | 0.832 | 0.487 | +0.346 [+0.278, +0.415] |
 | L clip − R clip | 3class balanced_acc | 0.904 | 0.832 | +0.072 [+0.040, +0.109] |
-| R biomedclip − S biomedclip | binary auc | 0.875 | 0.669 | +0.205 [+0.165, +0.244] |
-| L biomedclip − R biomedclip | binary auc | 0.914 | 0.875 | +0.039 [+0.027, +0.053] |
+| R biomedclip − S biomedclip | binary auc | 0.875 | 0.671 | +0.203 [+0.164, +0.245] |
+| L biomedclip − R biomedclip | binary auc | 0.913 | 0.875 | +0.039 [+0.026, +0.052] |
 | R biomedclip − S biomedclip | 3class balanced_acc | 0.808 | 0.507 | +0.301 [+0.238, +0.366] |
 | L biomedclip − R biomedclip | 3class balanced_acc | 0.869 | 0.808 | +0.061 [+0.032, +0.099] |
-| R dinov2 − S dinov2 | binary auc | 0.991 | 0.681 | +0.310 [+0.239, +0.383] |
+| R dinov2 − S dinov2 | binary auc | 0.991 | 0.685 | +0.305 [+0.232, +0.380] |
 | L dinov2 − R dinov2 | binary auc | 0.999 | 0.991 | +0.009 [+0.002, +0.018] |
 | R dinov2 − S dinov2 | 3class balanced_acc | 0.956 | 0.541 | +0.415 [+0.338, +0.489] |
 | L dinov2 − R dinov2 | 3class balanced_acc | 0.990 | 0.956 | +0.034 [+0.014, +0.058] |
@@ -122,23 +122,23 @@ Q2 in macro AUC (P probe minus fine-tuned), full:
 
 | comparison | metric | first | second | difference [95% CI] |
 |---|---|---|---|---|
-| R resnet18 − S resnet18 | binary auc | 0.967 | 0.898 | +0.069 [+0.050, +0.091] |
-| L resnet18 − R resnet18 | binary auc | 0.978 | 0.967 | +0.010 [+0.006, +0.015] |
+| R resnet18 − S resnet18 | binary auc | 0.968 | 0.900 | +0.068 [+0.048, +0.088] |
+| L resnet18 − R resnet18 | binary auc | 0.978 | 0.968 | +0.010 [+0.006, +0.014] |
 | R resnet18 − S resnet18 | 3class balanced_acc | 0.924 | 0.651 | +0.272 [+0.198, +0.343] |
 | L resnet18 − R resnet18 | 3class balanced_acc | 0.936 | 0.924 | +0.012 [+0.003, +0.023] |
-| R vit_b_16 − S vit_b_16 | binary auc | 0.982 | 0.898 | +0.085 [+0.062, +0.110] |
-| L vit_b_16 − R vit_b_16 | binary auc | 0.991 | 0.982 | +0.009 [+0.005, +0.014] |
+| R vit_b_16 − S vit_b_16 | binary auc | 0.983 | 0.900 | +0.083 [+0.059, +0.108] |
+| L vit_b_16 − R vit_b_16 | binary auc | 0.991 | 0.983 | +0.009 [+0.004, +0.014] |
 | R vit_b_16 − S vit_b_16 | 3class balanced_acc | 0.948 | 0.620 | +0.328 [+0.256, +0.394] |
 | L vit_b_16 − R vit_b_16 | 3class balanced_acc | 0.967 | 0.948 | +0.019 [+0.007, +0.036] |
-| R clip − S clip | binary auc | 0.946 | 0.885 | +0.061 [+0.045, +0.078] |
-| L clip − R clip | binary auc | 0.959 | 0.946 | +0.013 [+0.009, +0.018] |
+| R clip − S clip | binary auc | 0.947 | 0.887 | +0.059 [+0.044, +0.075] |
+| L clip − R clip | binary auc | 0.960 | 0.947 | +0.013 [+0.009, +0.018] |
 | R clip − S clip | 3class balanced_acc | 0.893 | 0.593 | +0.301 [+0.234, +0.365] |
 | L clip − R clip | 3class balanced_acc | 0.935 | 0.893 | +0.042 [+0.019, +0.070] |
-| R biomedclip − S biomedclip | binary auc | 0.939 | 0.894 | +0.046 [+0.033, +0.060] |
-| L biomedclip − R biomedclip | binary auc | 0.949 | 0.939 | +0.010 [+0.007, +0.014] |
+| R biomedclip − S biomedclip | binary auc | 0.940 | 0.895 | +0.045 [+0.033, +0.058] |
+| L biomedclip − R biomedclip | binary auc | 0.949 | 0.940 | +0.010 [+0.006, +0.013] |
 | R biomedclip − S biomedclip | 3class balanced_acc | 0.860 | 0.639 | +0.221 [+0.160, +0.281] |
 | L biomedclip − R biomedclip | 3class balanced_acc | 0.889 | 0.860 | +0.030 [+0.004, +0.063] |
-| R dinov2 − S dinov2 | binary auc | 0.988 | 0.896 | +0.092 [+0.067, +0.118] |
+| R dinov2 − S dinov2 | binary auc | 0.988 | 0.897 | +0.090 [+0.065, +0.117] |
 | L dinov2 − R dinov2 | binary auc | 0.996 | 0.988 | +0.008 [+0.004, +0.013] |
 | R dinov2 − S dinov2 | 3class balanced_acc | 0.954 | 0.662 | +0.292 [+0.218, +0.365] |
 | L dinov2 − R dinov2 | 3class balanced_acc | 0.966 | 0.954 | +0.012 [+0.004, +0.022] |

@@ -77,7 +77,7 @@ def paired(fn, y, a, b, seed=SEED):
     da, dd = [], []
     for _ in range(N_BOOT):
         i = rng.integers(0, n, n)
-        if len(np.unique(y[i])) < 3:
+        if len(np.unique(y[i])) < len(np.unique(y)):
             continue
         sa = rep_mean(fn, y, a, i)
         da.append(sa)
@@ -192,11 +192,17 @@ def main():
         get = lambda reps: [r.reindex(s3)[CLASSES_3].to_numpy() for r in reps]
         ft = {m: get(model_per_repeat(cohort, m, idx)) for m in FINETUNED}
         models = {"baseline": bp, **{f"ft {m}": p for m, p in ft.items()}}
+        # Binary AUC uses the binary subject set (Moderate counted positive), as in paper3_eval.py
+        sb = baseline_per_repeat(df, folds, "binary", cohort)[0].index
+        yb = (label_of.reindex(sb) != "ND").to_numpy(int)
+        getb = lambda reps: [r.reindex(sb)[CLASSES_3].to_numpy() for r in reps]
+        raw = {}
         for cond in ["P", "PB", "S", "L", "R"]:
             for enc in ENC_X:
                 reps = load_cond(cond, cohort, enc)
                 if reps is not None:
                     models[f"{cond} {enc}"] = get(reps)
+                    raw[f"{cond} {enc}"] = reps
         # A5: macro AUC vs baseline and Q2
         for name, p in models.items():
             if name == "baseline":
@@ -219,7 +225,10 @@ def main():
                 for a, b in [("R", "S"), ("L", "R")]:
                     if f"{a} {enc}" in models and f"{b} {enc}" in models:
                         keys.append(("a2", cohort, f"{a} {enc}", f"{b} {enc}|{met}"))
-                        jobs.append((fn, y, models[f"{a} {enc}"], models[f"{b} {enc}"]))
+                        if fn is bin_auc:
+                            jobs.append((fn, yb, getb(raw[f"{a} {enc}"]), getb(raw[f"{b} {enc}"])))
+                        else:
+                            jobs.append((fn, y, models[f"{a} {enc}"], models[f"{b} {enc}"]))
         # A6: per-class recall and VMD precision (point values, mean over repeats)
         for name, p in models.items():
             if name.split()[0] in ("baseline", "ft", "P", "PB", "S"):
