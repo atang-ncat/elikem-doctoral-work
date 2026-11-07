@@ -86,7 +86,9 @@ deep learning}
 \label{sec:intro}
 
 Alzheimer's disease is the leading cause of dementia
-\citep{scheltens2021alzheimers}. As the disease progresses, brain tissue is
+\citep{scheltens2021alzheimers}, which affected an estimated 57.4 million
+people worldwide in 2019, a number projected to reach about 153 million by
+2050 \citep{gbd2022dementia}. As the disease progresses, brain tissue is
 lost, and this loss can be seen on structural MRI years before the late
 stages of the disease \citep{frisoni2010clinical,jack2013tracking}.
 Automated staging from MRI has therefore become one of the most studied
@@ -95,9 +97,69 @@ applications of deep learning in neuroimaging
 work uses the OASIS-1 cross-sectional data set \citep{marcus2007oasis}, most
 often through a redistributed copy of its axial slices: JPEG images sorted
 into four folders by Clinical Dementia Rating (CDR) \citep{morris1993cdr}.
-On these files, accuracies of 95\% or more are common, including for the
-Very Mild class, which in the clinic is the hardest to recognise and the
-stage at which intervention would matter most \citep{petersen2004mci}.
+On these files, accuracies of 95\% or more are common
+\citep{almalki2025hybrid,aftave2026gan}, including for the Very Mild class.
+
+The early stage is where an automated tool would be most useful, and where
+it is hardest to build. A CDR of
+0.5, the Very Mild class of these files, marks questionable or very mild
+impairment and overlaps largely with mild cognitive impairment
+\citep{morris1993cdr,petersen2004mci}. Atrophy at this stage is present but
+small: it follows the amyloid and tau changes of the disease
+\citep{jack2013tracking,frisoni2010clinical}, and it resembles the tissue
+loss of normal ageing, which is itself visible on MRI
+\citep{cole2017brainage}. The stage has also become more important for
+treatment. The first antibodies shown in phase 3 trials to slow decline,
+lecanemab and donanemab, were tested in early Alzheimer's disease, that
+is, in mild cognitive impairment and mild dementia
+\citep{vandyck2023lecanemab,sims2023donanemab}. A model that recognises
+Very Mild dementia from a routine scan would therefore matter far more than
+one that recognises the later stages, which are clinically evident.
+
+The accuracies reported on the slice files are, however, hard to reconcile
+with results obtained under stricter evaluation. Benchmarks that fix the
+protocol and score models on held-out people or on new cohorts report far
+lower accuracy for the early stages
+\citep{bron2015caddementia,wen2020reproducible,bron2021crosscohort}, and
+reviews of machine learning in medical imaging have traced many inflated
+results to how the data were split and to which variables a model could
+exploit \citep{roberts2021pitfalls,varoquaux2022failures,kapoor2023leakage}.
+The difference matters in practice. An accuracy that is produced by the
+evaluation rather than by the model cannot guide the choice of
+architecture, cannot be compared across studies, and says nothing about
+how a model would perform on a new patient.
+
+On the OASIS-1 slice files, two properties of the data make such inflation
+likely. First, every session contains several repeat acquisitions of the
+same scan, so a random split of images places near-identical slices of the
+same person in training and test, and a model can be right by recognising
+the person rather than the disease \citep{yagis2021leakage,wen2020reproducible}.
+Second, the cohort spans ages 18 to 96, and every participant under 60
+carries the Non-Demented label. Age alone therefore separates most of the
+classes, and a network can learn what an old brain looks like rather than
+what a demented one looks like \citep{geirhos2020shortcut,cole2017brainage}.
+Section~\ref{sec:protocols} shows both properties on the released files and
+describes the ways in which studies have split these data.
+
+The problem this paper addresses is therefore one of attribution: how much
+of the performance reported on OASIS-1 comes from the split, how much from
+age, and how much, if anything, from disease information in the images.
+This matters most for Very Mild dementia, where the clinical value of
+automated detection lies. Existing work on this data has three
+limitations: architectures are compared under image-level splits that
+cannot separate them; results are reported in the full cohort, where age
+alone separates most classes; and the per-class performance on Very Mild
+dementia is rarely reported at the participant level. We therefore ask
+three questions, each fixed in advance as a directional hypothesis: how
+much of the reported accuracy disappears when the split is made at the
+participant level; whether, once the age shortcut is removed, the images
+add anything to age and two global brain volumes; and how well Very Mild
+dementia can be recognised once both shortcuts are controlled.
+
+To address these limitations, we run a pre-registered evaluation in which
+the split, the cohort and the comparison with a non-imaging baseline are
+the experimental factors, and the architectures are held to identical data,
+preprocessing and training budgets.
 
 The key contributions of this work are:
 \begin{itemize}
@@ -200,7 +262,7 @@ participants.
 Table~\ref{tab:literature} summarises how these studies relate to the
 questions addressed here.
 
-\begin{table}[H]
+\begin{table}[!tbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -231,20 +293,8 @@ answered, and motivates the evaluation in Section~\ref{sec:methods}.
 \section{Materials and Methods}
 \label{sec:methods}
 
-The core challenge in evaluating MRI-based dementia staging on OASIS-1 is
-an attribution problem: how much of the reported performance comes from
-the split, how much from age, and how much, if anything, from disease
-information in the images. This matters most for Very Mild dementia, where
-the clinical value of automated detection lies. Existing work on this data
-has three limitations: architectures are compared under image-level splits
-that cannot separate them; results are reported in the full cohort, where
-age alone separates most classes; and the per-class performance on Very
-Mild dementia is rarely reported at the participant level.
-
-To address these limitations, we run a pre-registered evaluation in which
-the split, the cohort and the comparison with a non-imaging baseline are
-the experimental factors, and the architectures are held to identical data,
-preprocessing and training budgets. In a conventional OASIS slice study, the JPEGs are loaded, split at random, and
+In this section, we describe how the evaluation separates the three
+possible sources of performance: the split, age, and the images. In a conventional OASIS slice study, the JPEGs are loaded, split at random, and
 fed to a network whose image accuracy is reported. Our pipeline keeps the
 same data and the same networks but adds three things: a label and
 demographic check that defines an age~$\geq$60 cohort, two splitting
