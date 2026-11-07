@@ -18,7 +18,7 @@ B = 2021-2026.
 
 RQ5 (protocol §8): primary = median headline accuracy, high vs low risk,
 CN vs AD only, with a bootstrap interval; secondary = linear regression of
-CN-vs-AD accuracy on risk, adjusted for data set family and input type
+CN-vs-AD accuracy on risk, adjusted for dataset family and input type
 (case-bootstrap intervals). All-task comparisons are exploratory.
 """
 
@@ -93,7 +93,7 @@ def task_kind(task):
 
 
 def family(r):
-    """Single data set family for the RQ5 regression (protocol: ADNI / OASIS / Kaggle / other)."""
+    """Single dataset family for the RQ5 regression (protocol: ADNI / OASIS / Kaggle / other)."""
     if has(r["E2_datasets"], "Kaggle-OASIS", "Kaggle-4class"):
         return "Kaggle"
     if has(r["E2_datasets"], "ADNI"):
@@ -225,7 +225,7 @@ def main():
     # §4 characteristics (counts and column percentages)
     write_tab("characteristics", [
         count_row("Journal article", lambda r: r["E1_venue_type"] == "journal", "Journal"),
-        r"\midrule \multicolumn{4}{l}{\emph{Data sets}} \\",
+        r"\midrule \multicolumn{4}{l}{\emph{Datasets}} \\",
         count_row(r"\quad ADNI", lambda r: has(r["E2_datasets"], "ADNI"), "ADNI"),
         count_row(r"\quad OASIS (any release)", oasis, "OASIS"),
         count_row(r"\quad Kaggle release (either)", kaggle, "Kaggle"),
@@ -380,7 +380,7 @@ def main():
         if key in ("ADCN", "Tri"):
             lines.append(r"\midrule")
 
-    # Secondary (protocol): regression of CN-vs-AD accuracy on risk, adjusted for data set family and input.
+    # Secondary (protocol): regression of CN-vs-AD accuracy on risk, adjusted for dataset family and input.
     fam_levels = ["ADNI", "OASIS", "Kaggle", "other"]
     inp = lambda r: "2D" if has(r["E3_input"], "2D", "2.5D") else "3D or other"
     adcn = [(100 * v, r) for r, v in acc if task_kind(r["E15_task"]) == "ADCN"]
@@ -570,7 +570,7 @@ def main():
     arch = lambda r: ("Transformer or hybrid" if has(r["E6_family"], "transformer", "hybrid") else
                       "2D CNN" if has(r["E6_family"], "CNN-2D") else "3D CNN" if has(r["E6_family"], "CNN-3D")
                       else "Other model")
-    sub = [("Data set", [("ADNI", lambda r: family(r) == "ADNI"), ("OASIS (source releases)", lambda r: family(r) == "OASIS"),
+    sub = [("Dataset", [("ADNI", lambda r: family(r) == "ADNI"), ("OASIS (source releases)", lambda r: family(r) == "OASIS"),
                          ("Kaggle release", lambda r: family(r) == "Kaggle"), ("Other or in-house", lambda r: family(r) == "other")]),
            ("Input", [("2D or 2.5D slices", lambda r: inp2(r) == "2D"), ("3D, patches or features", lambda r: inp2(r) == "3D")]),
            ("Model", [("2D CNN", lambda r: arch(r) == "2D CNN"), ("3D CNN", lambda r: arch(r) == "3D CNN"),
@@ -671,7 +671,10 @@ def main():
     for r in sorted(rows, key=lambda r: r["study_id"]):
         ds = ", ".join(d.replace("Kaggle-4class", "Kaggle-4c").replace("Kaggle-OASIS", "Kaggle-O").replace("OASIS-unspec", "OASIS")
                        for d in r["E2_datasets"].split(";"))
-        task = re.sub(r"\s+", " ", r["E4_primary_task"]).replace("&", r"\&")[:28].replace("/", "/\\allowbreak{}")
+        # display only: control-group synonyms shown as CN, as in the main text
+        task = "/".join("CN" if t.strip().upper() in CN_SYN else t.strip()
+                        for t in re.sub(r"\s+", " ", r["E4_primary_task"]).split("/"))
+        task = task.replace("&", r"\&")[:28].replace("/", "/\\allowbreak{}")
         inc.append(f"{r['study_id']} & \\citep{{inc{r['study_id']}}} & {r['E1_year']} & {ds} & {r['E3_input'].replace(';', ', ')} & "
                    f"{task} & {r['E8_split_unit']} & {r['E9_verifiability'].replace('method-or-counts', 'counts').replace('not-verifiable', 'not verif.').replace('stated-only', 'stated')} & "
                    f"{''.join(c[3] for c in ['E10a_visits_not_grouped', 'E10b_aug_before_split', 'E10c_fit_on_all_data', 'E10d_no_validation_set'] if r[c] == 'y') or '--'} & "
@@ -749,7 +752,7 @@ def main():
     macros["revAccNoNMed"] = f"{100 * st.median([v for r, v in acc if r['E5_subjects_reported'] == 'n']):.1f}"
     macros["revAccYesNMed"] = f"{100 * st.median([v for r, v in acc if r['E5_subjects_reported'] == 'y']):.1f}"
 
-    # Accuracy by data set family
+    # Accuracy by dataset family
     for fam_ in ["ADNI", "OASIS", "Kaggle", "other"]:
         v = [100 * x for r, x in acc if family(r) == fam_]
         macros[f"revAccFam{fam_.capitalize()}Med"] = f"{st.median(v):.1f}" if v else "--"
@@ -758,7 +761,7 @@ def main():
     # ---- Verification of the LLM proposals (protocol §6, §7.1): overrides and corrections per item
     prop = {r["study_id"]: r for r in csv.DictReader((HERE / "labels" / "extraction_proposed.csv").open(encoding="utf-8"))}
     ver = [r for r in rows if r["extracted_on"]]
-    groups_ = [("E2", "Data sets", ["E2_datasets", "E2_other"]), ("E3", "Input", ["E3_input"]),
+    groups_ = [("E2", "Datasets", ["E2_datasets", "E2_other"]), ("E3", "Input", ["E3_input"]),
                ("E4", "Task", ["E4_tasks", "E4_primary_task"]),
                ("E5", "Sample size", ["E5_subjects_reported", "E5_n_subjects", "E5_n_scans", "E5_n_images"]),
                ("E6", "Architecture", ["E6_family", "E6_pretrained", "E6_pretrain_source"]),

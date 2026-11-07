@@ -50,10 +50,19 @@
 \title{Evaluation Practice in Deep Learning for Alzheimer's Disease
 Classification from MRI: A Systematic Review}
 
-% TODO confirm author list, order and affiliations.
-\author{Andrews Tang$^{1}$, Elikem R. Des-Amekudi$^{1}$ \todo{co-authors}\\[4pt]
-\small $^{1}$Computational Data Science and Engineering, North Carolina A\&T
-State University, Greensboro, NC, USA}
+\author{%
+  Elikem R. Des-Amekudi$^{1}$, Andrews Tang$^{1,*}$, Kwame Akoto$^{4}$,\\
+  \textbf{Leroy Roberts, Jr.$^{2}$, Ava Cherry$^{3}$, AKM Islam$^{1}$}\\[6pt]
+  \small $^{1}$Department of Computational Data Science and Engineering,
+  North Carolina A\&T State University, Greensboro, NC, USA\\
+  \small $^{2}$Physician Assistant Program, North Carolina A\&T State
+  University, Greensboro, NC, USA\\
+  \small $^{3}$Department of Psychology, University of North Carolina at
+  Greensboro, Greensboro, NC, USA\\
+  \small $^{4}$Kwame Nkrumah University of Science and Technology, Kumasi,
+  Ghana\\[4pt]
+  \small $^{*}$Corresponding author: \texttt{atang@aggies.ncat.edu}
+}
 
 \date{}
 \renewcommand{\shorttitle}{Evaluation Practice in Deep Learning for AD from MRI}
@@ -66,7 +75,8 @@ State University, Greensboro, NC, USA}
 \begin{abstract}
 % Numbers are generated from the extraction sheet (draft: \revVerified{} of 100 verified).
 Deep-learning studies that classify Alzheimer's disease (AD) and mild
-cognitive impairment (MCI) from structural MRI often report accuracies
+cognitive impairment (MCI) from structural magnetic resonance imaging
+(MRI) often report accuracies
 above 95\%, including for the early stages. Several evaluation choices can
 produce such figures without any disease signal: splitting slices or scans
 of one person across training and test sets, fitting preprocessing or
@@ -88,7 +98,7 @@ against it. Most papers did not say when augmentation or normalisation was
 applied. Reporting of per-class results improved (\revPerClassA\% to
 \revPerClassB\%), but external validation (\revExternalAll{} of 100 studies),
 non-imaging baselines (\revNonImagingAll) and split files
-(\revSplitFilesAll) remained rare. For CN versus AD, reported accuracy did
+(\revSplitFilesAll) remained rare. For cognitively normal (CN) versus AD, reported accuracy did
 not differ by leakage risk (difference \revAccADCNHighDiff{} points, 95\%
 interval \revAccADCNHighDiffCi). For tasks with an early-stage class,
 high-risk studies reported a median of \revAccEarlyHighMed\% and low-risk
@@ -106,35 +116,95 @@ systematic review; meta-research
 \section{Introduction}
 \label{sec:intro}
 
-Automated classification of Alzheimer's disease from structural MRI is one
+Automated classification of Alzheimer's disease (AD) from structural
+magnetic resonance imaging (MRI) is one
 of the most studied applications of deep learning in medical imaging. The
 number of primary studies has grown quickly: a scoping search of PubMed
 alone finds about 45 matching records for 2018 and 369 for 2025. Many of
-these studies report accuracies above 95\%, including for MCI and very mild
-dementia, the stages at which automated detection would matter most.
+these studies report accuracies above 95\%, including for mild cognitive impairment (MCI) and very
+mild dementia, the stages at which automated detection would matter most.
 Accuracies of that size are hard to reconcile with benchmarks that
 evaluate models under a fixed, leakage-free protocol, where early-stage
 classification remains far from solved
 \citep{bron2015caddementia,samper2018reproducible,wen2020reproducible}.
 
 The gap between these two sets of numbers can arise from how a study is
-evaluated rather than from what its model has learned. The evaluation
-choices that matter fall broadly into three groups:
+evaluated rather than from what its model has learned. Three groups of
+evaluation choices matter, and this review rates each of them.
 
+\paragraph{The split unit.} A brain MRI study yields many images per
+person. One 3D volume is cut into dozens of 2D slices, a session may
+include repeat acquisitions, and longitudinal cohorts add follow-up visits
+over several years. The \emph{split unit} is the level at which data are
+assigned to the training and test sets: the image level (single slices),
+the scan level (whole volumes or sessions) or the subject level (people).
+Only a subject-level split keeps every image of a person on one side. Under
+an image-level split, neighbouring slices of the same volume, which are
+nearly identical, fall into both sets; under a scan-level split, other
+scans or visits of the same person do. A model can then score well by
+recognising the person, from anatomy, scanner or image contrast, instead
+of the disease
+\citep{yagis2021leakage,wen2020reproducible,geirhos2020shortcut}. A
+subject-level split also has to be shown, not only stated: subject counts
+per set, a described grouping procedure or released split files let a
+reader check it.
+
+\paragraph{Other leakage.} A subject-level split is necessary but not
+sufficient. Four further routes let information from the test set reach
+training \citep{kapoor2023leakage} (Figure~\ref{fig:routes}):
 \begin{itemize}
-  \item \emph{The split unit.} A brain MRI study yields many images per
-  person: slices of one volume, repeat acquisitions, follow-up visits. If
-  the split is made over images or scans instead of people, the same
-  person appears on both sides, and the model can recognise the person
-  instead of the disease \citep{yagis2021leakage,wen2020reproducible}.
-  \item \emph{Other leakage.} Augmentation or oversampling applied before
-  the split, normalisation or feature selection fitted on all data, and
-  model selection on the test set each let test information into training
-  \citep{kapoor2023leakage}.
-  \item \emph{What is reported.} Overall accuracy on a small, imbalanced
-  test set says little about the early-stage classes, and a model tested
-  only on the data set it was trained on says little about other cohorts
-  \citep{varoquaux2018cv,roberts2021pitfalls}.
+  \item \emph{Visits not grouped.} When a person has several visits, a
+  split by visit places the same brain in both sets, even if each visit
+  is treated as a separate ``subject''.
+  \item \emph{Augmentation or oversampling before the split.} Rotated,
+  flipped or synthetic copies of an image are near-duplicates of it. If
+  they are created before the split, copies of one image end up on both
+  sides.
+  \item \emph{Preprocessing fitted on all data.} Intensity normalisation,
+  feature selection or dimensionality reduction computed on the whole
+  dataset carries statistics of the test set into the model.
+  \item \emph{Model selection on the test set.} If the architecture,
+  hyperparameters or training epoch are chosen by test accuracy, often
+  because there is no separate validation set, the reported accuracy is
+  the best of many attempts on the same data and overstates performance on
+  new data.
+\end{itemize}
+A reader can rule out these routes only if the paper says when each step
+was applied and on which data. Together with the split unit, they decide
+each study's leakage-risk rating (Section~\ref{sec:splitting}). A study
+is at high risk if it splits by image or if any other route is reported as
+present; at low risk if it splits by subject, shows the subjects in each
+set (counts, a described procedure or split files) and reports no other
+route; and unclear otherwise.
+
+\paragraph{What is reported.} A study's \emph{task} is the set of classes
+it separates, such as cognitively normal (CN) versus AD, CN versus MCI
+versus AD, or stable versus progressive MCI (sMCI versus pMCI); tasks with
+an early-stage class include MCI or very mild dementia. The \emph{headline
+accuracy} is the single accuracy a study reports as its main result for its
+primary task. Even a leakage-free evaluation can mislead if the report
+hides where a model fails, so what a report shows matters as much as how
+the evaluation was done (Sections~\ref{sec:reporting}
+and~\ref{sec:external}):
+\begin{itemize}
+  \item \emph{Early-stage classes.} MCI and very mild dementia are the
+  stages at which detection would matter most, and the hardest to
+  classify. Overall accuracy on a multi-class task can stay high while the
+  early-stage class is often missed; only per-class results show this.
+  \item \emph{Uncertainty.} On a small test set, differences of several
+  percentage points lie within the error bars \citep{varoquaux2018cv}, so
+  an interval or the variation across folds is needed to read a result.
+  \item \emph{Baselines.} AD is associated with age and brain atrophy, so a
+  simple model on age and global brain volumes can already separate the
+  classes. Without such a comparison it is unclear whether a deep model
+  has learned more \citep{tang2026paper1}.
+  \item \emph{External validation.} A model tested only on held-out data
+  from the dataset it was trained on may rely on site, scanner or protocol
+  features. Testing on an independent cohort shows whether it generalises
+  \citep{roberts2021pitfalls,arbabshirani2017single}.
+  \item \emph{Availability.} Released code, trained models and split files
+  let others check the split and rerun the evaluation; without them, a
+  reader has only the paper's description.
 \end{itemize}
 
 \begin{figure}[t]
@@ -148,7 +218,8 @@ bottom row: the safe one.}
 \label{fig:routes}
 \end{figure}
 
-Consider a study that uses one of the pre-sliced OASIS releases now
+Consider a study that uses one of the pre-sliced Open Access Series of
+Imaging Studies (OASIS) releases now
 distributed on Kaggle \citep{aithal2023kaggle}. Each participant
 contributes 61 consecutive axial slices from each of three or four repeat
 acquisitions, sorted into class folders. Loading the folders and splitting
@@ -160,22 +231,28 @@ a subject-level split none of them outperforms a logistic regression on age
 and two global brain volumes \citep{tang2026paper1}. The study's methods
 section may describe this split in a single sentence (``the images were
 randomly divided into training and test sets''), and a reader who does not
-know how the files are organised cannot tell that it leaks.
+know how the files are organised cannot tell that it leaks. Two such
+pre-sliced releases appear in this literature: the OASIS-derived release
+above and a ``4 class'' release of undocumented origin with the same four
+classes. We call them the \emph{Kaggle releases}, as opposed to the
+\emph{source releases} of OASIS, which provide full 3D volumes
+\citep{marcus2007oasis}.
 
 The core question for this literature is therefore not which architecture
 is best, but how many of the reported results are estimates of
 generalisation in the first place. Wen et al.\ \citep{wen2020reproducible}
 reviewed 32 studies published up to January 2019 and found possible
 leakage in half of them. Since then, three things have changed: easy-to-use pre-sliced
-data sets have appeared, new architecture families (vision transformers,
+datasets have appeared, new architecture families (vision transformers,
 hybrid and spiking networks) have been introduced, and the volume of
 publications has grown several-fold. Whether evaluation practice improved
-after the leakage warnings, or whether the new data sets made leakage more
+after the leakage warnings, or whether the new datasets made leakage more
 common, has not been measured.
 
 To address this question, we review a random sample of eligible studies
 from two periods: 2018--2020, which overlaps the period audited by Wen et
-al., and 2021--2026. The key contributions of this work are:
+al., and 2021--2026, and answer six research questions (RQ1--RQ6). The
+key contributions of this work are:
 \begin{itemize}
   \item First, we measure how often studies split by subject, scan or
   image, or do not say, and whether a claimed subject-level split can be
@@ -185,12 +262,15 @@ al., and 2021--2026. The key contributions of this work are:
   baselines and external validation (RQ3--RQ4).
   \item Third, we test whether studies at high or unclear risk of leakage
   report higher accuracy than studies at low risk, after accounting for
-  data set and input type (RQ5), and whether practice differs between the
+  dataset and input type (RQ5), and whether practice differs between the
   two periods and between Kaggle-based and other studies (RQ6).
   \item Finally, the review is run on a random sample drawn in a fixed,
   pre-committed order, with the protocol frozen in a tagged commit before
-  screening, so that every proportion is an estimate for the whole
-  eligible literature rather than for the studies that were easiest to find.
+  screening, so that every proportion is an estimate for the eligible
+  literature rather than for the studies that were easiest to find. Each
+  proportion is estimated for each period and, weighted by the estimated
+  number of eligible studies in each period, for the literature as a whole
+  (the \emph{pooled} estimate).
 \end{itemize}
 
 The remainder of this paper is organised as follows.
@@ -219,10 +299,11 @@ studies of AD classification from a PubMed and Scopus search up to
 description, in 10 more. They also showed with a
 reproducible framework that leakage-free evaluation gives much lower
 accuracy, especially for MCI. Yagis et al.\ \citep{yagis2021leakage}
-measured the effect directly: slice-level cross-validation raised 2D CNN
-accuracy by 29 to 55 percentage points across OASIS, ADNI and two
-Parkinson's disease data sets, and gave about 96\% accuracy on an OASIS
-data set with random labels. Samper-Gonz{\'a}lez et al.\
+measured the effect directly: slice-level cross-validation raised 2D convolutional neural network (CNN)
+accuracy by 29 to 55 percentage points across OASIS, the Alzheimer's
+Disease Neuroimaging Initiative (ADNI) and two
+Parkinson's disease datasets, and gave about 96\% accuracy on an OASIS
+dataset with random labels. Samper-Gonz{\'a}lez et al.\
 \citep{samper2018reproducible} and the CADDementia challenge
 \citep{bron2015caddementia} established standardised evaluation for
 classical and deep methods. Arbabshirani et al.\
@@ -238,13 +319,14 @@ Outside neuroimaging, Kapoor and Narayanan \citep{kapoor2023leakage}
 catalogued leakage as a cause of irreproducible results across
 machine-learning-based science and proposed a taxonomy that includes
 non-independence between training and test data and preprocessing on the
-full data set. Roberts et al.\ \citep{roberts2021pitfalls} reviewed
+full dataset. Roberts et al.\ \citep{roberts2021pitfalls} reviewed
 COVID-19 imaging models and found none fit for clinical use, largely
 because of evaluation flaws. Varoquaux \citep{varoquaux2018cv} showed that
 a single small test set gives error bars wider than many reported
-improvements. Reporting guidelines address these issues: TRIPOD+AI
-\citep{collins2024tripodai} requires that the unit of analysis, data
-splitting and external validation be described, and PROBAST
+improvements. Reporting guidelines address these issues: TRIPOD+AI (Transparent
+Reporting of a multivariable prediction model for Individual Prognosis Or
+Diagnosis, updated for artificial intelligence) \citep{collins2024tripodai} requires that the unit of analysis, data
+splitting and external validation be described, and PROBAST (Prediction model Risk Of Bias ASsessment Tool)
 \citep{wolff2019probast} rates the risk of bias of prediction-model
 studies. Our extraction items map onto the analysis and evaluation items of
 TRIPOD+AI (Supplementary Table~S5).
@@ -253,14 +335,15 @@ TRIPOD+AI (Supplementary Table~S5).
 \section{Methodology}
 \label{sec:methods}
 
-The review follows PRISMA 2020 \citep{page2021prisma}, with PRISMA-S
-\citep{rethlefsen2021prismas} for the search. Its questions concern
+The review follows the Preferred Reporting Items for Systematic reviews
+and Meta-Analyses (PRISMA) 2020 \citep{page2021prisma}, with its search
+extension PRISMA-S \citep{rethlefsen2021prismas} (checklists in Supplementary
+Tables~S6 and~S7). Its questions concern
 proportions in the eligible literature, so instead of screening every
 record we screened records in a random, pre-committed order until a fixed
-number of eligible studies had been reached. The protocol was frozen on
-2026-11-03, before any screening decision, as a tagged commit
-(\texttt{prereg-paper2}) in the project repository; later changes are dated
-in the protocol.
+number of eligible studies had been reached. The protocol was frozen
+before any screening decision, as a tagged commit (\texttt{prereg-paper2})
+in the project repository; later changes are dated in the protocol.
 
 \subsection{Eligibility Criteria}
 
@@ -274,20 +357,21 @@ alone or within a multimodal model with an MRI-based result; the subjects
 are human; and the record is a peer-reviewed journal article or a full
 conference paper of more than two pages in English, published from 2018
 onwards. Reviews, segmentation-only, regression-only and time-to-event-only
-studies, PET-, fMRI- or EEG-only studies, classical machine learning
+studies, studies using only positron emission tomography, functional MRI
+or electroencephalography, classical machine learning
 without a deep network, preprints and retracted papers are excluded.
 
 \subsection{Search}
 
-We searched Scopus, Web of Science Core Collection and IEEE Xplore on
-2026-11-03. Each search joined four concept blocks with AND: the condition
+We searched Scopus, Web of Science Core Collection and IEEE Xplore.
+Each search joined four concept blocks with AND: the condition
 (Alzheimer's disease, dementia, MCI), the imaging modality, the method (deep
 learning and its common architectures) and the task (classification,
-diagnosis, detection, staging, prediction). Data set names were left out of
-the main search, so that the data sets used are a finding rather than a
-filter. Because some abstracts name only the data set (``ADNI'', ``OASIS'',
+diagnosis, detection, staging, prediction). Dataset names were left out of
+the main search, so that the datasets used are a finding rather than a
+filter. Because some abstracts name only the dataset (``ADNI'', ``OASIS'',
 ``Kaggle'') and never the modality, a supplementary search replaced the
-imaging block with data set names and excluded records already matched.
+imaging block with dataset names and excluded records already matched.
 The strings as executed are given in Table~\ref{tab:strings}.
 
 \begin{table}[H]
@@ -325,7 +409,7 @@ Conferences)
 AND (MRI OR "magnetic resonance" OR neuroimaging)
 AND ("deep learning" OR "neural network" OR CNN OR transformer OR "transfer learning")
 \end{Verbatim}
-\textbf{Supplementary data set-name searches} (same filters per database;
+\textbf{Supplementary dataset-name searches} (same filters per database;
 \texttt{<method block>} is that database's method block above, written out
 in full in the executed strings)
 \begin{Verbatim}[frame=single,fontsize=\scriptsize,framesep=2mm]
@@ -382,37 +466,23 @@ overlaps between batches. $^{b}$Top 1,500 by IEEE relevance rank.}
 \end{table}
 
 \paragraph{Search validation and calibration.} Of 24 papers collected
-before the protocol, 15 meet the criteria, and the search retrieved all 15,
-including the 12 not used to tune the strings. Before sampling, the
-reviewer (A.T.) and a second rater (E.D.) labelled the same 100 random
-records independently against the criteria: they agreed on all 100
-include/exclude decisions (Cohen's $\kappa = 1.00$
-\citep{cohen1960kappa}) and on 43 of 44 exclusion reasons. These records
-were then removed from the sampling frame.
+before the protocol, 15 meet the criteria. The search retrieved all 15,
+including the 12 not used to tune the strings. Before sampling, two
+reviewers labelled the same 100 random records independently against the
+criteria. They agreed on all 100 include/exclude decisions (Cohen's
+$\kappa = 1.00$ \citep{cohen1960kappa}) and on 43 of 44 exclusion
+reasons. These records were then removed from the sampling frame.
 
 \subsection{Sampling and Selection}
 
-The \flowTFrame{} remaining records were divided into two strata by
+The \flowTFrame{} remaining records were split into two strata by
 publication year: 2018--2020, which overlaps the period audited by Wen et
-al.\ \citep{wen2020reproducible}, and 2021--2026. Within each stratum the
-records were shuffled once with a fixed seed, and the order was committed
-before screening. The reviewer worked down each list in order, with
-liberal inclusion at title/abstract and every inclusion assessed in full
-text against the criteria, with one exclusion reason from a fixed list. No
-record could be skipped; a full text that could not be obtained counts as
-not retrievable. Each full text was sought from the publisher through
-the university library and by open-access search (Unpaywall, Google
-Scholar, preprint servers) \todo{confirm: interlibrary loan? author
-requests? -- PRISMA item 16}; authors were not contacted. A stratum stopped at its 50th eligible study, so the 50
-studies of each stratum are a random sample of its eligible studies. With
-50 per stratum, a proportion is estimated to within about $\pm$14
-percentage points per period. Figure~\ref{fig:prisma} shows the flow. Scaled
-to the strata, the frame holds about \flowAEstimatedEligibleInStratum{}
-eligible studies from 2018--2020 (95\% interval
-\flowAEstimatedEligibleCi) and \flowBEstimatedEligibleInStratum{} from
-2021--2026 (\flowBEstimatedEligibleCi): recent records were eligible far
-more often (\flowBEligiblePercentOfScreened\% vs
-\flowAEligiblePercentOfScreened\% of those screened).
+al.\ \citep{wen2020reproducible}, and 2021--2026. One reviewer screened
+each stratum in a random order fixed in advance, assessed every possible
+inclusion in full text, and stopped at the 50th eligible study
+(Figure~\ref{fig:prisma}). Each stratum's 50 studies are therefore a
+random sample of its eligible studies, and a proportion is estimated to
+within about $\pm$14 percentage points per period.
 
 \begin{figure}[H]
 \centering
@@ -423,93 +493,6 @@ eligible at full text; records after that position were not screened.}
 \label{fig:prisma}
 \end{figure}
 
-\subsection{Data Extraction and Synthesis}
-
-From each of the 100 included studies \citep{incS001,incS002,incS003,incS004,incS005,incS006,incS007,incS008,incS009,incS010,incS011,incS012,incS013,incS014,incS015,incS016,incS017,incS018,incS019,incS020,incS021,incS022,incS023,incS024,incS025,incS026,incS027,incS028,incS029,incS030,incS031,incS032,incS033,incS034,incS035,incS036,incS037,incS038,incS039,incS040,incS041,incS042,incS043,incS044,incS045,incS046,incS047,incS048,incS049,incS050,incS051,incS052,incS053,incS054,incS055,incS056,incS057,incS058,incS059,incS060,incS061,incS062,incS063,incS064,incS065,incS066,incS067,incS068,incS069,incS070,incS071,incS072,incS073,incS074,incS075,incS076,incS077,incS078,incS079,incS080,incS081,incS082,incS083,incS084,incS085,incS086,incS087,incS088,incS089,incS090,incS091,incS092,incS093,incS094,incS095,incS096,incS097,incS098,incS099,incS100} (listed in
-Supplementary Table~S1) we extracted the items in
-Table~\ref{tab:items} from the paper, its supplement and any linked code,
-following a guide that defines every value and was piloted on 10 papers
-before it was frozen. A value is judged from what the paper reports;
-authors were not contacted, and ``not reported'' is a value. For each
-study, a large language model proposed values with the passage they rest
-on, and the reviewer checked every value against the paper; only the
-reviewer's values are used. The proposals were kept unchanged, so the
-reviewer's corrections can be counted (Supplementary Table~S2).
-The studies were verified in order of how likely their rating was to
-change (low risk first, then unclear, then studies on a list of doubtful
-values), so the counts so far overstate the final correction rate: in the
-\revCorrStudies{} studies verified so far, \revCorrItems{} of
-\revCorrItemsPossible{} item values (one per item and study) were corrected,
-\revCorrRating{} of \revCorrRatingPossible{} in the six items that decide the
-leakage rating, and the rating itself changed in \revCorrRiskChanged{}
-studies. None of the \revFtProposals{} full-text decisions proposed in the
-same way was overridden. Each proposal quoted the passage it rested on, so
-the reviewer checked a decision against the paper rather than accepting a
-label, and the \revFtUncertain{} decisions flagged as uncertain are
-reassessed independently at least seven days later. \todo{reassessment result, from
-2026-11-12.} Twenty randomly drawn studies are extracted
-again, without the proposals, at least 14 days later to measure
-consistency. \todo{re-extraction agreement on the split unit.}
-
-Proportions are reported with 95\% Wilson intervals \citep{wilson1927} per
-period; differences between periods (2021--2026 minus 2018--2020) with
-Newcombe's interval \citep{newcombe1998}; and pooled estimates weighted by
-each period's estimated number of eligible studies, with MOVER intervals
-\citep{zou2008mover}, so that they describe the literature as a whole.
-Shares within subgroups of studies (Figure~\ref{fig:subgroups}) are
-weighted in the same way, with stratified bootstrap intervals.
-Reported accuracies are not pooled in a meta-analysis: tasks, data sets and
-splits are too heterogeneous, and whether they are comparable at all is one
-of the questions of this review. Instead, the headline accuracy of CN-versus-AD
-studies is compared across leakage-risk categories by the difference in
-medians with a bootstrap interval (primary), and by a linear regression
-adjusted for data set family (ADNI, OASIS, Kaggle, other), input type
-(2D or 3D) and period (secondary). These accuracy analyses estimate
-associations within the stratified sample, adjusted for or checked within
-period, rather than population shares, and are not weighted: most
-low-risk studies are from 2018--2020, which would receive about 6\% of the
-weight, so the comparison would rest almost entirely on the few low-risk
-studies from 2021--2026. Kaggle-based studies are compared with the other
-studies of the same period. Three sensitivity analyses were planned in the
-protocol (excluding conference papers, excluding Kaggle-based studies,
-treating unclear risk as high); two were added after extraction and are
-marked as such (not counting inferred test-set selection, and rating each
-study on its paper alone, without evidence from released code). Ratings that rest on a judgement call are listed in
-Supplementary Table~S4. The PRISMA 2020 and PRISMA-S checklists are
-Supplementary Tables~S6 and~S7.
-
-\begin{table}[H]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.2}
-\caption{Items extracted from each included study.}
-\label{tab:items}
-\begin{tabular}{p{0.6cm} p{3.4cm} p{10.6cm}}
-\toprule
-\emph{Item} & \emph{Name} & \emph{Values} \\
-\midrule
-E1 & Bibliographic & year, venue, journal or conference, DOI \\
-E2 & Data sets & ADNI, OASIS-1/2/3, AIBL, NACC, UK Biobank, Kaggle OASIS slice release, Kaggle ``4 class'' release, other, unclear \\
-E3 & Input & 2D slice, 2.5D, 3D volume, patch, region of interest, MRI-derived features \\
-E4 & Task & class lists (e.g.\ CN/AD, CN/MCI/AD, sMCI/pMCI); primary task \\
-E5 & Sample size & subjects reported (yes/no); numbers of subjects, scans, images \\
-E6 & Architecture & family; pretrained (source) \\
-E7 & Evaluation design & hold-out, $k$-fold, repeated $k$-fold, leave-one-subject-out, other, unclear \\
-E8 & Split unit & subject, scan or session, image or slice, unclear \\
-E9 & Split verifiability & stated only; method or counts given; code or split files available; not verifiable \\
-E10 & Other leakage risks & visits not grouped; augmentation or oversampling before the split; normalisation or feature selection on all data; model selection on the test set \\
-E11 & Early-stage reporting & very mild dementia or MCI reported separately (yes/no/no such class) \\
-E12 & Metrics & accuracy, balanced accuracy, per-class metrics, AUC, confusion matrix, CI or variance \\
-E13 & Baselines & non-imaging model, classical machine learning, other deep models, none \\
-E14 & External validation & independent data set or site (yes/no; which) \\
-E15 & Headline result & primary task, metric and value as reported \\
-E16 & Availability & code, trained model, split files, none \\
-E17 & Leakage risk & high, low, unclear (Section~\ref{sec:splitting}) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 % ===========================================================================
 % Every number below comes from search/make_review_tables.py
 % (numbers_review.tex, tab_*.tex). Do not edit numbers by hand. Prose
@@ -518,10 +501,9 @@ E17 & Leakage risk & high, low, unclear (Section~\ref{sec:splitting}) \\
 \section{Overview of the Included Studies}
 \label{sec:overview}
 
-\todo{Draft: \revVerified{} of \revN{} studies verified so far; numbers
-update with the extraction sheet.}
-
-Table~\ref{tab:characteristics} describes the 100 studies. ADNI is the
+Table~\ref{tab:characteristics} describes the 100 included studies
+\citep{incS001,incS002,incS003,incS004,incS005,incS006,incS007,incS008,incS009,incS010,incS011,incS012,incS013,incS014,incS015,incS016,incS017,incS018,incS019,incS020,incS021,incS022,incS023,incS024,incS025,incS026,incS027,incS028,incS029,incS030,incS031,incS032,incS033,incS034,incS035,incS036,incS037,incS038,incS039,incS040,incS041,incS042,incS043,incS044,incS045,incS046,incS047,incS048,incS049,incS050,incS051,incS052,incS053,incS054,incS055,incS056,incS057,incS058,incS059,incS060,incS061,incS062,incS063,incS064,incS065,incS066,incS067,incS068,incS069,incS070,incS071,incS072,incS073,incS074,incS075,incS076,incS077,incS078,incS079,incS080,incS081,incS082,incS083,incS084,incS085,incS086,incS087,incS088,incS089,incS090,incS091,incS092,incS093,incS094,incS095,incS096,incS097,incS098,incS099,incS100}
+(listed in Supplementary Table~S1). ADNI is the
 most common data source (\revADNI{} studies), followed by the OASIS
 releases (\revOASIS{}). \revKaggle{} studies use one of the pre-sliced
 Kaggle releases, all of them from 2021--2026. Two-dimensional input is the
@@ -537,8 +519,9 @@ from; the others give only numbers of scans or images.
 \centering
 \footnotesize
 \caption{Characteristics of the included studies by period: number of
-studies (percentage of the period). A study can count in several data set,
-input and model rows.}
+studies (percentage of the period). A study can count in several dataset,
+input and model rows. AIBL, Australian Imaging, Biomarker and Lifestyle
+study; NACC, National Alzheimer's Coordinating Center.}
 \label{tab:characteristics}
 \begin{tabular}{l c c c}
 \toprule
@@ -640,7 +623,7 @@ describes an image-level one, and a reader cannot tell which.
 A stated subject-level split is only as good as the evidence for it
 (RQ2). Of the \revSubjN{} studies that split by subject,
 \revSubjStatedOnly{} state it in a single sentence with no counts or
-procedure. In \revSubjContradicted{} \revCiteSubjContradicted{} the paper's own
+procedure. In \revSubjContradicted{} of them \revCiteSubjContradicted{}, the paper's own
 numbers contradict the claim: subject counts that do not add up to the stated cohort, counts
 that match scans rather than people, or a ``subject-level'' split followed
 by a description of sampling images. The remainder give subject counts per set
@@ -772,7 +755,7 @@ other route.}
 \label{fig:upset}
 \end{figure} The
 \revUnclearN{} unclear studies are of two kinds: \revUnclearStated{} state
-a subject split without showing it, and \revUnclearNoUnit{} \revCiteUnclearNoUnit{} do not
+a subject split without showing it, and \revUnclearNoUnit{} studies \revCiteUnclearNoUnit{} do not
 name the split unit; the remaining \revUnclearOther{} split by scan or give
 counts that contradict their claim. Both kinds could move to low risk with
 one table of subject counts, or to high risk with one sentence about how
@@ -784,9 +767,11 @@ reporting more than practice.
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \caption{Data splitting and leakage risk: percentage of studies (95\%
-Wilson interval) per period; difference in percentage points, 2021--2026
-minus 2018--2020 (95\% Newcombe interval); pooled estimate weighted by the
-estimated number of eligible studies per period (95\% MOVER interval).}
+Wilson interval \citep{wilson1927}) per period; difference in percentage
+points, 2021--2026 minus 2018--2020 (95\% Newcombe interval
+\citep{newcombe1998}); pooled estimate weighted by the estimated number of
+eligible studies per period (95\% interval by the method of variance
+estimates recovery, MOVER \citep{zou2008mover}).}
 \label{tab:splitting}
 \begin{tabular}{l c c c c}
 \toprule
@@ -815,7 +800,7 @@ many people their data came from are at low risk in only
 \revSgSubjectsNotReportedLow{} of \revSgSubjectsNotReportedN{} cases,
 which is expected, since subject counts are one of the ways a split is
 shown. Journal articles and conference papers do not differ. These are
-associations in a small sample, not causes; data set and input in
+associations in a small sample, not causes; dataset and input in
 particular go together, because the Kaggle releases are 2D by
 construction.
 
@@ -859,13 +844,14 @@ Early detection is the clinical motivation of most of these studies:
 \revEarlyN{} of the 100 include an MCI or very mild dementia class in at
 least one task. What that class is varies more than the shared word
 ``early'' suggests (Figure~\ref{fig:earlytypes}). Most use MCI as a single
-class against cognitively normal or AD participants (\revEtMci{} studies);
+class against CN or AD participants (\revEtMci{} studies);
 others predict conversion from MCI to AD (\revEtConv{}), separate early
-from late MCI (\revEtEml{}), or use the very mild dementia class (CDR 0.5)
+from late MCI (\revEtEml{}), or use the very mild dementia class (Clinical Dementia Rating, CDR, of
+0.5)
 of the OASIS releases (\revEtVmd{}). These are different problems. MCI in
 ADNI is a diagnosis at enrolment based on memory testing and clinical
 rating, conversion is a prediction of a future diagnosis, and very mild
-dementia in OASIS is a clinical dementia rating in a cross-sectional
+dementia in OASIS is a CDR in a cross-sectional
 sample. Results for ``the early stage'' are
 therefore not comparable across studies even when the evaluation is sound.
 
@@ -922,9 +908,10 @@ have one. A study can have more than one.}
 
 \subsection{Metrics and Uncertainty}
 
-Accuracy is the headline metric of \revHeadAcc{} studies, AUC of
+Accuracy is the headline metric of \revHeadAcc{} studies, the area under
+the receiver operating characteristic curve (AUC) of
 \revHeadAuc{} and balanced accuracy of \revHeadBal. On the imbalanced
-class distributions of these data sets, accuracy rewards a model that
+class distributions of these datasets, accuracy rewards a model that
 favours the largest class, which is why per-class figures matter; their
 use rose from \revPerClassA\% to \revPerClassB\% of studies. Uncertainty
 did not follow. Only \revVarianceA\% and \revVarianceB\% of studies report
@@ -949,7 +936,7 @@ such as a model on age and cognitive scores or on brain volumes, and
 The non-imaging baselines are not confined to careful studies
 (\revNonImgLow{} low, \revNonImgUnclear{} unclear and \revNonImgHigh{} high
 risk), but they are the only comparison that would reveal a model learning
-age rather than disease, which is a real risk in data sets where
+age rather than disease, which is a real risk in datasets where
 diagnostic groups differ in age \citep{tang2026paper1}.
 
 \begin{table}[H]
@@ -958,7 +945,8 @@ diagnostic groups differ in age \citep{tang2026paper1}.
 \setlength{\tabcolsep}{4pt}
 \caption{Reporting, baselines, external validation and availability:
 percentage of studies (95\% Wilson interval) per period; difference
-(95\% Newcombe interval); pooled estimate (95\% MOVER interval).}
+(95\% Newcombe interval); pooled estimate (95\% MOVER interval). SD,
+standard deviation.}
 \label{tab:reporting}
 \begin{tabular}{l c c c c}
 \toprule
@@ -992,11 +980,11 @@ reported accuracies of the rest would survive it.
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \caption{The studies that test on an independent cohort without
-retraining.}
+retraining. SNUBH, Seoul National University Bundang Hospital.}
 \label{tab:external}
 \begin{tabular}{l c l p{6.6cm} l}
 \toprule
-\emph{Study} & \emph{Year} & \emph{Data sets used} & \emph{Independent test cohort} & \emph{Risk} \\
+\emph{Study} & \emph{Year} & \emph{Datasets used} & \emph{Independent test cohort} & \emph{Risk} \\
 \midrule
 \tabrows{tab_external}
 \bottomrule
@@ -1098,7 +1086,7 @@ For the most common task, the medians are \revAccADCNLowMed\% for low-risk
 ($n = \revAccADCNLowN$; \revCiteAccADCNLow), \revAccADCNUnclearMed\% for unclear
 ($n = \revAccADCNUnclearN$) and \revAccADCNHighMed\% for high-risk studies
 ($n = \revAccADCNHighN$): a difference of \revAccADCNHighDiff{} points
-(95\% bootstrap interval \revAccADCNHighDiffCi). Adjusted for data set
+(95\% bootstrap interval \revAccADCNHighDiffCi). Adjusted for dataset
 family, input type and period in a linear regression, the difference is
 \revRegHigh{} points (\revRegHighCi; $n = \revRegN$). There is no
 detectable association, and both intervals rule out an advantage for
@@ -1152,7 +1140,7 @@ are, the medians for tasks with an early-stage class are
 \revAccEarlyAHighMed\% (high, $n = \revAccEarlyAHighN$), so the gap is not
 an artefact of comparing periods; 2021--2026 has too few low-risk studies
 ($n = \revAccEarlyBLowN$) for the same check. Across all tasks, adjusted for
-task type, data set family, input type and period, the difference between high- and low-risk studies
+task type, dataset family, input type and period, the difference between high- and low-risk studies
 is \revRegAllHigh{} points (\revRegAllHighCi); with about nine
 coefficients on \revAccAllN{} accuracies and a lower limit near zero, this
 estimate carries little weight on its own. These comparisons were not
@@ -1163,7 +1151,7 @@ hypothesis-generating.
 \centering
 \footnotesize
 \caption{Headline accuracy (\%) by leakage risk: number of studies,
-median, interquartile range, and difference in medians from low-risk
+median, interquartile range (IQR), and difference in medians from low-risk
 studies (95\% bootstrap interval).}
 \label{tab:accuracy}
 \begin{tabular}{l c c c c}
@@ -1218,9 +1206,9 @@ large one for tasks with an early-stage class.}
 \label{fig:accuracy}
 \end{figure}
 
-\subsection{Data Set and Sample Size}
+\subsection{Dataset and Sample Size}
 
-Reported accuracy also differs by data set: the median headline accuracy
+Reported accuracy also differs by dataset: the median headline accuracy
 is \revAccFamAdniMed\% for ADNI-based studies ($n = \revAccFamAdniN$),
 \revAccFamOasisMed\% for the OASIS source releases
 ($n = \revAccFamOasisN$) and \revAccFamKaggleMed\% for the Kaggle releases
@@ -1454,7 +1442,7 @@ split has little room to raise the number. Where the honest signal is weak, the
 difference is large: for tasks with an MCI or very mild class, low-risk
 studies report a median of \revAccEarlyLowMed\% and high-risk studies
 \revAccEarlyHighMed\%. The gap remains without the Kaggle studies and
-within a single task on a single data set (three-class CN/MCI/AD on ADNI:
+within a single task on a single dataset (three-class CN/MCI/AD on ADNI:
 \revAccTriLowMed\% against \revAccTriHighMed\%). The Kaggle staging studies
 report a median of \revKgStageMed\%, where a subject-level split of the
 source data of the OASIS-derived release gives about half that
@@ -1486,7 +1474,7 @@ only; release the subject identifiers of each split; report early-stage
 classes separately and compare against a non-imaging baseline (age and
 global brain volumes) on the same folds. For reviewers and editors: ask for
 these items, which TRIPOD+AI \citep{collins2024tripodai} already requires.
-For data set curators: ship pre-sliced releases with participant
+For dataset curators: ship pre-sliced releases with participant
 identifiers in a column and a default subject-level split.
 
 \subsection{Open Gaps}
@@ -1514,13 +1502,13 @@ from MRI, the evidence for each from this review, and what would close it.}
 \multicolumn{4}{l}{\emph{What the published results mean}} \\
 1 & How much leakage inflates accuracy & Early-stage accuracy is \revAccEarlyHighDiff{} points higher at high risk, as an association across studies & Re-evaluating published models with their own code under a subject-level split \\
 2 & What the unclear studies did & \revUnclearP\% of the literature cannot be rated; their accuracies resemble the high-risk ones & Split files requested from a random sample of unclear studies \\
-3 & Honest early-stage accuracy & Only \revAccEarlyLowN{} low-risk studies report an early-stage task & Low-risk studies of early-stage tasks on several data sets, with intervals \\
+3 & Honest early-stage accuracy & Only \revAccEarlyLowN{} low-risk studies report an early-stage task & Low-risk studies of early-stage tasks on several datasets, with intervals \\
 4 & Uncertainty of reported results & \revVarianceA\% and \revVarianceB\% report any interval or spread; headline unit (image or person) not always stated & Intervals and the unit of the headline metric as a reporting norm \\
 \midrule
 \multicolumn{4}{l}{\emph{What the evaluation designs leave untested}} \\
 5 & Leakage through scans and visits & Scan-level splits are rare and rated unclear; repeat visits are rarely mentioned & Experiments comparing subject-, visit-, scan- and image-level splits on the same data \\
 6 & Whether imaging adds to simple predictors & \revNonImagingAll{} of 100 studies compare with a non-imaging baseline & Age, cognitive and volume baselines on the same folds as standard \\
-7 & Generalisation to new data & \revExternalAll{} of 100 studies test on an independent data set & External validation across sites, scanners and populations \\
+7 & Generalisation to new data & \revExternalAll{} of 100 studies test on an independent dataset & External validation across sites, scanners and populations \\
 \midrule
 \multicolumn{4}{l}{\emph{What would change practice}} \\
 8 & Data releases that invite leakage & Pre-sliced Kaggle releases: \revKgBHigh\% of their studies at high risk; one release of undocumented origin & Releases with participant identifiers, provenance and a default subject-level split \\
@@ -1536,7 +1524,7 @@ but the studies differ in data, models and tasks, so the difference is an
 association, not a measured inflation. Experiments that hold a model fixed
 and change only the split show that the inflation can be large
 \citep{yagis2021leakage,tang2026paper1}, but they cover a few
-architectures and data sets. How much the published literature as a whole
+architectures and datasets. How much the published literature as a whole
 is inflated would need the published models themselves to be re-run under
 a subject-level split; the few studies that release code
 (Section~\ref{sec:external}) show that this is possible for a minority of
@@ -1586,7 +1574,7 @@ architectures with each other, which ranks the architectures but does not
 show that the image contributes beyond these simple predictors.
 
 The seventh gap is generalisation. Only \revExternalAll{} studies test
-their model on an independent data set, too few to ask whether models from
+their model on an independent dataset, too few to ask whether models from
 high-risk studies fail more often on new data than models from low-risk
 studies. That comparison would show whether leakage matters for clinical
 use and not only for the reported numbers, and it needs external
@@ -1610,14 +1598,15 @@ policy would answer it.
 
 \subsection{Limitations}
 
-The review has eight main limitations. First, screening, full-text
+The review has seven main limitations. First, screening, full-text
 assessment and extraction were done by a single reviewer. Calibration
 before screening showed complete agreement on 100 records, but single
 screening is known to miss more eligible studies than dual screening
-\citep{waffenschmidt2019single}. Second, a large language model proposed
-full-text decisions and extraction values. The reviewer checked every one
-against the paper, but may still have been anchored by the proposals.
-Third, \flowTNotRetrieved{} of the \flowTSought{} full texts sought could
+\citep{waffenschmidt2019single}. The \revFtUncertain{} uncertain full-text
+decisions were reassessed after at least seven days \todo{reassessment
+result, from 2026-11-12.}, and 20 random studies were extracted again at
+least 14 days later \todo{re-extraction agreement on the split unit.}.
+Second, \flowTNotRetrieved{} of the \flowTSought{} full texts sought could
 not be obtained. They are mostly conference papers in book series
 (\revNrAConf{} of \revNrAN{} in 2018--2020 against \revRtAConfPct\% of
 retrieved records; \revNrASpringer{} from Springer;
@@ -1627,14 +1616,14 @@ journal articles are at high risk equally often (\revHighConfPctW\% and
 \revHighJournalPctW\%, weighted). This is only an approximate check, since
 the missing papers are Springer book-series papers and the retrieved
 conference papers are mostly IEEE; a bias in the main estimate is unlikely
-but cannot be ruled out. Fourth, only the top 1,500 IEEE Xplore records by relevance were
+but cannot be ruled out. Third, only the top 1,500 IEEE Xplore records by relevance were
 exported, so some lower-ranked IEEE conference papers are missing from the
-frame. Fifth, all items are judged from what papers report; a study that
+frame. Fourth, all items are judged from what papers report; a study that
 split correctly but did not say so is rated unclear, which measures
-reporting as much as practice. Sixth, the headline accuracy is taken as
+reporting as much as practice. Fifth, the headline accuracy is taken as
 reported, and studies differ in whether it is per image or per person, which
-we did not extract. Seventh, the accuracy comparisons beyond CN versus AD
-were not pre-specified, and the low-risk groups are small. Eighth, the
+we did not extract. Sixth, the accuracy comparisons beyond CN versus AD
+were not pre-specified, and the low-risk groups are small. Seventh, the
 rating is asymmetric in what it rewards: a study can be rated high only on
 what it discloses, so studies that release code or describe their pipeline
 in detail are more exposed to a high rating than studies that say little,
@@ -1684,7 +1673,8 @@ authors (PRISMA 2020 items 25--26).}
 \section*{Use of AI Tools}
 A large language model (Claude, Anthropic) proposed full-text eligibility
 decisions and extraction values with supporting passages, which the
-reviewer verified individually, and assisted with code and drafting. All decisions and the
+reviewer verified individually (corrections in Supplementary
+Table~S2), and assisted with code and drafting. All decisions and the
 final text are the authors' responsibility.
 
 \bibliographystyle{unsrtnat}
