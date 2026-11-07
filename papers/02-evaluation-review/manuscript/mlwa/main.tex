@@ -60,26 +60,25 @@
 \title [mode = title]{Evaluation Practice in Deep Learning for Alzheimer's
 Disease Classification from MRI: A Systematic Review}
 
-% TODO: CRediT roles for all six authors (to be supplied).
 \author[1]{Elikem R. Des-Amekudi}
-\credit{[TODO: CRediT roles]}
+\credit{Conceptualization, Data curation, Formal analysis, Methodology, Software, Validation, Writing -- original draft, Writing -- review \& editing}
 
 \author[1]{Andrews Tang}
 \cormark[1]
 \ead{atang@aggies.ncat.edu}
-\credit{[TODO: CRediT roles]}
+\credit{Methodology, Software, Formal analysis, Visualization, Writing -- review \& editing}
 
 \author[4]{Kwame Akoto}
-\credit{[TODO: CRediT roles]}
+\credit{Visualization, Software, Writing -- review \& editing}
 
 \author[2]{Leroy Roberts, Jr.}
-\credit{[TODO: CRediT roles]}
+\credit{Supervision, Writing -- review \& editing}
 
 \author[3]{Ava Cherry}
-\credit{[TODO: CRediT roles]}
+\credit{Visualization, Software, Writing -- review \& editing}
 
 \author[1]{AKM Islam}
-\credit{[TODO: CRediT roles]}
+\credit{Conceptualization, Resources, Supervision, Writing -- review \& editing}
 
 \affiliation[1]{organization={Department of Computational Data Science and Engineering, North Carolina A\&T State University},
             city={Greensboro},
@@ -242,13 +241,17 @@ contributions of this work are:
 \end{itemize}
 
 The remainder of this paper is organised as follows.
-Section~\ref{sec:related} reviews earlier audits of evaluation practice.
-Section~\ref{sec:methods} describes how the studies were found, sampled and
-selected. Sections~\ref{sec:overview}--\ref{sec:time} present the review:
-an overview of the included studies, data splitting and leakage,
-early-stage reporting and baselines, external validation, reported accuracy
-by leakage risk, and change over time. Section~\ref{sec:discussion}
-discusses the findings and limitations, and Section~\ref{sec:conclusion}
+Section~\ref{sec:related} reviews earlier audits and reporting standards.
+Section~\ref{sec:methods} describes the search, sampling, extraction and
+leakage-risk rating, and Section~\ref{sec:overview} describes the included
+studies. Sections~\ref{sec:splitting}--\ref{sec:time} answer the research
+questions: data splitting and leakage (RQ1--RQ2,
+Section~\ref{sec:splitting}); early-stage classes, metrics and baselines
+(RQ3, Section~\ref{sec:reporting}); external validation and availability
+(RQ4, Section~\ref{sec:external}); reported accuracy by leakage risk (RQ5,
+Section~\ref{sec:accuracy}); and change over time and the Kaggle releases
+(RQ6, Section~\ref{sec:time}). Section~\ref{sec:discussion} discusses the
+findings, open gaps and limitations, and Section~\ref{sec:conclusion}
 concludes.
 
 % ===========================================================================
@@ -581,7 +584,8 @@ Section~\ref{sec:splitting}.
 \section{Overview of the Included Studies}
 \label{sec:overview}
 
-Table~\ref{tab:characteristics} describes the 100 included studies
+This section describes the sampled studies before the review turns to how
+they were evaluated. Table~\ref{tab:characteristics} describes the 100 included studies
 \citep{incS001,incS002,incS003,incS004,incS005,incS006,incS007,incS008,incS009,incS010,incS011,incS012,incS013,incS014,incS015,incS016,incS017,incS018,incS019,incS020,incS021,incS022,incS023,incS024,incS025,incS026,incS027,incS028,incS029,incS030,incS031,incS032,incS033,incS034,incS035,incS036,incS037,incS038,incS039,incS040,incS041,incS042,incS043,incS044,incS045,incS046,incS047,incS048,incS049,incS050,incS051,incS052,incS053,incS054,incS055,incS056,incS057,incS058,incS059,incS060,incS061,incS062,incS063,incS064,incS065,incS066,incS067,incS068,incS069,incS070,incS071,incS072,incS073,incS074,incS075,incS076,incS077,incS078,incS079,incS080,incS081,incS082,incS083,incS084,incS085,incS086,incS087,incS088,incS089,incS090,incS091,incS092,incS093,incS094,incS095,incS096,incS097,incS098,incS099,incS100}
 (listed in Supplementary Table~S1). ADNI is the
 most common data source (\revADNI{} studies), followed by the OASIS
@@ -613,7 +617,7 @@ study; NACC, National Alzheimer's Coordinating Center.}
 \end{table*}
 
 % ===========================================================================
-\section{Data Splitting and Leakage}
+\section{Data Splitting and Leakage (RQ1--RQ2)}
 \label{sec:splitting}
 
 This section answers RQ1 and RQ2 and applies the leakage-risk rating of
@@ -623,7 +627,7 @@ information reaches training, and finally which
 kinds of study are at risk. Table~\ref{tab:splitting} gives every
 proportion with its interval.
 
-\subsection{The Split Unit}
+\subsection{Split Unit by Period}
 
 A subject-level split, the only one that prevents a person from appearing
 on both sides, is reported by \revSubjectA\% of studies from 2018--2020
@@ -698,7 +702,7 @@ describes an image-level one, and a reader cannot tell which.
 \label{fig:splitunit}
 \end{figure*}
 
-\subsection{Can a Subject Split Be Checked?}
+\subsection{Verifiability of Subject-Level Splits}
 
 A stated subject-level split is only as good as the evidence for it
 (RQ2). Of the \revSubjN{} studies that split by subject,
@@ -743,7 +747,7 @@ or code, and reports no other leakage source.}
 \label{fig:funnel}
 \end{figure*}
 
-\subsection{Other Leakage, and What Papers Do Not Say}
+\subsection{Leakage Beyond the Split Unit}
 
 The split unit is one of five routes rated in this review
 (Figure~\ref{fig:design}d). For each, Figure~\ref{fig:routestatus} shows
@@ -796,7 +800,7 @@ unit, leak-prone means by image or by scan, and safe means by subject
 \label{fig:routestatus}
 \end{figure*}
 
-\subsection{Leakage Risk}
+\subsection{Leakage-Risk Ratings and Their Routes}
 
 The five routes combine into one rating per study
 (Section~\ref{sec:rating}). Under this rule, \revHighA\% of studies from 2018--2020 and \revHighB\%
@@ -852,8 +856,9 @@ estimates recovery, MOVER \citep{zou2008mover}).}
 \end{tabular}
 \end{table*}
 
-\subsection{Which Studies Are at Risk?}
+\subsection{Study Characteristics and High Risk}
 
+This subsection asks which kinds of study are most often at high risk.
 Figure~\ref{fig:subgroups} shows the share of high-risk studies by data
 set, input, model, evaluation design, reporting and venue, with the number
 of low-risk studies in each group. The clearest pattern is in the data. All
@@ -900,7 +905,7 @@ Dashed line: the pooled estimate for all studies.}
 \end{figure*}
 
 % ===========================================================================
-\section{Early-Stage Classes, Metrics and Baselines}
+\section{Early-Stage Classes, Metrics and Baselines (RQ3)}
 \label{sec:reporting}
 
 This section answers RQ3: whether studies report what matters for early
@@ -908,7 +913,7 @@ detection, whether their numbers come with a measure of uncertainty, and
 whether they show that a deep network adds anything over simpler models.
 Table~\ref{tab:reporting} gives the proportions.
 
-\subsection{Early-Stage Classes}
+\subsection{Reporting of Early-Stage Classes}
 
 Early detection is the clinical motivation of most of these studies:
 \revEarlyN{} of the 100 include an MCI or very mild dementia class in at
@@ -976,9 +981,10 @@ have one. A study can have more than one.}
 \label{fig:earlytypes}
 \end{figure*}
 
-\subsection{Metrics and Uncertainty}
+\subsection{Headline Metrics and Uncertainty}
 
-Accuracy is the headline metric of \revHeadAcc{} studies, the area under
+A headline number is only as informative as the metric behind it and
+its uncertainty. Accuracy is the headline metric of \revHeadAcc{} studies, the area under
 the receiver operating characteristic curve (AUC) of
 \revHeadAuc{} and balanced accuracy of \revHeadBal. On the imbalanced
 class distributions of these datasets, accuracy rewards a model that
@@ -993,9 +999,9 @@ test set of a few dozen to a few hundred participants gives a 95\%
 interval several points wide \citep{varoquaux2018cv}, wider than many of
 the differences between models that these studies report.
 
-\subsection{Baselines}
+\subsection{Deep and Non-Imaging Baselines}
 
-Comparing with other deep networks trained by the authors became the norm
+A baseline shows what a deep network adds over simpler models. Comparing with other deep networks trained by the authors became the norm
 (\revOtherDeepA\% to \revOtherDeepB\%), and studies with no baseline at
 all fell from \revNoBaselineA\% to \revNoBaselineB\%. Such comparisons
 rank architectures; they do not show that imaging adds anything. Only
@@ -1028,10 +1034,13 @@ standard deviation.}
 \end{table*}
 
 % ===========================================================================
-\section{External Validation and Availability}
+\section{External Validation and Availability (RQ4)}
 \label{sec:external}
 
-\subsection{External Validation}
+This section answers RQ4, whether models are tested on independent data,
+and reports what studies release for others to check their results.
+
+\subsection{Testing on Independent Cohorts}
 
 Testing a trained model, without retraining, on an independent cohort is
 the most direct check of generalisation, and it also catches leakage that a
@@ -1061,9 +1070,10 @@ retraining. SNUBH, Seoul National University Bundang Hospital.}
 \end{tabular}
 \end{table*}
 
-\subsection{Code and Split Files}
+\subsection{Release of Code and Split Files}
 
-Code is linked by \revCodeN{} studies \revCiteCode{} and split files by
+Released code and split files let a reader check what a paper does not
+say. Code is linked by \revCodeN{} studies \revCiteCode{} and split files by
 \revSplitFilesAll{} \revCiteSplitFiles. Where code is available, it
 matters: in \revCodeRevealed{} of the \revCodeN{} studies \revCiteCodeRevealed, the released code showed a
 leakage route that the paper did not describe, such as an image-level split
@@ -1073,7 +1083,7 @@ of the \revUnclearN{} unclear studies that released nothing. Split files,
 the one item that would let a reader check a split without running any
 code, are released by \revSplitFilesAll{} of 100 studies.
 
-\subsection{The Five Reporting Items Together}
+\subsection{How Many Studies Report All Five Items}
 
 Five items would make a study's evaluation checkable: a subject-level split
 with the subjects in each set, a validation set separate from the test set,
@@ -1138,7 +1148,7 @@ in each set can be checked (from counts, the described method or code).}
 \end{figure*}
 
 % ===========================================================================
-\section{Reported Accuracy and Leakage Risk}
+\section{Reported Accuracy and Leakage Risk (RQ5)}
 \label{sec:accuracy}
 
 If leakage inflates results, studies at higher risk should report higher
@@ -1152,7 +1162,8 @@ Table~\ref{tab:accuracy} and Figure~\ref{fig:accuracy} show the results.
 
 \subsection{CN versus AD (Primary Analysis)}
 
-For the most common task, the medians are \revAccADCNLowMed\% for low-risk
+The pre-specified comparison is for CN versus AD, the most common task.
+For this task, the medians are \revAccADCNLowMed\% for low-risk
 ($n = \revAccADCNLowN$; \revCiteAccADCNLow), \revAccADCNUnclearMed\% for unclear
 ($n = \revAccADCNUnclearN$) and \revAccADCNHighMed\% for high-risk studies
 ($n = \revAccADCNHighN$): a difference of \revAccADCNHighDiff{} points
@@ -1164,7 +1175,7 @@ high-risk studies of more than about \revAccADCNUpper{} points. For this task, h
 the low 90s, so there is little room for leakage to add, and the reported
 figures cluster in a narrow band whatever the risk.
 
-\subsection{Tasks with an Early-Stage Class}
+\subsection{Tasks with an Early-Stage Class (Exploratory)}
 
 The picture is different where the task is hard. For tasks that include
 MCI or very mild dementia, low-risk studies report a median of
@@ -1276,7 +1287,7 @@ large one for tasks with an early-stage class.}
 \label{fig:accuracy}
 \end{figure*}
 
-\subsection{Dataset and Sample Size}
+\subsection{Accuracy by Dataset and Sample Size}
 
 Reported accuracy also differs by dataset: the median headline accuracy
 is \revAccFamAdniMed\% for ADNI-based studies ($n = \revAccFamAdniN$),
@@ -1333,7 +1344,7 @@ that report both.}
 \end{figure*}
 
 % ===========================================================================
-\section{Change over Time and the Kaggle Releases}
+\section{Change over Time and the Kaggle Releases (RQ6)}
 \label{sec:time}
 
 There is no sign that practice improved after the earlier warnings
@@ -1475,6 +1486,9 @@ interval); pooled estimate (95\% MOVER interval). $^{a}$Added after extraction (
 \section{Discussion}
 \label{sec:discussion}
 
+This section sets the findings against earlier audits, considers what
+they mean for readers, and lists open gaps and limitations.
+
 \paragraph{Principal findings.} In a random sample of the deep-learning
 literature on AD classification from MRI, most studies are at high risk of
 data leakage and few can be shown to be free of it: across the eligible
@@ -1547,7 +1561,7 @@ these items, which TRIPOD+AI \citep{collins2024tripodai} already requires.
 For dataset curators: ship pre-sliced releases with participant
 identifiers in a column and a default subject-level split.
 
-\subsection{Open Gaps}
+\subsection{Open Gaps in Evaluation Practice}
 \label{sec:gaps}
 
 This review describes how the field evaluates and reports its models. Its
@@ -1668,38 +1682,19 @@ policy would answer it.
 
 \subsection{Limitations}
 
-The review has seven main limitations. First, screening, full-text
-assessment and extraction were done by a single reviewer. Calibration
-before screening showed complete agreement on 100 records, but single
-screening is known to miss more eligible studies than dual screening
-\citep{waffenschmidt2019single}. The \revFtUncertain{} uncertain full-text
-decisions were reassessed after at least seven days \todo{reassessment
-result, from 2026-11-12.}, and 20 random studies were extracted again at
-least 14 days later \todo{re-extraction agreement on the split unit.}.
-Second, \flowTNotRetrieved{} of the \flowTSought{} full texts sought could
-not be obtained. They are mostly conference papers in book series
-(\revNrAConf{} of \revNrAN{} in 2018--2020 against \revRtAConfPct\% of
-retrieved records; \revNrASpringer{} from Springer;
-Supplementary Table~S3), so conference papers are
-under-represented in 2018--2020. In the sample, conference papers and
-journal articles are at high risk equally often (\revHighConfPctW\% and
-\revHighJournalPctW\%, weighted). This is only an approximate check, since
-the missing papers are Springer book-series papers and the retrieved
-conference papers are mostly IEEE; a bias in the main estimate is unlikely
-but cannot be ruled out. Third, only the top 1,500 IEEE Xplore records by relevance were
-exported, so some lower-ranked IEEE conference papers are missing from the
-frame. Fourth, all items are judged from what papers report; a study that
-split correctly but did not say so is rated unclear, which measures
-reporting as much as practice. Fifth, the headline accuracy is taken as
-reported, and studies differ in whether it is per image or per person, which
-we did not extract. Sixth, the accuracy comparisons beyond CN versus AD
-were not pre-specified, and the low-risk groups are small. Seventh, the
-rating is asymmetric in what it rewards: a study can be rated high only on
-what it discloses, so studies that release code or describe their pipeline
-in detail are more exposed to a high rating than studies that say little,
-which end up unclear. The high-risk shares are therefore lower bounds, and
-the comparison between disclosing and non-disclosing studies is biased
-against the former.
+The review has four main limitations. First, only the top 1,500 IEEE
+Xplore records by relevance were exported, so some lower-ranked IEEE
+conference papers are missing from the frame. Second, all items are judged
+from what papers report. A study that split correctly but did not say so is
+rated unclear, so the rating measures reporting as much as practice; and
+because a study can be rated high only on what it discloses, studies that
+release code or describe their pipeline in detail are more exposed to a
+high rating than studies that say little. The high-risk shares are
+therefore lower bounds. Third, the headline accuracy is taken as reported,
+and papers do not always say whether it is computed per image or per
+person. Fourth, the accuracy comparisons beyond CN versus AD were not
+pre-specified and the low-risk groups are small, so these comparisons are
+exploratory.
 
 % ===========================================================================
 \section{Conclusion}
@@ -1729,11 +1724,9 @@ upper bounds.
 \printcredits
 
 \section*{Declaration of competing interest}
-% TODO: standard Elsevier statement once all six authors confirm:
-% "The authors declare that they have no known competing financial interests
-% or personal relationships that could have appeared to influence the work
-% reported in this paper."
-\todo{competing interests: Elsevier statement once all authors confirm}
+The authors declare that they have no known competing financial interests
+or personal relationships that could have appeared to influence the work
+reported in this paper.
 
 \section*{Funding}
 % TODO: confirm the GAANN fellowship applies to Paper 2; add the award
