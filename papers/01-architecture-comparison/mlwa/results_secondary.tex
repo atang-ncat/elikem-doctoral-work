@@ -1,0 +1,31 @@
+\paragraph{Age in the full cohort.} In the full cohort, grouped models
+classified 98--99\% of Non-Demented participants under 60 correctly but
+only 57--73\% of those aged 60 or over. The young majority of the
+Non-Demented class is what makes full-cohort numbers look good; the same
+models are much less accurate on the older Non-Demented participants who
+actually need to be told apart from Very Mild cases.
+
+\paragraph{Aggregation, ordinal error and calibration.} Majority vote over
+slices changed three-class balanced accuracy by at most 0.014 from the
+mean-logit rule. Mean absolute error in CDR steps was 0.53--0.58 in the
+age~$\geq$60 cohort and 0.24--0.28 in the full cohort. Expected
+calibration error was 0.23--0.29 (age~$\geq$60) and 0.09--0.15 (full).
+Predicted probabilities of Very Mild above about 0.4 were overconfident:
+the observed fraction of Very Mild cases stayed near 0.4--0.6 however high
+the predicted probability (Figure~\ref{fig:reliability}).
+
+\paragraph{Moderate dementia.} The two Moderate participants (CDR~2, ages
+78 and 86) were never seen in training. Across the 40 grouped-protocol
+predictions per participant, OAS1\_0308 was called Very Mild 17 times,
+Non-Demented 14 and Mild 9; OAS1\_0351 was called Very Mild 25 times, Mild 8
+and Non-Demented 7. Claims of high Moderate accuracy on these files rest on
+two people whose slices were also in the training set when images were split at random.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig4_reliability_vmd.pdf}
+\caption{Reliability of the predicted probability of Very Mild dementia
+(one-vs-rest), subject-grouped protocol, pooled over repeats; bins with
+fewer than five participants omitted. Dashed line: perfect calibration.}
+\label{fig:reliability}
+\end{figure*}

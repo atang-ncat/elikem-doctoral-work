@@ -1,0 +1,29 @@
+In the age~$\geq$60 cohort the baseline reached AUC 0.724 and balanced
+accuracy 0.513; the grouped image models reached AUC 0.646--0.662 and
+balanced accuracy 0.412--0.450 (Table~\ref{tab:main}). Paired against the
+baseline on the same participants (Figure~\ref{fig:baseline}), every image
+model was lower in AUC, by $-0.062$ (DenseNet121, 95\% interval $-0.132$
+to $+0.002$), $-0.072$ (ResNet18, $-0.142$ to $-0.003$), $-0.075$
+(ViT-B/16, $-0.144$ to $-0.008$) and $-0.078$ (EfficientNet-B0, $-0.150$
+to $-0.008$). No model exceeded the baseline, so H2 is supported. The
+hypothesis allowed for no difference; the data show the images doing
+worse, with three of four intervals entirely below zero. Balanced accuracy
+was also lower ($-0.063$ to $-0.101$; interval below zero for
+EfficientNet-B0).
+
+In the full cohort, where age carries most of the signal, the baseline
+reached AUC 0.888. ViT-B/16 ($-0.009$, $-0.033$ to $+0.015$) and
+EfficientNet-B0 ($-0.018$, $-0.041$ to $+0.004$) were indistinguishable from
+it. DenseNet121 ($-0.033$) and ResNet18 ($-0.041$) were lower, with
+intervals below zero. Every model was lower in balanced accuracy
+($-0.053$ to $-0.120$; interval below zero for all but ViT-B/16).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_vs_baseline.pdf}
+\caption{Paired difference between each subject-grouped image model and
+the age + nWBV + eTIV baseline on the same participants and folds. Points:
+difference of repeat means; bars: 95\% paired bootstrap interval over
+participants. Negative values favour the baseline.}
+\label{fig:baseline}
+\end{figure*}

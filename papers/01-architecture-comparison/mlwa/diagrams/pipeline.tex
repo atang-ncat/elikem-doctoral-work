@@ -1,0 +1,159 @@
+% Methodology overview: data, preprocessing, protocols, model, baseline and
+% paired comparisons. Image thumbnails come from src/figures_paper1_images.py
+% (thumbnails()).
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize, x=1cm, y=1cm,
+  panel/.style={draw=ink2!70, dashed, rounded corners=6pt, fill=#1, line width=0.6pt},
+  panel/.default=paper!45,
+  ptitle/.style={anchor=north west, font=\sffamily\footnotesize\bfseries, text=ink2, inner sep=0},
+  box/.style={draw=ink2, rounded corners=2pt, fill=#1, align=center, inner sep=3pt},
+  box/.default=white,
+  lab/.style={align=center, text=ink2, inner sep=1pt},
+  arr/.style={-{Stealth[length=1.8mm]}, draw=ink2, line width=0.6pt},
+  bigarr/.style={-{Stealth[length=2.6mm, width=2.4mm]}, draw=ink2!80, line width=1.4pt},
+  img/.style={inner sep=0, draw=ink2!60, line width=0.3pt},
+  pics/prism/.style args={#1/#2/#3}{code={
+    % front face #1 wide and #2 high, fill colour #3, depth 0.22
+    \colorlet{prismc}{#3}
+    \fill[prismc, draw=ink2, line width=0.4pt] (0,-#2/2) rectangle (#1,#2/2);
+    \fill[prismc!70!white, draw=ink2, line width=0.4pt] (0,#2/2) -- ++(0.22,0.22) -- ++(#1,0) -- (#1,#2/2) -- cycle;
+    \fill[prismc!80!black, draw=ink2, line width=0.4pt] (#1,-#2/2) -- ++(0.22,0.22) -- ++(0,#2) -- (#1,#2/2) -- cycle;
+  }}]
+
+  % ================================================================ row 1
+  \draw[panel] (0,0) rectangle (6.4,-3.6);
+  \draw[panel] (6.7,0) rectangle (17,-3.6);
+  \node[ptitle] at (0.15,-0.15) {(a) Data and cohorts};
+  \node[ptitle] at (6.85,-0.15) {(b) Preprocessing (identical for every model and protocol)};
+
+  % ------------------------------------------------- (a) data and cohorts
+  \node[img] at (1.4,-2.05) {\includegraphics[width=1.8cm]{figures/raw_OAS1_0035.png}};
+  \node[img] at (1.25,-1.9) {\includegraphics[width=1.8cm]{figures/raw_OAS1_0003.png}};
+  \node[img] (rel) at (1.1,-1.75) {\includegraphics[width=1.8cm]{figures/raw_OAS1_0004.png}};
+  \node[lab, anchor=north] at (1.25,-2.6) {OASIS-1 slice release\\347 participants\\86{,}437 slices};
+  \foreach \r in {0,...,3} \foreach \c in {0,...,3} {
+    \pgfmathsetmacro{\shade}{\r==0 ? 45 : 0}
+    \draw[draw=ink2, line width=0.3pt, fill=ink2!\shade!white] (2.95+0.32*\c,-1.4-0.24*\r) rectangle ++(0.32,-0.24);
+  }
+  \node[lab, anchor=south] at (3.59,-1.35) {label check};
+  \node[lab, anchor=north] at (3.59,-2.45) {clinical table:\\CDR, age,\\nWBV, eTIV};
+  \draw[arr] (2.4,-1.88) -- (2.9,-1.88);
+  \node[box=white, text width=1.15cm] (full) at (5.6,-1.3) {Full\\$n{=}347$};
+  \node[box=group, text width=1.15cm] (old) at (5.6,-2.5) {Age $\geq$60\\$n{=}166$};
+  \node[lab, anchor=north] at (5.6,-2.95) {primary};
+  \draw[arr] (4.27,-1.88) -- ++(0.2,0) |- (full.west);
+  \draw[arr] (4.27,-1.88) -- ++(0.2,0) |- (old.west);
+  \draw[bigarr] (6.3,-1.9) -- (7.05,-1.9);
+
+  % ------------------------------------------------- (b) preprocessing
+  \node[img] (p1) at (8.25,-1.75) {\includegraphics[height=1.1cm]{figures/pre_mask.png}};
+  \node[img] (p2) at (10.75,-1.75) {\includegraphics[height=1.1cm]{figures/pre_crop.png}};
+  \node[img] (p3) at (12.7,-1.75) {\includegraphics[height=1.1cm]{figures/pre_pad.png}};
+  \node[img] (p4) at (14.35,-1.75) {\includegraphics[height=1.1cm]{figures/thumb_130.png}};
+  \draw[arr] (p1) -- (p2);
+  \draw[arr] (p2) -- (p3);
+  \draw[arr] (p3) -- (p4);
+  \node[lab, anchor=north] at ([yshift=-3pt]p1.south) {head mask on\\released JPEG};
+  \node[lab, anchor=north] at ([yshift=-3pt]p2.south) {crop, zero\\background};
+  \node[lab, anchor=north] at ([yshift=-3pt]p3.south) {pad to\\square};
+  \node[lab, anchor=north] at ([yshift=-3pt]p4.south) {$224{\times}224$,\\$z$-score in mask};
+  \node[box=paper, text width=1.65cm] (aug) at (15.95,-1.75) {training only:\\rotation, shift,\\scale, gain};
+  \draw[arr, dashed] (p4) -- (aug);
+
+  % flow from (b) to (c)
+  \draw[bigarr] (11.85,-3.6) -- (11.85,-3.85) -| (2.7,-4.1);
+
+  % ================================================================ rows 2 and 3
+  \begin{scope}[yshift=0.7cm]
+  \draw[panel] (0,-4.8) rectangle (5.4,-9.3);
+  \draw[panel=group!35] (5.7,-4.8) rectangle (17,-9.3);
+  \draw[panel] (0,-9.8) rectangle (17,-12.6);
+  \node[ptitle] at (0.15,-4.95) {(c) Evaluation protocols};
+  \node[ptitle] at (5.85,-4.95) {(d) Slice classifier and participant score};
+  \node[ptitle] at (0.15,-9.95) {(e) Comparisons};
+
+  % ------------------------------------------------- (c) protocols
+  \def\cell{0.3}
+  \def\leakpat{{0,1,0,0,0,1, 1,0,0,0,1,0, 0,0,1,0,0,0, 0,1,0,0,1,0, 0,0,0,1,0,0, 1,0,0,0,0,1}}
+  \foreach \panel/\xo in {0/0.4, 1/3.0} {
+    \foreach \p in {1,...,6} \foreach \s in {1,...,6} {
+      \pgfmathtruncatemacro{\idx}{(\p-1)*6 + \s - 1}
+      \ifnum\panel=0 \pgfmathtruncatemacro{\t}{\leakpat[\idx]}
+      \else \pgfmathtruncatemacro{\t}{\p==2 || \p==5 ? 1 : 0}\fi
+      \ifnum\t=1 \def\fc{leakfill}\else\def\fc{groupfill}\fi
+      \fill[\fc, draw=white, line width=0.5pt] (\xo+\cell*\p-\cell,-6.0-\cell*\s+\cell) rectangle ++(\cell,-\cell);
+    }
+  }
+  \node[lab, anchor=south] at (1.3,-6.0) {\textbf{Image-level}\\leaked control};
+  \node[lab, anchor=south] at (3.9,-6.0) {\textbf{Subject-grouped}\\5$\times$5 repeated CV};
+  \node[lab, anchor=north, text width=2.3cm] at (1.3,-7.85) {every participant on\\both sides};
+  \node[lab, anchor=north, text width=2.3cm] at (3.9,-7.85) {whole participants\\per fold};
+  \fill[groupfill] (0.5,-8.55) rectangle ++(0.22,-0.22);
+  \node[lab, anchor=west] at (0.75,-8.66) {train slice};
+  \fill[leakfill] (2.0,-8.55) rectangle ++(0.22,-0.22);
+  \node[lab, anchor=west] at (2.25,-8.66) {test slice};
+  \node[lab, anchor=west] at (0.45,-9.02) {columns: participants; cells: slices};
+  \draw[bigarr] (5.25,-6.9) -- (6.0,-6.9);
+
+  % ------------------------------------------------- (d) model
+  \node[img] at (6.85,-7.2) {\includegraphics[width=1.05cm]{figures/thumb_145.png}};
+  \node[img] at (6.7,-7.05) {\includegraphics[width=1.05cm]{figures/thumb_130.png}};
+  \node[img] (sl) at (6.55,-6.9) {\includegraphics[width=1.05cm]{figures/thumb_115.png}};
+  \node[lab] at (6.7,-5.95) {slices $x_{i,r,k}$\\of participant $i$};
+  \draw[arr] (7.45,-6.9) -- (7.7,-6.9);
+  \pic at (7.8,-6.9) {prism=0.3/1.7/groupfill!25};
+  \pic at (8.35,-6.9) {prism=0.3/1.35/groupfill!40};
+  \pic at (8.9,-6.9) {prism=0.3/1.05/groupfill!60};
+  \pic at (9.4,-6.9) {prism=0.3/0.8/groupfill!80};
+  \node[lab] at (8.75,-5.6) {\textbf{Backbone} $\phi_\theta$ (ImageNet init.)};
+  \node[lab] at (8.75,-8.15) {ResNet18, DenseNet121,\\EfficientNet-B0 or ViT-B/16};
+  \draw[arr] (9.98,-6.9) -- (10.25,-6.9);
+  \foreach \j in {0,...,5} \draw[draw=ink2, line width=0.3pt, fill=groupfill!15] (10.3,-6.36-0.18*\j) rectangle ++(0.18,-0.18);
+  \node[lab] at (10.39,-6.1) {$h$};
+  \draw[arr] (10.53,-6.9) -- (10.75,-6.9);
+  \fill[leak, draw=ink2, line width=0.4pt] (10.8,-6.45) -- (11.25,-6.65) -- (11.25,-7.15) -- (10.8,-7.35) -- cycle;
+  \node[lab] at (11.03,-6.9) {$W$};
+  \draw[arr] (11.3,-6.9) -- (11.55,-6.9);
+  \foreach \c in {0,1,2} \foreach \j/\op in {0/30,1/70,2/45} {
+    \draw[draw=ink2, line width=0.3pt, fill=leakfill!\op!white] (11.6+0.24*\c,-6.63-0.18*\j) rectangle ++(0.18,-0.18);
+  }
+  \node[lab] at (11.9,-6.3) {slice logits};
+  \node[lab] at (11.9,-7.4) {$z_{i,r,k}\in\mathbb{R}^3$};
+  \draw[arr] (12.4,-6.9) -- node[lab, above=1pt] {mean} (12.9,-6.9);
+  \foreach \j/\op in {0/30,1/70,2/45} \draw[draw=ink2, line width=0.3pt, fill=leakfill!\op!white] (12.95,-6.63-0.18*\j) rectangle ++(0.18,-0.18);
+  \node[lab] at (13.04,-7.4) {$\bar z_i$};
+  \draw[arr] (13.2,-6.9) -- node[lab, above=1pt, pos=0.62] {softmax} (13.85,-6.9);
+  \draw[draw=ink2, line width=0.4pt] (13.9,-7.55) -- (15.05,-7.55);
+  \foreach \b/\h/\n in {0/0.35/ND, 1/0.95/VMD, 2/0.2/MD} {
+    \fill[ink2!45, draw=ink2, line width=0.3pt] (13.96+0.38*\b,-7.55) rectangle ++(0.26,\h);
+    \node[lab, font=\sffamily\tiny, anchor=north] at (14.09+0.38*\b,-7.58) {\n};
+  }
+  \node[lab] at (14.47,-6.3) {$p_i$};
+  \node[box=leak, anchor=east] (bin) at (16.92,-6.9) {$s_i = p_{i,\mathrm{VMD}}$\\$+\,p_{i,\mathrm{MD}}$};
+  \node[lab, anchor=north] at ([yshift=-2pt]bin.south) {binary score};
+  \draw[arr] (15.1,-6.9) -- (bin.west);
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, draw=ink2]
+    (7.8,-8.6) -- (12.35,-8.6) node[midway, below=4pt, lab] {every slice, shared weights};
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, draw=ink2]
+    (12.9,-8.6) -- (16.9,-8.6) node[midway, below=4pt, lab] {one score per participant};
+
+  % ------------------------------------------------- (e) baseline and comparisons
+  \foreach \c/\n in {0/age, 1/nWBV, 2/eTIV} {
+    \node[draw=ink2, line width=0.3pt, fill=ink2!20, minimum width=0.75cm, minimum height=0.3cm, inner sep=0, font=\sffamily\tiny] at (0.85+0.75*\c,-10.85) {\n};
+    \foreach \r in {1,2,3} \draw[draw=ink2, line width=0.3pt, fill=white] (0.475+0.75*\c,-10.7-0.3*\r) rectangle ++(0.75,-0.3);
+  }
+  \node[lab] at (1.6,-12.15) {$a_i$, no image};
+  \draw[arr] (2.8,-11.4) -- (3.55,-11.4);
+  \node[box=paper, text width=2.4cm] (base) at (4.85,-11.4) {\textbf{Baseline} $h(a_i)$\\logistic regression\\on the same folds};
+  \draw[bigarr] (3.9,-9.3) -- (3.9,-10.85);
+  \node[box=white, text width=5.3cm] (cmp) at (10.2,-11.35) {\textbf{Paired bootstrap over participants}\\[1pt]
+    C1: image-level $-$ grouped (same model)\\C2: grouped image model $-$ baseline\\[1pt]
+    AUC of $s_i$, balanced accuracy, Very Mild recall};
+  \draw[arr] (base) -- (cmp);
+  \draw[bigarr] (11.3,-9.3) -- (11.3,-10.62);
+  \node[lab, anchor=west] at (11.45,-10.2) {image models, both protocols};
+  \node[box=paper, text width=2.6cm] (pre) at (14.95,-11.2) {Fixed in advance\\tag \texttt{prereg-paper1}};
+  \draw[arr, dashed] (pre) -- (cmp.east |- pre);
+  \node[lab] at (14.95,-12.05) {4 models $\times$ 2 protocols $\times$\\2 cohorts $\times$ 25 folds $=$ 400 runs};
+  \end{scope}
+\end{tikzpicture}
