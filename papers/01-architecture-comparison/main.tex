@@ -13,6 +13,7 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,decorations.pathreplacing,calc}
+\raggedbottom
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 % Diagram colours (same palette as the data figures)
@@ -183,8 +184,9 @@ The remainder of this paper is organised as follows.
 Section~\ref{sec:related} reviews related work on deep learning for dementia
 staging, data leakage, and confounding. Section~\ref{sec:methods} formulates
 the problem and describes the data, preprocessing, protocols, models and
-statistical analysis. Section~\ref{sec:results} presents the results for
-the three hypotheses and the secondary analyses. Section~\ref{sec:discussion}
+statistical analysis. Section~\ref{sec:results} describes the computing
+environment and presents the results for the three hypotheses, the
+comparison of architectures and the secondary analyses. Section~\ref{sec:discussion}
 discusses their implications and limitations, and
 Section~\ref{sec:conclusion} concludes.
 
@@ -671,7 +673,8 @@ kept. The learning rate is chosen per model and cohort from $\{10^{-4},
 3\times10^{-4}, 10^{-3}\}$ on the inner validation sets of the first
 repeat only, and is then fixed for every run of both protocols. The design
 gives 4 models $\times$ 2 protocols $\times$ 2 cohorts $\times$ 5 repeats
-$\times$ 5 folds = 400 training runs, on four NVIDIA RTX 6000 Ada GPUs.
+$\times$ 5 folds = 400 training runs; the computing environment is
+described in Section~\ref{sec:setup}.
 
 \subsection{Non-Imaging Baseline}
 \label{sec:baseline}
@@ -753,23 +756,111 @@ not over training runs.
 \section{Results and Analysis}
 \label{sec:results}
 
-All 400 runs completed. Every grouped run had zero overlap between training
-and test participants, and every image-level run had complete overlap, as
-expected from Section~\ref{sec:problem}.
+This section first describes the computing environment in which the
+experiments were run (Section~\ref{sec:setup}). It then reports the three
+pre-registered hypotheses in turn (Sections~\ref{sec:res-h1} to
+\ref{sec:res-h3}), the comparison of the four architectures
+(Section~\ref{sec:res-arch}), further secondary analyses
+(Section~\ref{sec:res-further}) and the exploratory attribution analysis
+(Section~\ref{sec:res-attr}).
 
-\subsection{Image-Level Splitting Produces Near-Perfect Scores (H1)}
+\subsection{Experimental Setup and Computing Environment}
+\label{sec:setup}
+
+All experiments were run on a single workstation with four NVIDIA RTX 6000
+Ada Generation GPUs (48~GB each) and two Intel Xeon Platinum 8380 CPUs
+(160 threads, 2~TB of memory), under Ubuntu 24.04 (Table~\ref{tab:env}).
+Models were implemented in PyTorch with torchvision weights
+\citep{paszke2019pytorch}; the baselines, metrics and bootstrap used
+scikit-learn, NumPy and SciPy \citep{pedregosa2011sklearn}. Each training
+run used one GPU, and four runs were executed in parallel, one per GPU. The
+86,437 preprocessed slices were cached once and held in GPU memory during
+training, and all forward and backward passes used bfloat16 mixed
+precision. Every run recorded its configuration, random seed, code commit
+and the checksum of the image inventory, so each result in this section can
+be traced to the run that produced it.
+
+\begin{table}[H]
+\centering
+\caption{Computing environment used for all training and evaluation runs.}
+\label{tab:env}
+\small
+\begin{tabular}{ll}
+\toprule
+\emph{Component} & \emph{Specification} \\
+\midrule
+GPUs & 4 $\times$ NVIDIA RTX 6000 Ada Generation, 48~GB (driver 550.163) \\
+CPUs & 2 $\times$ Intel Xeon Platinum 8380, 2.3~GHz, 160 threads \\
+Memory & 2~TB \\
+Operating system & Ubuntu 24.04 LTS \\
+Deep learning & Python 3.12.3, PyTorch 2.10.0 (CUDA 12.8, cuDNN 9.10), torchvision 0.25.0 \\
+Statistics & scikit-learn 1.8.0, NumPy 2.4.2, SciPy 1.17.0 \\
+Precision & bfloat16 mixed precision (training and inference) \\
+Parallelism & one run per GPU, four runs at a time \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 400 main runs completed. Every grouped run had zero overlap between
+training and test participants, and every image-level run had complete
+overlap, as expected from Section~\ref{sec:problem}. The main runs took
+62.6 GPU-hours in total, and the learning-rate selection (120 runs) a
+further 8.0. The median training time per run ranged from 0.9 minutes
+(ResNet18, subject-grouped) to 26.5 minutes (ViT-B/16, image-level).
+Image-level runs took three to three and a half times as long as grouped
+runs of the same model, because each of their epochs visits every
+training slice rather than 64 slices per participant.
+
+\subsection{Effect of the Splitting Protocol on Performance (H1)}
+\label{sec:res-h1}
+
+We first compare each model under the image-level and the subject-grouped
+protocol, with everything else held fixed (comparison C1).
+
 \input{results_c1}
 
-\subsection{Images Add Nothing to Age and Two Volumes (H2)}
+\subsection{Image Models Versus a Demographic and Brain-Volume Baseline (H2)}
+\label{sec:res-h2}
+
+We next compare each subject-grouped image model with the logistic
+regression on age, nWBV and eTIV, scored on the same participants and
+folds (comparison C2).
+
 \input{results_c2}
 
-\subsection{The Early-Stage Ceiling (H3)}
+\subsection{Recognition of Very Mild Dementia (H3)}
+\label{sec:res-h3}
+
+We then examine how well the subject-grouped models recognise Very Mild
+dementia, the class of most clinical interest, and with which class it is
+confused.
+
 \input{results_vmd}
 
-\subsection{Secondary Analyses}
+\subsection{Comparison of the Four Architectures}
+\label{sec:res-arch}
+
+The four architectures were compared pairwise on the same participants
+under the subject-grouped protocol; these comparisons are secondary in the
+pre-registration.
+
+\input{results_arch}
+
+\subsection{Further Analyses: Age, Aggregation, Calibration and Moderate Cases}
+\label{sec:res-further}
+
+The remaining secondary analyses check how performance depends on age
+within the full cohort, on the rule used to combine slices and on
+calibration, and how the two Moderate participants were classified.
+
 \input{results_secondary}
 
-\subsection{Where Do the Models Look? (Exploratory)}
+\subsection{Attribution Maps: Image Regions Driving Predictions (Exploratory)}
+\label{sec:res-attr}
+
+Finally, we examine which parts of the image the models relied on, in one
+retrained fold per model and protocol in the age~$\geq$60 cohort.
+
 \input{results_attribution}
 
 % ===========================================================================
