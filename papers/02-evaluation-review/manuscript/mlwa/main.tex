@@ -102,40 +102,31 @@ Disease Classification from MRI: A Systematic Review}
 
 \cortext[1]{Corresponding author}
 
-% TODO: abstract is over the 250-word limit; cut pending (item 7).
 \begin{abstract}
 Deep-learning studies that classify Alzheimer's disease (AD) and mild
-cognitive impairment (MCI) from structural magnetic resonance imaging
-(MRI) often report accuracies
-above 95\%, including for the early stages. Several evaluation choices can
-produce such figures without any disease signal: splitting slices or scans
-of one person across training and test sets, fitting preprocessing or
-augmentation on all data, and choosing the model on the test set. Earlier
-audits warned about leakage in this literature up to 2019, but whether
-practice changed since has not been measured. We reviewed a random sample
-of 100 eligible studies, 50 from 2018--2020 and 50 from 2021--2026, drawn
-in a pre-committed order from \flowTFrame{} records in Scopus, Web of
-Science and IEEE Xplore, and rated each study's leakage risk from what it
-reports. An estimated \revHighP\% of the eligible literature is at high risk
-of leakage and only \revLowP\% at low risk. The high-risk share did not fall
-after 2020 (difference \revHighDiff{} points; the interval rules out a fall
-of more than \revHighDiffLoAbs{} points).
-Image-level splits rose from \revImageA\% to \revImageB\% of studies, driven
-by the pre-sliced Kaggle releases: \revKgBHigh\% of the studies using
-them are at high risk. Model selection on the test set was the most
-common single route, and a correct subject-level split did not protect
-against it. Most papers did not say when augmentation or normalisation was
-applied. Reporting of per-class results improved (\revPerClassA\% to
-\revPerClassB\%), but external validation (\revExternalAll{} of 100 studies),
-non-imaging baselines (\revNonImagingAll) and split files
-(\revSplitFilesAll) remained rare. For cognitively normal (CN) versus AD, reported accuracy did
-not differ by leakage risk (difference \revAccADCNHighDiff{} points, 95\%
-interval \revAccADCNHighDiffCi). For tasks with an early-stage class,
-high-risk studies reported a median of \revAccEarlyHighMed\% and low-risk
-studies \revAccEarlyLowMed\%. Published accuracies for early-stage
-classification from MRI should be read as upper bounds unless the study
-shows how its data were split; we give five reporting items that would
-make this checkable.
+cognitive impairment from structural magnetic resonance imaging often
+report accuracies above 95\%, including for the early stages.
+Leakage can produce such figures: slices or scans of one person in
+both training and test sets, preprocessing fitted on all data, or a model
+chosen on the test set. Published audits end in 2019.
+Screening \flowTFrame{} records from Scopus, Web of Science and IEEE
+Xplore in a random, fixed order, we drew 50 eligible studies from
+2018--2020 and 50 from 2021--2026 and rated each study's leakage risk from
+its report. An estimated \revHighP\% of the
+eligible literature is at high risk and \revLowP\% at low risk. The
+high-risk share changed by \revHighDiff{} points after 2020 (95\% interval
+\revHighDiffLo{} to \revHighDiffHi). Image-level splits were used by
+\revImageA\% of studies in 2018--2020 and \revImageB\% in 2021--2026, and
+\revKgBHigh\% of studies using the pre-sliced Kaggle releases are at high
+risk. Test-set model selection occurred even with subject-level splits. External validation (\revExternalAll{} of 100
+studies), non-imaging baselines (\revNonImagingAll) and split files
+(\revSplitFilesAll) were rare. For cognitively normal versus AD,
+reported accuracy did not differ by leakage risk (difference
+\revAccADCNHighDiff{} points, 95\% interval \revAccADCNHighDiffCi). For
+tasks with an early-stage class, the median was \revAccEarlyHighMed\% at
+high risk and \revAccEarlyLowMed\% at low risk.
+Early-stage accuracies are upper bounds unless a study shows its split;
+five reporting items would make this checkable.
 \end{abstract}
 
 \begin{highlights}
