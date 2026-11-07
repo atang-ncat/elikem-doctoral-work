@@ -77,32 +77,30 @@ Comparison of Four Architectures}
 \cortext[1]{Corresponding author}
 
 \begin{abstract}
-Deep networks trained on the public OASIS-1 MRI slice release are routinely
-reported to stage dementia with 95--100\% accuracy, including for Very Mild
-dementia (CDR~0.5), the stage at which detection matters most. Two features
-of these files could produce such numbers without any learned disease
-signal: random image splits place near-identical slices of the same person
-on both sides of the split, and almost every young participant is filed as
-Non-Demented. In this work, we separate these effects from the contribution
-of the images themselves. We train ResNet18, DenseNet121, EfficientNet-B0
-and ViT-B/16 on 86,437 axial slices from 347 participants under two
-protocols that differ only in how the data are split (an image-level
-random split, as used in earlier work on these files, and subject-grouped
-5$\times$5 repeated cross-validation), in the full cohort and in
-participants aged 60 or over, for 400 training runs in total. Predictions
-are scored per participant and compared, on the same folds, with a logistic
-regression on age, normalised whole-brain volume and intracranial volume.
-The analysis plan and three hypotheses were fixed before any main run. Under the image-level split, every model reaches 96--99\%
-image accuracy and perfect participant-level balanced accuracy. Under
-subject-grouped splits in the age~$\geq$60 cohort, image accuracy falls to
-49--52\%, AUC to 0.65--0.66, and no architecture reaches the three-variable
-baseline (AUC 0.72; paired difference $-0.06$ to $-0.08$, interval below
-zero for three of four models). Very Mild recall is 0.38--0.42 for every
-model: above the baseline's 0.29, but bought at the cost of the other
-classes. Near-perfect accuracy on these files is therefore a property of the
-split, not of the networks, and once both leakage and age are removed, 2D
-slice classifiers from four architecture families add nothing to age and two
-global volumes.
+Deep networks trained on the public OASIS-1 MRI slice release are often
+reported to stage dementia with 95--100\% accuracy, including Very Mild
+dementia (CDR~0.5), where detection matters most. Two features of these
+files could produce such numbers without any disease signal: random image
+splits place near-identical slices of one person in training and test, and
+almost every young participant is filed as
+Non-Demented. We separate these effects from what the images
+contribute. ResNet18, DenseNet121, EfficientNet-B0 and ViT-B/16 are trained on
+86,437 axial slices from 347 participants under an image-level random
+split, as in earlier work, and under subject-grouped 5$\times$5 repeated
+cross-validation, in the full cohort and in participants aged 60 or over
+(400 training runs). Predictions are scored per participant and compared,
+on the same folds, with a logistic regression on age, normalised
+whole-brain volume and intracranial volume. The analysis plan and
+hypotheses were fixed in advance. Under the image-level split,
+every model reaches 96--99\% image accuracy and perfect participant-level
+balanced accuracy. Under subject-grouped splits in the age~$\geq$60 cohort,
+image accuracy falls to 49--52\%, AUC to 0.65--0.66, and no architecture
+reaches the baseline (AUC 0.72; paired difference $-0.06$ to $-0.08$,
+interval below zero for three of four models). Very Mild recall is
+0.38--0.42 for every model, above the baseline's 0.29 but at the cost of
+the other classes. Near-perfect accuracy on these files reflects the
+split, not the networks; once leakage and age are removed, 2D slice
+classifiers add nothing to age and two global volumes.
 \end{abstract}
 
 \begin{highlights}
@@ -228,7 +226,7 @@ discusses their implications and limitations, and
 Section~\ref{sec:conclusion} concludes.
 
 % ===========================================================================
-\section{Related Works}
+\section{Related Work}
 \label{sec:related}
 
 This section reviews prior work in three areas: (1) deep learning for
@@ -614,7 +612,7 @@ used on the slice files fall broadly into three groups:
 \end{itemize}
 
 Consider a typical OASIS-1 participant. Each MRI session in the release
-contains three or four repeat acquisitions of the same T1-weighted scan,
+contains two to four repeat acquisitions of the same T1-weighted scan,
 and each acquisition contributes the same 61 slice indices. A random split
 of images will almost always place slice 130 of acquisition 1 in the
 training set and slice 130 of acquisition 2, a near-identical image of the

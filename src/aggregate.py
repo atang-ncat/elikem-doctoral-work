@@ -187,7 +187,7 @@ def main_report():
             if hit:
                 t, m = hit[0]
                 r = b[(b["task"] == t) & (b["metric"] == m)].iloc[0]
-                brow.append(f"{r['mean']:.3f} [{r['ci_lo']:.3f}, {r['ci_hi']:.3f}]")
+                brow.append(f"{r['mean']:.3f} ± {r['sd']:.3f} [{r['ci_lo']:.3f}, {r['ci_hi']:.3f}]")
             else:
                 brow.append("")
         lines.append("| baseline | lr_age_vol | 5 | " + " | ".join(brow) + " |")
