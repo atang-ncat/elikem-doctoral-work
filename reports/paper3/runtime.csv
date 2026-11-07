@@ -1,0 +1,8 @@
+kind,item,seconds,gpus,gpu_seconds
+features,biomedclip,44.1,1,
+features,clip,50.5,1,
+features,dinov2,71.0,1,
+features,resnet18,10.2,1,
+features,vit_b_16,51.4,1,
+llavamed,dementia,10066.0,3,28274.0
+llavamed,age control (A1),4829.0,4,16453.0

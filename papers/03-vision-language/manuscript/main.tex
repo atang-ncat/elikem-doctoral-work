@@ -63,6 +63,7 @@ A Pre-registered Benchmark}
 \date{}
 \renewcommand{\shorttitle}{Foundation Models in MRI Dementia Staging}
 \AtBeginDocument{\pagestyle{plain}}
+\raggedbottom
 
 \begin{document}
 \maketitle
@@ -103,18 +104,31 @@ recognising people, whatever the model.
 \label{sec:intro}
 
 Alzheimer's disease is the leading cause of dementia
-\citep{scheltens2021alzheimers}. Its course is gradual: brain tissue is lost
-years before the late stages, and this loss can be seen on structural MRI
-\citep{frisoni2010clinical,jack2013tracking}. The stage at which detection
-would matter most is the earliest one, Very Mild dementia (Clinical
-Dementia Rating, CDR~0.5 \citep{morris1993cdr}), when symptoms are subtle
-and still hard to tell from normal ageing \citep{petersen2004mci}.
-Automated staging from MRI has therefore become one of the most studied
-applications of deep learning in neuroimaging \citep{wen2020reproducible}.
-Much of this work uses the axial slices of the OASIS-1 cross-sectional data
-set \citep{marcus2007oasis}, redistributed as JPEG images sorted into
-folders by CDR \citep{aithal2023kaggle}, on which accuracies of 95\% or more
-are common, including for the Very Mild class.
+\citep{scheltens2021alzheimers}, which affected an estimated 57.4 million
+people worldwide in 2019, a number projected to reach about 153 million by
+2050 \citep{gbd2022dementia}. As the disease progresses, brain tissue is
+lost, and this loss can be seen on structural MRI years before the late
+stages \citep{frisoni2010clinical,jack2013tracking}. Automated staging from
+MRI has therefore become one of the most studied applications of deep
+learning in neuroimaging \citep{wen2020reproducible}. Much of this work
+uses the OASIS-1 cross-sectional data set \citep{marcus2007oasis}, most
+often through a redistributed copy of its axial slices: JPEG images sorted
+into folders by Clinical Dementia Rating (CDR) \citep{morris1993cdr,aithal2023kaggle}.
+On these files, accuracies of 95\% or more are common
+\citep{almalki2025hybrid,aftave2026gan}, including for the Very Mild class.
+
+The early stage is where an automated tool would be most useful, and where
+it is hardest to build. A CDR of 0.5, the Very Mild class of these files,
+marks questionable or very mild impairment and overlaps largely with mild
+cognitive impairment \citep{morris1993cdr,petersen2004mci}. Atrophy at this
+stage is present but small, and it resembles the tissue loss of normal
+ageing \citep{jack2013tracking,cole2017brainage}. The stage has also become
+more important for treatment: the first antibodies shown in phase 3 trials
+to slow decline, lecanemab and donanemab, were tested in early Alzheimer's
+disease \citep{vandyck2023lecanemab,sims2023donanemab}. Under evaluations
+that fix the protocol and score models on held-out people or new cohorts,
+however, early-stage accuracy is far lower than the figures reported on
+the slice files \citep{bron2015caddementia,wen2020reproducible,bron2021crosscohort}.
 
 Two properties of these files can produce such numbers without any learned
 disease signal. Each participant was scanned several times in one session,
@@ -602,6 +616,71 @@ The hypotheses H1--H5 are those of Section~\ref{sec:problem}.
 \section{Results}
 \label{sec:results}
 
+This section first describes the computing environment and the cost of
+the runs, then reports the pre-registered results in the order of the
+hypotheses: zero-shot classification (H1), probes against the baseline
+(H2, H3), probes against fine-tuned networks (Q2), Very Mild dementia (H4,
+Q4) and the mechanism analyses (H5). The post hoc analyses follow in
+Section~\ref{sec:posthoc}.
+
+\subsection{Experimental Setup and Computing Environment}
+\label{sec:setup}
+
+All experiments were run on a single workstation with four NVIDIA RTX 6000
+Ada Generation GPUs (48~GB each) and two Intel Xeon Platinum 8380 CPUs (160
+threads, 2~TB of memory), under Ubuntu 24.04 (Table~\ref{tab:env}), the
+same machine as the companion study. Each encoder was run once over all
+86,437 cached slices, on one GPU in bfloat16 with frozen weights, and its
+features were stored with the SHA-256 hashes of the model weights, of the
+feature file and of the image inventory, so every result can be traced to
+the exact weights that produced it. The probes ran on the CPUs, with the
+outer folds in parallel, and one stage was run at a time. LLaVA-Med v1.5 was
+loaded from the official checkpoint (revision \texttt{91bb16c}) into the
+Transformers implementation of its Mistral-7B language model, with strict
+matching of every weight, and scored in bfloat16 with the slices split
+into equal shards, one per GPU. Before any OASIS slice was scored, a
+free-text check on three slices returned coherent answers: the model named
+the modality (MRI) and the plane (axial) correctly, but called the
+T1-weighted slices T2-weighted.
+
+\begin{table}[H]
+\centering
+\caption{Computing environment used for all feature extraction, probes and
+zero-shot runs.}
+\label{tab:env}
+\small
+\begin{tabular}{ll}
+\toprule
+\emph{Component} & \emph{Specification} \\
+\midrule
+GPUs & 4 $\times$ NVIDIA RTX 6000 Ada Generation, 48~GB (driver 550.163) \\
+CPUs & 2 $\times$ Intel Xeon Platinum 8380, 2.3~GHz, 160 threads \\
+Memory & 2~TB \\
+Operating system & Ubuntu 24.04 LTS \\
+Deep learning & Python 3.12.3, PyTorch 2.10.0 (CUDA 12.8), torchvision 0.25.0 \\
+Foundation models & OpenCLIP 3.3.0, Transformers 5.22.1, timm 1.0.31 \\
+LLaVA-Med & \texttt{microsoft/llava-med-v1.5-mistral-7b}, revision \texttt{91bb16c} \\
+Statistics & scikit-learn 1.8.0, NumPy 2.4.2, pandas 3.0.1, SciPy 1.17.0 \\
+Precision & bfloat16 inference on GPU; features stored in float16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The computation was small compared with fine-tuning. Feature extraction
+took \rtFeatTotal{} seconds for all five encoders together (\rtFeatRange{}
+seconds each). LLaVA-Med took \rtDemWall{} hours on \rtDemGpus{} GPUs for
+the dementia question (\rtDemGpuh{} GPU-hours) and \rtAgeWall{} hours on
+\rtAgeGpus{} GPUs for the post hoc age control (\rtAgeGpuh{} GPU-hours),
+\rtGpuhTotal{} GPU-hours in all. On the CPUs, the slice probes took
+\rtStageS{} hours (S), \rtStageL{} hours (L) and \rtStageR{} hours (R, run
+at reduced priority), the raw-pixel probes \rtStagePixMin{} minute and the
+evaluation \rtStageEvalMin{} minutes. The participant-level probes (P, P+B)
+and the CLIP and BiomedCLIP zero-shot runs were not timed. All times are
+read from the run records (\texttt{reports/paper3/runtime.md}).
+
+\subsection{Overview of All Conditions}
+
+
 Table~\ref{tab:main-old} gives every condition in the primary cohort and
 Figure~\ref{fig:auc} shows the binary AUCs. The full cohort is in
 Appendix~\ref{app:full}.
@@ -1021,6 +1100,36 @@ studies report near-perfect numbers whatever their architecture. The scan
 split (A2) matters for reading the literature: studies that keep each scan
 together but not each person are almost as leaked as those that shuffle
 slices.
+
+\paragraph{Comparison with previous work.} The probe results agree with
+earlier findings that ImageNet pretraining helps less on medical tasks
+than often assumed \citep{raghu2019transfusion}, and with benchmarks that
+found low early-stage accuracy under strict protocols
+\citep{wen2020reproducible,bron2015caddementia}. They differ from the
+label efficiency reported for domain foundation models such as RETFound
+\citep{zhou2023retfound}, which was pretrained on a very large number of
+images of the same modality. None of our encoders was pretrained on brain
+MRI as such: BiomedCLIP and LLaVA-Med saw figures from the literature,
+which are small, mixed and annotated for other purposes. On leakage, Yagis
+et al.\ showed that splitting slices at random inflates accuracy
+\citep{yagis2021leakage}; we add that keeping scans together is not
+enough, and we measure the cause directly in the features rather than
+inferring it from an accuracy gap. On zero-shot classification, the
+success on chest radiographs \citep{tiu2022chexzero} came from training on
+paired images and reports of that modality, which public brain MRI does
+not offer at a comparable scale.
+
+\paragraph{Implications for practice.} Four recommendations follow. First,
+studies that apply foundation models to these files should split by
+participant, not by slice or by scan, since frozen features recognise
+people across scans with no training. Second, they should report a
+non-imaging baseline on age and brain volume on the same folds, because
+the features encode both. Third, zero-shot evaluations need a positive
+control and a check that the model answers in the requested format,
+otherwise a null result cannot be interpreted. Fourth, a fair test of
+foundation models for early dementia needs encoders pretrained on brain
+MRI, registered volumetric inputs and independent cohorts, which the
+slice release cannot provide.
 
 \paragraph{Zero-shot models.} The zero-shot results are not evidence about
 dementia. CLIP and BiomedCLIP ranked young brains as older, and LLaVA-Med

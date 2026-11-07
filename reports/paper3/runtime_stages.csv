@@ -1,0 +1,8 @@
+source,stage,start,hours,resumed
+pipeline.log,"1/4 LLaVA-Med zero-shot on GPUs 0, 1, 3",2026-11-05 13:39:42,2.817,False
+pipeline.log,2/4 slice probe S,2026-11-05 16:28:43,2.519,False
+pipeline.log,3/4 leaked slice probe L,2026-11-05 18:59:51,3.106,True
+pipeline.log,4/4 evaluation and mechanism,2026-11-05 22:06:14,0.026,False
+posthoc.log,1/4 A2 scan-level split R,2026-11-06 11:17:31,3.952,False
+posthoc.log,2/4 A3 raw-pixel probes P and PB,2026-11-06 15:14:37,0.020,False
+posthoc.log,3/4 A1 LLaVA-Med age control (4 GPUs),2026-11-06 15:15:49,1.361,False

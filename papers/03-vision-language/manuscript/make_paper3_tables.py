@@ -309,6 +309,23 @@ for coh in COH:
         m(f"w{COH[coh]}{grp}Mmse", f"{d.MMSE.mean():.1f}")
         m(f"w{COH[coh]}{grp}Nwbv", num(d.nWBV.mean()))
 
+# ------------------------------------------------------------------ compute cost (src/paper3_runtime.py)
+rt = pd.read_csv(REP / "runtime.csv")
+stg = pd.read_csv(REP / "runtime_stages.csv")
+fe = rt[rt.kind == "features"]
+m("rtFeatTotal", f"{fe.seconds.sum():.0f}")
+m("rtFeatRange", f"{fe.seconds.min():.0f}--{fe.seconds.max():.0f}")
+for item, nm in [("dementia", "Dem"), ("age control (A1)", "Age")]:
+    r = rt[(rt.kind == "llavamed") & (rt.item == item)].iloc[0]
+    m(f"rt{nm}Gpus", str(int(r.gpus)))
+    m(f"rt{nm}Wall", f"{r.seconds / 3600:.1f}")
+    m(f"rt{nm}Gpuh", f"{r.gpu_seconds / 3600:.1f}")
+m("rtGpuhTotal", f"{(rt.gpu_seconds.fillna(rt.seconds).sum()) / 3600:.1f}")
+for key, nm in [("slice probe S", "S"), ("leaked slice probe L", "L"), ("A2 scan-level split R", "R")]:
+    m(f"rtStage{nm}", f"{stg[stg.stage.str.contains(key, regex=False)].hours.iloc[0]:.1f}")
+for key, nm in [("evaluation and mechanism", "Eval"), ("raw-pixel probes", "Pix")]:
+    m(f"rtStage{nm}Min", f"{60 * stg[stg.stage.str.contains(key, regex=False)].hours.iloc[0]:.0f}")
+
 # ================================================================== tables
 def cell(v, lo, hi, d=3):
     return f"{num(v, d)} {{\\scriptsize {ci(lo, hi, d)}}}"
