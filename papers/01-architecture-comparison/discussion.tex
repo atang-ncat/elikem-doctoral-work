@@ -33,6 +33,23 @@ and on other data sets in which control and patient groups differ in age,
 be reported in an age-restricted or age-matched cohort next to a
 demographic baseline fitted on the same folds.
 
+\paragraph{Choice of architecture.} The architecture, which is the
+experimental variable in most OASIS slice studies, mattered far less than
+the evaluation. Under the image-level split all four models were at the
+ceiling, so no ranking was possible. Under the subject-grouped protocol in
+the age~$\geq$60 cohort, no pairwise difference between architectures
+excluded zero. The largest, EfficientNet-B0 minus ViT-B/16 in balanced
+accuracy ($-0.038$), was less than a tenth of the leakage effect on the
+same outcome ($+0.55$ to $+0.59$) and smaller than the gap between every
+model and the baseline ($-0.063$ to $-0.101$). The three convolutional
+networks and the vision transformer therefore performed alike on these
+slices. ViT-B/16 was ahead of DenseNet121 and ResNet18 only in the full
+cohort, where age carries most of the signal, so its advantage there may
+reflect a better use of age-related appearance rather than of disease
+information; we did not test this. In practice, the cheapest model did as
+well as the most expensive one: a median subject-grouped run took 0.9
+minutes for ResNet18 and 8.3 minutes for ViT-B/16.
+
 \paragraph{Very Mild dementia.} Very Mild recall of about 0.4 was higher
 than the baseline's 0.29, the one place where the images helped. The
 gain came from calling more participants Very Mild, so Non-Demented
