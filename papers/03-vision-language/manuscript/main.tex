@@ -31,14 +31,20 @@
 \definecolor{seq4}{HTML}{2A6FC4}
 \definecolor{seq5}{HTML}{174A8C}
 \definecolor{neutral}{HTML}{8A8883}
+\definecolor{paper}{HTML}{F4F3EF}
+\definecolor{group}{HTML}{DCEBFB}
+\definecolor{seq1}{HTML}{C3DAF6}
+\definecolor{seq3}{HTML}{4F92E0}
+\definecolor{frozen}{HTML}{3A9AD9}
+\definecolor{encA}{HTML}{CFE6C4}
+\definecolor{encT}{HTML}{FBE5A6}
 
 % Every number in this file comes from reports/paper3/ through
 % make_paper3_tables.py. Do not edit numbers by hand.
 \input{numbers_paper3}
 
-\title{Foundation Models Do Not Beat Age and Brain Volume for Dementia
-Staging from MRI Slices: A Pre-registered Benchmark of Frozen Encoders and
-Vision--Language Models, and Why Leaked Splits Succeed}
+\title{Frozen Foundation Models Do Not Beat Age and Brain Volume in MRI
+Dementia Staging}
 
 \author{%
   Elikem R. Des-Amekudi$^{1}$, \textbf{Andrews Tang$^{1,*}$},
@@ -49,7 +55,7 @@ Vision--Language Models, and Why Leaked Splits Succeed}
 }
 
 \date{}
-\renewcommand{\shorttitle}{Foundation Models, Age and Brain Volume in MRI Dementia Staging}
+\renewcommand{\shorttitle}{Foundation Models in MRI Dementia Staging}
 \AtBeginDocument{\pagestyle{plain}}
 
 \begin{document}
@@ -198,6 +204,25 @@ repository (git tag \texttt{prereg-paper3}) before any feature was fitted to
 a diagnosis label \citep{nosek2018preregistration}. Six analyses added after
 the main results (A1--A6) were recorded in the same document before any of
 them was run, and are reported separately in Section~\ref{sec:posthoc}.
+Figure~\ref{fig:pipeline} shows the whole design.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\input{diagrams/pipeline}}
+\caption{Overview of the method. (a)~The companion study's participants,
+cohorts and subject-grouped folds. (b)~Every preprocessed slice passes once
+through each frozen encoder; slice embeddings are averaged into one vector
+per participant. (c)~Linear probes are the only fitted models: on the
+participant vector (P), on its principal components together with age, nWBV
+and eTIV (P+B), or on single slices (S). (d)~Predictions are compared with
+the age + nWBV + eTIV baseline and with the companion study's fine-tuned
+networks on the same folds. (e)~Zero-shot models receive fixed prompts and
+see no OASIS label. (f)~Mechanism analyses: identity retrieval across
+scans, ridge regressions to age and brain volume, and the same slice probe
+under three splits. Thumbnails are real preprocessed OASIS-1 slices
+\citep{marcus2007oasis}.}
+\label{fig:pipeline}
+\end{figure}
 
 \subsection{Data, Cohorts and Folds}
 
@@ -524,7 +549,22 @@ Table~\ref{tab:mechanism} summarises the mechanism analyses. With no
 training on the task, the nearest neighbour of a slice among all other
 scans at the same index is a scan of the same participant in \idEnc{} of
 \idQueries{} queries (chance \idChance{}); raw pixels, block-averaged to
-56$\times$56, reach \idPixels{}. The encoders also predict the age of
+56$\times$56, reach \idPixels{}. Figure~\ref{fig:retrieval} shows three
+examples: a participant's other scan is closer than any slice of anyone
+else, although slices of different people at the same index look much
+alike to the eye.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig_retrieval.pdf}
+\caption{Identity retrieval with frozen DINOv2 features, on real slices
+(index 130) of three participants aged 60 or over, one per class. Left: the
+query slice from the first scan. Middle: the most similar slice among all
+other scans at the same index (blue: the same participant). Right: the most
+similar slice of any other participant (orange). No OASIS label was used to
+build the features. OASIS-1 data \citep{marcus2007oasis}.}
+\label{fig:retrieval}
+\end{figure} The encoders also predict the age of
 Non-Demented participants (out-of-fold $R^2$ \gFull{} in the full cohort,
 mean absolute error \gFullMae{} years; \gOld{} within the age~$\geq$60
 cohort, where the age range is narrower).

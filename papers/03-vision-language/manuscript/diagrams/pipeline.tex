@@ -1,0 +1,203 @@
+% Methodology overview for Paper 3, in the style of Paper 1's pipeline figure.
+% Thumbnails are real preprocessed OASIS-1 slices from src/figures_paper3_images.py.
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize, x=1cm, y=1cm,
+  panel/.style={draw=ink2!70, dashed, rounded corners=6pt, fill=#1, line width=0.6pt},
+  panel/.default=paper!45,
+  ptitle/.style={anchor=north west, font=\sffamily\footnotesize\bfseries, text=ink2, inner sep=0},
+  box/.style={draw=ink2, rounded corners=2pt, fill=#1, align=center, inner sep=3pt},
+  box/.default=white,
+  lab/.style={align=center, text=ink2, inner sep=1pt},
+  arr/.style={-{Stealth[length=1.8mm]}, draw=ink2, line width=0.6pt},
+  bigarr/.style={-{Stealth[length=2.6mm, width=2.4mm]}, draw=ink2!80, line width=1.4pt},
+  img/.style={inner sep=0, draw=ink2!60, line width=0.3pt},
+  pics/snow/.style={code={
+    \foreach \a in {0,60,120} {\draw[frozen, line width=0.55pt] (\a:0.15) -- (\a+180:0.15);}
+    \foreach \a in {0,60,...,300} {\draw[frozen, line width=0.4pt] (\a:0.09) -- ++(\a+40:0.05); \draw[frozen, line width=0.4pt] (\a:0.09) -- ++(\a-40:0.05);}
+  }},
+  pics/fire/.style={code={
+    \fill[seriesC] (0,-0.13) .. controls (0.15,-0.06) and (0.1,0.06) .. (0.02,0.17)
+      .. controls (0.0,0.07) and (-0.05,0.08) .. (-0.07,0.03) .. controls (-0.13,-0.04) and (-0.08,-0.11) .. (0,-0.13);
+    \fill[seriesB] (0,-0.1) .. controls (0.06,-0.06) and (0.05,0.0) .. (0.01,0.06) .. controls (-0.03,0.0) and (-0.05,-0.06) .. (0,-0.1);
+  }},
+  pics/enc/.style args={#1/#2}{code={
+    % trapezoid encoder, narrowing to the right; #1 fill, #2 label
+    \draw[fill=#1, draw=ink2, line width=0.5pt] (0,-0.75) -- (0,0.75) -- (1.25,0.42) -- (1.25,-0.42) -- cycle;
+    \node[align=center, font=\sffamily\scriptsize] at (0.6,0) {#2};
+  }},
+  pics/vec/.style={code={
+    % an embedding vector of six cells
+    \foreach \i/\c in {0/seq2,1/seq4,2/seq1,3/seq5,4/seq2,5/seq3} {\fill[\c, draw=white, line width=0.4pt] (0,-0.18*\i) rectangle ++(0.22,-0.18);}
+    \draw[ink2, line width=0.4pt] (0,0) rectangle (0.22,-1.08);
+  }},
+  pics/probs/.style args={#1/#2/#3}{code={
+    % three class probabilities as small bars: ND, VMD, MD
+    \fill[seq2] (0,0) rectangle ++(0.24,#1); \fill[seriesB] (0.4,0) rectangle ++(0.24,#2); \fill[seriesC] (0.8,0) rectangle ++(0.24,#3);
+    \draw[ink2, line width=0.3pt] (-0.06,0) -- (1.1,0);
+    \node[font=\sffamily\tiny, text=ink2, anchor=north] at (0.12,0) {ND};
+    \node[font=\sffamily\tiny, text=ink2, anchor=north] at (0.52,0) {VM};
+    \node[font=\sffamily\tiny, text=ink2, anchor=north] at (0.92,0) {M};
+  }}]
+
+  % ================================================================ row 1
+  \draw[panel] (0,0) rectangle (5.7,-4.3);
+  \draw[panel] (6.0,0) rectangle (18,-4.3);
+  \node[ptitle] at (0.15,-0.15) {(a) Data, cohorts and folds};
+  \node[ptitle] at (6.15,-0.15) {(b) Frozen image encoders (no update on OASIS data)};
+
+  % ------------------------------------------------- (a)
+  \node[img] at (1.35,-1.95) {\includegraphics[width=1.25cm]{figures/th_OAS1_0035_r1_130.png}};
+  \node[img] at (1.15,-1.75) {\includegraphics[width=1.25cm]{figures/th_OAS1_0003_r1_130.png}};
+  \node[img] at (0.95,-1.55) {\includegraphics[width=1.25cm]{figures/th_OAS1_0001_r1_130.png}};
+  \node[lab, anchor=north] at (1.15,-2.7) {OASIS-1 slices\\347 participants\\86{,}437 slices};
+  \node[box=white, text width=1.2cm] (full) at (3.0,-1.25) {Full\\$n{=}347$};
+  \node[box=group, text width=1.2cm] (old) at (3.0,-2.35) {Age $\geq$60\\$n{=}166$};
+  \node[lab, anchor=north] at (3.0,-2.8) {primary};
+  \draw[arr] (1.95,-1.75) -- ++(0.15,0) |- (full.west);
+  \draw[arr] (1.95,-1.75) -- ++(0.15,0) |- (old.west);
+  % 5 x 5 subject-grouped folds
+  \foreach \r in {0,...,4} \foreach \c in {0,...,4} {
+    \pgfmathsetmacro{\shade}{\c==\r ? 55 : 0}
+    \draw[draw=ink2, line width=0.3pt, fill=seriesA!\shade!white] (4.05+0.27*\c,-1.0-0.27*\r) rectangle ++(0.27,-0.27);
+  }
+  \node[lab, anchor=south] at (4.73,-0.95) {5$\times$5 folds};
+  \node[lab, anchor=north] at (4.73,-2.42) {split by\\participant\\(Paper 1 folds)};
+  \draw[arr] (3.62,-1.8) -- (4.0,-1.8);
+  \draw[bigarr] (5.6,-1.8) -- (6.4,-1.8);
+
+  % ------------------------------------------------- (b)
+  \node[img] at (7.15,-1.65) {\includegraphics[width=0.95cm]{figures/th_OAS1_0003_r3_130.png}};
+  \node[img] at (7.0,-1.5) {\includegraphics[width=0.95cm]{figures/th_OAS1_0003_r2_130.png}};
+  \node[img] (sl) at (6.85,-1.35) {\includegraphics[width=0.95cm]{figures/th_OAS1_0003_r1_130.png}};
+  \node[lab, anchor=south] at (7.0,-0.85) {one slice, 224 px};
+  \draw[arr] (7.7,-1.55) -- (8.15,-1.55);
+  \pic at (8.25,-1.55) {enc={encA}/{Image\\encoder}};
+  \pic at (9.45,-0.75) {snow};
+  \node[box=white, anchor=north, text width=3.05cm, font=\sffamily\tiny, align=left] at (8.7,-2.45) {ResNet18, ViT-B/16 (ImageNet)\\CLIP (web image--text)\\BiomedCLIP (PubMed figures)\\DINOv2 (self-supervised)};
+  \draw[arr] (9.55,-1.55) -- (10.6,-1.55);
+  \node[lab, anchor=south] at (10.1,-1.55) {\tiny embed};
+  \pic at (10.7,-1.0) {vec};
+  \node[lab, anchor=north] at (10.81,-2.15) {slice\\embedding\\512 / 768-d};
+  \draw[arr] (10.95,-1.55) -- (11.35,-1.55);
+  \node[box=white, text width=2.1cm] (mean) at (12.45,-1.55) {mean over the\\61 slices and all\\scans of a person};
+  \draw[arr] (mean.east) -- (13.85,-1.55);
+  \pic at (13.95,-1.0) {vec};
+  \node[lab, anchor=north] at (14.06,-2.15) {participant\\vector};
+  % raw pixels reference
+  \node[box=white, text width=2.9cm, dashed] at (16.4,-1.15) {\textbf{Raw-pixel reference}\\slice block-averaged to\\56$\times$56 (post hoc A3)};
+  \node[box=white, text width=2.9cm] at (16.4,-2.75) {\textbf{Slice vectors} kept\\for the slice probe S and\\the split conditions L, R};
+  \draw[arr, densely dotted] (10.81,-2.95) -- (10.81,-3.55) -- (14.7,-3.55) |- (14.92,-2.75);
+
+  % ================================================================ row 2
+  \draw[panel] (0,-4.6) rectangle (11.7,-9.0);
+  \draw[panel=group!35] (12.0,-4.6) rectangle (18,-9.0);
+  \node[ptitle] at (0.15,-4.75) {(c) Linear probes, fitted on the training folds only};
+  \node[ptitle] at (12.15,-4.75) {(d) Evaluation on the same folds};
+
+  % P
+  \node[lab, anchor=west, font=\sffamily\scriptsize\bfseries] at (0.25,-5.55) {P};
+  \pic at (0.95,-5.05) {vec};
+  \draw[arr] (1.25,-5.55) -- (1.55,-5.55);
+  \node[box=white, text width=1.6cm] at (2.45,-5.55) {standardise};
+  \draw[arr] (3.3,-5.55) -- (6.15,-5.55);
+  % P+B
+  \node[lab, anchor=west, font=\sffamily\scriptsize\bfseries] at (0.25,-6.85) {P+B};
+  \pic at (0.95,-6.35) {vec};
+  \draw[arr] (1.25,-6.85) -- (1.55,-6.85);
+  \node[box=white, text width=1.85cm] (pca) at (2.5,-6.85) {PCA\\${k{\in}\{4,\dots,32\}}$};
+  \node[box=group, text width=1.6cm] (covs) at (4.45,-6.85) {+ age, nWBV,\\eTIV};
+  \draw[arr] (pca.east) -- (covs.west);
+  \draw[arr] (covs.east) -- (6.15,-6.85);
+  % S
+  \node[lab, anchor=west, font=\sffamily\scriptsize\bfseries] at (0.25,-8.15) {S};
+  \node[img] at (1.1,-8.15) {\includegraphics[width=0.6cm]{figures/th_OAS1_0003_r1_145.png}};
+  \node[lab, anchor=north] at (1.1,-8.5) {each slice};
+  \draw[arr] (1.5,-8.15) -- (6.15,-8.15);
+  \node[lab, anchor=south] at (3.85,-8.15) {slice embeddings; inner CV by participant};
+  % logistic regression
+  \node[box=seriesB!30, text width=2.2cm, minimum height=3.2cm] (lr) at (7.35,-6.85) {Multinomial\\logistic\\regression\\[2pt]balanced class\\weights; $C$ by\\inner 5-fold CV};
+  \pic at (8.3,-5.45) {fire};
+  \draw[arr] (8.5,-6.85) -- (9.2,-6.85);
+  \pic at (9.5,-6.85) {probs={0.45/0.75/0.3}};
+  \node[lab, anchor=south] at (10.05,-6.0) {class probabilities};
+  \node[lab, anchor=north, text width=2.2cm] at (10.05,-7.2) {binary score\\$P(\text{VM}){+}P(\text{M})$\\[2pt](S: slice logits\\averaged per person)};
+  \draw[bigarr] (11.6,-6.85) -- (12.35,-6.85);
+
+  % (d) evaluation
+  \node[box=white, text width=5.4cm, anchor=north] at (15.0,-5.15) {\textbf{One prediction per participant}, every\\participant tested once in each of 5 repeats};
+  \node[box=group, text width=2.5cm, anchor=north] at (13.6,-6.0) {\textbf{Baseline}\\logistic regression on\\age, nWBV, eTIV};
+  \node[box=seriesB!30, text width=2.5cm, anchor=north] at (16.4,-6.0) {\textbf{Fine-tuned} ResNet18,\\DenseNet121, Eff.-B0,\\ViT-B/16 (Paper 1)};
+  \node[box=white, text width=5.4cm, anchor=north] at (15.0,-7.25) {Paired participant bootstrap (2{,}000)\\binary AUC $\cdot$ 3-class balanced accuracy $\cdot$\\Very Mild recall; hypotheses H1--H5\\fixed in advance};
+
+  % ================================================================ row 3
+  \draw[panel] (0,-9.3) rectangle (9.6,-13.9);
+  \draw[panel] (9.9,-9.3) rectangle (18,-13.9);
+  \node[ptitle] at (0.15,-9.45) {(e) Zero-shot: no OASIS label is used};
+  \node[ptitle] at (10.05,-9.45) {(f) Mechanism: what the frozen features encode};
+
+  % CLIP / BiomedCLIP
+  \node[lab, anchor=west, font=\sffamily\scriptsize\bfseries] at (0.2,-10.05) {CLIP, BiomedCLIP};
+  \node[img] (zimg) at (0.75,-10.95) {\includegraphics[width=0.85cm]{figures/th_OAS1_0035_r1_130.png}};
+  \draw[arr] (1.25,-10.95) -- (1.6,-10.95);
+  \pic at (1.7,-10.95) {enc={encA}/{Image}};
+  \pic at (3.2,-10.35) {snow};
+  \node[box=encT!60, text width=2.55cm, anchor=west, font=\sffamily\tiny] (prompt) at (0.15,-12.7) {``an axial brain MRI of a\\\{cognitively normal older adult $|$ person with very mild dementia $|$ \dots\}''\\3 templates $\times$ 3 classes};
+  \draw[arr] (prompt.east) -- (2.95,-12.7);
+  \pic at (3.05,-12.7) {enc={encT}/{Text}};
+  \pic at (3.65,-11.75) {snow};
+  \node[box=white, text width=1.35cm] (cos) at (5.35,-11.8) {cosine\\similarity\\$\rightarrow$ softmax};
+  \draw[arr] (2.95,-10.95) -| (cos.north);
+  \draw[arr] (4.3,-12.7) -| (cos.south);
+  % LLaVA-Med
+  \node[lab, anchor=west, font=\sffamily\scriptsize\bfseries] at (6.2,-10.05) {LLaVA-Med};
+  \node[img] (limg) at (6.75,-10.95) {\includegraphics[width=0.85cm]{figures/th_OAS1_0035_r1_130.png}};
+  \node[box=encT!60, text width=1.85cm, font=\sffamily\tiny, align=left] (qq) at (8.6,-11.15) {``\dots Which best describes this person? A.~cognitively normal B.~very mild dementia C.~mild dementia. Answer with the letter only.''};
+  \node[box=encA!80, text width=2.5cm] (llm) at (7.9,-12.75) {Mistral-7B language\\model + CLIP ViT-L};
+  \pic at (9.35,-12.75) {snow};
+  \draw[arr] (limg.south) -- (limg.south |- llm.north);
+  \draw[arr] (qq.south) -- (qq.south |- llm.north);
+  \node[lab, anchor=north, text width=3.0cm] at (7.9,-13.12) {log-probability of each\\letter as the first token};
+
+  % (f) mechanism
+  \node[lab, anchor=west, font=\sffamily\scriptsize\bfseries] at (10.1,-10.05) {Identity (M2)};
+  \node[img] (q) at (10.55,-10.95) {\includegraphics[width=0.85cm]{figures/th_OAS1_0003_r1_130.png}};
+  \node[img] (nn) at (12.35,-10.95) {\includegraphics[width=0.85cm]{figures/th_OAS1_0003_r2_130.png}};
+  \draw[draw=seriesA, line width=1.2pt] (nn.south west) rectangle (nn.north east);
+  \draw[arr] (q.east) -- node[above, font=\sffamily\tiny, text=ink2] {nearest} (nn.west);
+  \node[lab, anchor=north, text width=2.6cm] at (11.4,-11.45) {scan 1 $\rightarrow$ nearest slice\\among all other scans:\\same person?};
+  \node[lab, anchor=west, font=\sffamily\scriptsize\bfseries] at (13.25,-10.05) {Age, volume};
+  \node[box=white, text width=2.0cm] at (14.35,-10.95) {ridge: participant\\vector $\rightarrow$ age,\\nWBV, eTIV};
+  \node[lab, anchor=north] at (14.35,-11.55) {(M1, A4)};
+  \node[lab, anchor=west, font=\sffamily\scriptsize\bfseries] at (15.95,-10.05) {Splits};
+  % split ladder: S, R, L
+  \foreach \row/\name/\mode in {0/S: by participant/0, 1/R: by scan/1, 2/L: by slice/2} {
+    \node[lab, anchor=west, font=\sffamily\tiny] at (15.95,-10.6-0.55*\row) {\name};
+    \foreach \c in {0,...,5} {
+      \pgfmathsetmacro{\test}{(\mode==0 && \c<2) || (\mode==1 && (\c==1 || \c==4)) || (\mode==2 && (\c==0 || \c==3 || \c==5)) ? 1 : 0}
+      \pgfmathsetmacro{\pers}{\c<3 ? 1 : 0}
+      \ifdim \test pt > 0.5pt
+        \draw[ink2, line width=0.3pt, fill=seriesC] (16.0+0.3*\c,-10.75-0.55*\row) rectangle ++(0.24,-0.22);
+      \else
+        \draw[ink2, line width=0.3pt, fill=seriesA!35] (16.0+0.3*\c,-10.75-0.55*\row) rectangle ++(0.24,-0.22);
+      \fi
+    }
+  }
+  \draw[ink2, line width=0.4pt] (16.0,-12.3) -- (16.78,-12.3);
+  \draw[ink2, line width=0.4pt] (16.9,-12.3) -- (17.68,-12.3);
+  \node[lab, font=\sffamily\tiny] at (16.39,-12.48) {person 1};
+  \node[lab, font=\sffamily\tiny] at (17.29,-12.48) {person 2};
+  \node[lab, font=\sffamily\tiny, anchor=north west, text width=2.3cm] at (15.9,-12.65) {3 scans each; orange = test, blue = train};
+  \node[lab, anchor=north, text width=5.0cm] at (12.6,-12.6) {With no training on the task: does the\\person, not the disease, explain leaked scores?};
+
+  % ================================================================ legend
+  \pic at (0.35,-14.25) {snow};
+  \node[lab, anchor=west] at (0.55,-14.25) {frozen: pretrained, never updated};
+  \pic at (5.0,-14.25) {fire};
+  \node[lab, anchor=west] at (5.2,-14.25) {fitted on training folds only};
+  \fill[encA, draw=ink2, line width=0.4pt] (9.3,-14.37) rectangle ++(0.3,0.24);
+  \node[lab, anchor=west] at (9.65,-14.25) {image encoder};
+  \fill[encT, draw=ink2, line width=0.4pt] (11.9,-14.37) rectangle ++(0.3,0.24);
+  \node[lab, anchor=west] at (12.25,-14.25) {text / language side};
+  \fill[group, draw=ink2, line width=0.4pt] (15.0,-14.37) rectangle ++(0.3,0.24);
+  \node[lab, anchor=west] at (15.35,-14.25) {age and volumes};
+\end{tikzpicture}
