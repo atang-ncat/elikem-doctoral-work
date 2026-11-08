@@ -147,31 +147,34 @@ systematic review \sep meta-research
 \section{Introduction}
 \label{sec:intro}
 
-Alzheimer's disease (AD) is the leading cause of dementia
-\citep{scheltens2021alzheimers}, which affected an estimated 57.4 million
-people worldwide in 2019, a number projected to reach about 153 million by
-2050 \citep{gbd2022dementia}. Automated classification of AD from
-structural magnetic resonance imaging (MRI) has become one of the most
-studied applications of deep learning in medical imaging
-\citep{wen2020reproducible}.
+A reported accuracy is only as trustworthy as the evaluation that
+produced it. Across medical imaging, audits of machine-learning studies
+have attributed a large share of inflated or irreproducible results to how
+the data were divided into training and test sets and to information a model could exploit without
+learning the condition itself \citep{roberts2021pitfalls,kapoor2023leakage}.
+Classification of Alzheimer's disease (AD) from structural magnetic
+resonance imaging (MRI) is a field in which these risks deserve particular
+attention. It is one of the largest application areas of deep learning in
+neuroimaging \citep{wen2020reproducible}, and its target is common: AD is
+the main cause of dementia \citep{scheltens2021alzheimers}, a condition
+estimated at 57.4 million cases worldwide in 2019 and expected to rise to
+about 153 million by 2050 \citep{gbd2022dementia}.
 
-The early stages are where such a tool would matter most. Mild cognitive
-impairment (MCI) and very mild dementia mark the transition from normal
-ageing to dementia, and they are the hardest stages to separate from
-normal ageing on MRI \citep{bron2015caddementia,wen2020reproducible}. They
-have also become more important for treatment: the first antibodies shown
-in phase 3 trials to slow decline, lecanemab and donanemab, were tested in
-early AD, that is, in MCI and mild dementia
-\citep{vandyck2023lecanemab,sims2023donanemab}. A model that recognises
-the early stages from a routine scan would matter far more than one that
-recognises dementia that is already clinically evident.
+An overstated result would do most harm at the early stages. Mild cognitive
+impairment (MCI) and very mild dementia, the stages at which a person moves
+away from normal ageing, are the hardest to tell apart from healthy brains
+on MRI \citep{bron2015caddementia,wen2020reproducible}. They are also where
+treatment now begins: lecanemab and donanemab, the first antibodies whose
+phase 3 trials showed slower cognitive decline, were studied in people with MCI or mild
+dementia due to AD \citep{vandyck2023lecanemab,sims2023donanemab}.
+Exaggerated early-stage accuracy would raise expectations exactly where the
+evidence is thinnest.
 
-Many deep-learning studies nonetheless report accuracies above 95\%,
-including for MCI and very mild dementia (Section~\ref{sec:accuracy}).
-Accuracies of that size are hard to reconcile with benchmarks that
-evaluate models under a fixed, leakage-free protocol, where early-stage
-classification remains far from solved
-\citep{bron2015caddementia,samper2018reproducible,wen2020reproducible}.
+Published figures for these stages point in two directions. Many
+deep-learning studies report accuracies above 95\%, MCI and very mild
+dementia included (Section~\ref{sec:accuracy}), whereas benchmarks that fix
+a leakage-free protocol in advance find early-stage classification far from
+solved \citep{bron2015caddementia,samper2018reproducible,wen2020reproducible}.
 
 The gap between these two sets of numbers can arise from how a study is
 evaluated rather than from what its model has learned. Three groups of
