@@ -102,48 +102,54 @@ people, whatever the model.
 \section{Introduction}
 \label{sec:intro}
 
-Alzheimer's disease is the leading cause of dementia
-\citep{scheltens2021alzheimers}, which affected an estimated 57.4 million
-people worldwide in 2019, a number projected to reach about 153 million by
-2050 \citep{gbd2022dementia}. As the disease progresses, brain tissue is
-lost, and this loss can be seen on structural MRI years before the late
-stages \citep{frisoni2010clinical,jack2013tracking}. Automated staging from
-MRI has therefore become one of the most studied applications of deep
-learning in neuroimaging \citep{wen2020reproducible}. Much of this work
-uses the OASIS-1 cross-sectional data set \citep{marcus2007oasis}, most
-often through a redistributed copy of its axial slices: JPEG images sorted
-into folders by Clinical Dementia Rating (CDR) \citep{morris1993cdr,aithal2023kaggle}.
-On these files, accuracies of 95\% or more are common
-\citep{almalki2025hybrid,aftave2026gan}, including for the Very Mild class.
+Most clinical questions in medical imaging come with few labelled
+examples, and foundation models are offered as a remedy: networks
+pretrained on very large and varied data, mostly without task labels, that
+can be adapted to a new task with little training
+\citep{bommasani2021opportunities,moor2023generalist}. A model pretrained on
+unlabelled retinal photographs, for example, needed only a fraction of the
+usual labels to detect eye and systemic disease \citep{zhou2023retfound},
+and an image--text model trained on chest radiographs and their reports
+matched radiologists on several findings without any task-specific training
+\citep{tiu2022chexzero}. Dementia staging from brain MRI is an obvious
+candidate for the same approach. Dementia, most often caused by
+Alzheimer's disease \citep{scheltens2021alzheimers}, was estimated to
+affect 57.4 million people in 2019 and about 153 million by 2050
+\citep{gbd2022dementia}, and deep learning on structural MRI is among the
+most studied ways of recognising it \citep{wen2020reproducible}.
 
-The early stage is where an automated tool would be most useful, and where
-it is hardest to build. A CDR of 0.5, the Very Mild class of these files,
-marks questionable or very mild impairment and overlaps largely with mild
-cognitive impairment \citep{morris1993cdr,petersen2004mci}. Atrophy at this
-stage is present but small, and it resembles the tissue loss of normal
-ageing \citep{jack2013tracking,cole2017brainage}. The stage has also become
-more important for treatment: the first antibodies shown in phase 3 trials
-to slow decline, lecanemab and donanemab, were tested in early Alzheimer's
-disease \citep{vandyck2023lecanemab,sims2023donanemab}. Under evaluations
-that fix the protocol and score models on held-out people or new cohorts,
-however, early-stage accuracy is far lower than the figures reported on
-the slice files \citep{bron2015caddementia,wen2020reproducible,bron2021crosscohort}.
+Labels are scarcest where they would help most. The tissue loss of
+Alzheimer's disease shows on MRI well before the late stages
+\citep{frisoni2010clinical,jack2013tracking}, but at a Clinical Dementia
+Rating (CDR) of 0.5, the grade for questionable or very mild dementia,
+which largely coincides with mild cognitive impairment
+\citep{morris1993cdr,petersen2004mci}, the loss is slight and easy to
+confuse with normal ageing \citep{cole2017brainage}. This is also the stage
+in which the first antibodies to slow decline in phase 3 trials, lecanemab
+and donanemab, were tested \citep{vandyck2023lecanemab,sims2023donanemab}.
+Public data sets contain only a few dozen people at this stage, and
+benchmarks that test models on unseen participants or on independent
+cohorts find early-stage accuracy low
+\citep{bron2015caddementia,wen2020reproducible,bron2021crosscohort}.
 
-Two properties of these files can produce such numbers without any learned
-disease signal. Each participant was scanned several times in one session,
-so a random split of images places near-identical slices of the same
-person in training and test \citep{yagis2021leakage}; and almost every
-participant under 60 is filed as Non-Demented, so age alone separates most
-of the classes. In a companion study \citep{tang2026paper1}, we removed
-both: participants were kept on one side of every split (subject-grouped
-5$\times$5 repeated cross-validation) and the analysis was repeated in
-participants aged 60 or over. Four fine-tuned architectures, which reach
-near-perfect scores under a random image split, then reached an AUC of
-only \fOldAuc{}, below a logistic regression on age, normalised whole-brain
-volume (nWBV) and estimated total intracranial volume (eTIV), with an AUC of
-\vOldBaseAuc{}. A systematic review found that more than half of published
-studies use an evaluation that allows this kind of leakage
-\citep{tang2026paper2}.
+Published accuracies on one popular resource suggest otherwise. OASIS-1
+\citep{marcus2007oasis} circulates mostly as a redistributed set of axial
+slices, saved as JPEG files in one folder per CDR class
+\citep{aithal2023kaggle}, and studies on these files often report 95\% or
+more, the Very Mild class included \citep{almalki2025hybrid,aftave2026gan}.
+Our companion study \citep{tang2026paper1} traced these figures to two
+shortcuts. Every participant was scanned more than once in the same
+session, so when images rather than people are assigned to training and
+test, a model can succeed by recognising the individual
+\citep{yagis2021leakage}; and because nearly everyone under 60 is labelled
+Non-Demented, age predicts the class. With each participant held out as a
+whole (subject-grouped 5$\times$5 repeated cross-validation) and the
+analysis restricted to participants aged 60 or over, four fine-tuned
+networks reached an AUC of only \fOldAuc{}, short of the \vOldBaseAuc{} of a
+logistic regression with three inputs: age, normalised whole-brain volume
+(nWBV) and estimated total intracranial volume (eTIV). Our systematic review found
+that more than half of published studies evaluate in a way that permits
+this leakage \citep{tang2026paper2}.
 
 That null result has two readings. Either the 2D slices carry little
 early-stage information beyond what age and two global volumes already
@@ -152,10 +158,8 @@ on about 130 training participants per fold, where a network with millions
 of parameters can fit the individual faster than the disease. The two
 readings call for different responses: the first for different data
 (registered volumes, other modalities), the second for better use of the
-images we have. Foundation models, large networks pretrained on broad
-data, mostly without task labels, and meant to be adapted to many tasks
-\citep{bommasani2021opportunities,moor2023generalist}
-(Section~\ref{sec:related-fm}), are the natural test of the second
+images we have. Foundation models
+(Section~\ref{sec:related-fm}) are the natural test of the second
 reading. They can be used in three ways:
 
 \begin{itemize}
@@ -169,17 +173,14 @@ reading. They can be used in three ways:
   \citep{alain2016probes,kornblith2019better}. With a few thousand
   parameters instead of millions, a probe cannot memorise individuals the
   way a fine-tuned network can, so if the pretrained features contain
-  disease information, a probe should find it with few labels. Domain
-  foundation models have shown exactly this kind of label efficiency, for
-  example on retinal images \citep{zhou2023retfound}.
+  disease information, a probe should find it with few labels, as in the
+  retinal example above.
   \item \emph{Zero-shot use:} vision--language models compare an image
   with text descriptions of the classes \citep{radford2021clip}, or answer
   a question about it \citep{liu2023llava}, without any training on the
   task. Biomedical versions, BiomedCLIP \citep{zhang2025biomedclip} and
   LLaVA-Med \citep{li2023llavamed}, were trained on millions of figures and
-  captions from the biomedical literature, which includes brain MRI, and
-  zero-shot classification has reached expert level on some chest
-  radiograph findings \citep{tiu2022chexzero}.
+  captions from the biomedical literature, which includes brain MRI.
 \end{itemize}
 
 If frozen features from general, biomedical and self-supervised encoders
