@@ -1,0 +1,5 @@
+• Five frozen encoders with linear probes did not beat age and brain volume
+• Zero-shot vision-language models were at chance and failed a positive control
+• Frozen probes matched fine-tuned networks; Very Mild recall stayed below 0.5
+• Frozen features recognise a person across repeat scans with no training
+• Splitting by scan rather than by participant still leaks identity

@@ -1,0 +1,63 @@
+% Cover letter for Computer Vision and Image Understanding. Hand-written;
+% title, authors and contact come from meta.tex (generated from ../main.tex),
+% and every number from ../../numbers_paper3.tex (via preamble.tex).
+% Build: python3 src/make_submission_docs.py papers/03-vision-language/manuscript/cviu
+\documentclass[11pt]{article}
+\input{preamble}
+\input{meta}
+\begin{document}
+
+\CorrName\\
+\CorrAffil\\
+\href{mailto:\CorrEmail}{\CorrEmail}
+
+\today
+
+The Editor-in-Chief\\
+\textit{Computer Vision and Image Understanding}
+
+Dear Editor,
+
+We submit the manuscript ``\PaperTitle'' for consideration as a research
+article in \textit{Computer Vision and Image Understanding}.
+
+Foundation models are often proposed for medical imaging tasks that have
+few labelled examples. We tested that idea on dementia staging from
+structural MRI. In earlier work on the same data, networks fine-tuned on
+about 130 participants did not beat a logistic regression on age and two
+brain volumes once the data were split by participant. If the small
+training set was the limit, features learned on far larger data should do
+better.
+
+We read out five frozen image encoders with linear probes: ImageNet
+(ResNet18, ViT-B/16), web image--text (CLIP), biomedical image--text
+(BiomedCLIP) and self-supervised (DINOv2). We also tested three zero-shot
+vision--language models (CLIP, BiomedCLIP, LLaVA-Med). All were evaluated
+on the same participants, folds and baseline as the fine-tuned networks,
+with hypotheses fixed in advance. In participants aged 60 or over, no probe
+beat the baseline AUC of \vOldBaseAuc{} (probes \rOldPAuc), and adding the
+encoder features to the baseline did not help. Zero-shot staging was at
+chance and failed a positive control. The frozen features did, however,
+recognise individuals: with no task training, the nearest neighbour of a
+slice was another scan of the same person in \idEnc{} of cases, and a split
+by scan rather than by person already gave participant-level AUCs of up to
+\vOldRDinoAuc.
+
+We think these results matter to the journal's readers for two reasons.
+They are a controlled, pre-registered test of what general-purpose and
+medical vision encoders contribute on a small clinical imaging task, with
+both linear probing and zero-shot use. They also show that frozen
+representations encode identity strongly enough to make leaked
+evaluation splits succeed with any model, which bears on how vision
+models are evaluated on repeated-measures image data in general.
+
+This manuscript is original, has not been published, and is not under
+consideration by another journal. All authors have approved the submission
+and declare no competing interests.
+
+Sincerely,
+
+\CorrName\\
+On behalf of all authors: \AuthorList
+
+\end{document}
