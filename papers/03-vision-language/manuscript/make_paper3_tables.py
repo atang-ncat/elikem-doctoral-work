@@ -369,7 +369,7 @@ def main_table(coh):
     for f in FT:
         fv = vf[(vf.cohort == coh) & (vf.finetuned == f)].drop_duplicates(["task", "metric"]).set_index(["task", "metric"])["other"]
         fm = a[(a.kind == "value") & (a.model == f"ft {f}")].iloc[0]
-        lab = "Fine-tuned (Paper 1)" if f == FT[0] else ""
+        lab = "Fine-tuned (companion study)" if f == FT[0] else ""
         rows.append(f"{lab} & {FT_TEX[f]} & {num(fv[('binary', 'auc')])} & & {num(fv[('3class', 'balanced_acc')])} & "
                     f"{num(fm.value)} & {num(fv[('3class', 'recall_VMD')])} \\\\")
     for cond, lab, encs in [("P", "Probe P", ENC5 + ["pixels_56"]), ("PB", "Probe + baseline (P+B)", ENC5 + ["pixels_56"]),
