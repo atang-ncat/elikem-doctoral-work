@@ -1,0 +1,71 @@
+% Cover letter for Machine Learning with Applications. Hand-written; title,
+% authors and contact come from meta.tex (generated from ../main.tex).
+% Build: python3 src/make_submission_docs.py papers/01-architecture-comparison/mlwa
+\documentclass[11pt]{article}
+\input{preamble}
+\input{meta}
+\begin{document}
+
+\CorrName\\
+\CorrAffil\\
+\href{mailto:\CorrEmail}{\CorrEmail}
+
+\today
+
+The Editor-in-Chief\\
+\textit{Machine Learning with Applications}
+
+Dear Editor,
+
+We submit the manuscript ``\PaperTitle'' for consideration as a research
+article in \textit{Machine Learning with Applications}.
+
+Many studies report that convolutional and transformer networks stage
+dementia from structural MRI with 95--100\% accuracy, including the Very
+Mild stage, where early detection would matter most. A large share of these
+results use the public OASIS-1 slice release. We asked how much of that
+accuracy comes from the images. Two properties of the release could produce
+it without any disease signal: random image splits put near-identical
+slices of one person in both training and test sets, and almost every
+young participant is labelled Non-Demented, so age alone separates the
+classes.
+
+We trained ResNet18, DenseNet121, EfficientNet-B0 and ViT-B/16 (400 runs)
+under the random image split used in earlier work and under
+subject-grouped repeated cross-validation, in the full cohort and in
+participants aged 60 or over. On the same folds, we compared every network
+with a logistic regression on age, whole-brain volume and intracranial
+volume. The analysis plan and hypotheses were fixed and time-stamped
+before the main training runs. The random split reproduced the published
+near-perfect scores for every network. Once leakage and age were removed,
+no network outperformed the three-variable baseline, and recall of Very
+Mild dementia stayed below 0.5 for all four.
+
+We believe the paper suits the journal's focus on applying machine
+learning soundly in practice. It shows how an evaluation choice, rather
+than the model, can decide a reported result, and it gives a reproducible
+protocol (grouped splits, a non-imaging baseline, participant-level
+scoring) that applies well beyond this dataset. Code, fold assignments and
+per-run outputs are available for reviewers.
+
+\textbf{Related manuscripts.} This is one of three manuscripts from the
+same doctoral project; each asks a different question and reports
+different data. A systematic review of evaluation practice in this
+literature (``Evaluation Practice in Deep Learning for Alzheimer's Disease
+Classification from MRI: A Systematic Review'') is being submitted to
+\textit{Machine Learning with Applications}. A study of frozen
+foundation-model features on the same folds is being submitted to
+\textit{Computer Vision and Image Understanding}. Both cite this study as a
+companion study, and we would be glad to send copies to the editor.
+\todo{say whether this manuscript is posted as an arXiv preprint, with its identifier, or delete this note}
+
+This manuscript is original, has not been published, and is not under
+consideration by another journal. All authors have approved the submission
+and declare no competing interests.
+
+Sincerely,
+
+\CorrName\\
+On behalf of all authors: \AuthorList
+
+\end{document}

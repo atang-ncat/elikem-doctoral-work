@@ -1,0 +1,5 @@
+• Random image splits of OASIS-1 slices give four networks near-perfect scores
+• Subject-grouped cross-validation and an age 60+ cohort remove both shortcuts
+• No network beat age, brain volume and head size on the same folds
+• Very Mild dementia recall stayed below 0.5 for every architecture
+• Analysis plan and hypotheses were fixed before any main training run
