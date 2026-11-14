@@ -1,0 +1,5 @@
+• A random sample of 100 deep-learning AD studies from MRI was rated for leakage
+• An estimated 59% of eligible studies are at high risk of data leakage
+• Pre-sliced Kaggle releases invite image-level splits that leak identity
+• Model selection on the test set leaks even when data are split by subject
+• Five reporting items would let readers check a study's evaluation

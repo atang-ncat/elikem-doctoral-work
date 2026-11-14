@@ -1,0 +1,68 @@
+% Cover letter for Machine Learning with Applications. Hand-written; title,
+% authors and contact come from meta.tex (generated from ../main.tex), and
+% every number from the review's generated macro files (via preamble.tex).
+% Build: python3 src/make_submission_docs.py papers/02-evaluation-review/manuscript/mlwa
+\documentclass[11pt]{article}
+\input{preamble}
+\input{meta}
+\begin{document}
+
+\CorrName\\
+\CorrAffil\\
+\href{mailto:\CorrEmail}{\CorrEmail}
+
+\today
+
+The Editor-in-Chief\\
+\textit{Machine Learning with Applications}
+
+Dear Editor,
+
+We submit the manuscript ``\PaperTitle'' for consideration as a review
+article in \textit{Machine Learning with Applications}.
+
+Deep-learning studies that classify Alzheimer's disease and mild cognitive
+impairment from MRI often report accuracies above 95\%, including for the
+early stages. Those figures are only as reliable as the evaluation behind
+them. Data leakage, such as one person's slices in both the training and
+test sets or a model chosen on the test set, can inflate them. The last
+published audits of this literature end in 2019.
+
+We screened \flowTFrame{} records from three databases in a random, fixed
+order, drew 50 eligible studies from 2018--2020 and 50 from 2021--2026,
+and rated the leakage risk of each from its report. We estimate that
+\revHighP\% of the eligible literature is at high risk and \revLowP\% at
+low risk. Image-level splits rose from \revImageA\% to \revImageB\% of
+studies between the two periods, and \revKgBHigh\% of studies built on the
+pre-sliced Kaggle releases are at high risk. External validation,
+non-imaging baselines and shared split files were each reported by
+\revExternalAll{} or fewer of the 100 studies. The protocol was fixed in a
+time-stamped commit before screening began.
+
+The review is meant for anyone who builds or judges machine-learning
+models in this area: authors, reviewers and editors. It ends with five
+reporting items that would let a reader check a study's evaluation without
+re-running it. We think this practical focus matches the journal's aims.
+
+\textbf{Related manuscripts.} This is one of three manuscripts from the
+same doctoral project; each asks a different question and reports
+different data. An experimental study of leakage and age confounding in
+four network architectures (``Deep Learning for Alzheimer's Disease
+Classification from MRI: Leakage, Age, and the Early-Stage Ceiling in a
+Pre-registered Comparison of Four Architectures'') is being submitted to
+\textit{Machine Learning with Applications}. A study of frozen
+foundation-model features is being submitted to \textit{Computer Vision
+and Image Understanding}. This review cites the first as a companion
+study, and we would be glad to send copies to the editor.
+\todo{say whether this manuscript is posted as an arXiv preprint, with its identifier, or delete this note}
+
+This manuscript is original, has not been published, and is not under
+consideration by another journal. All authors have approved the submission
+and declare no competing interests.
+
+Sincerely,
+
+\CorrName\\
+On behalf of all authors: \AuthorList
+
+\end{document}
