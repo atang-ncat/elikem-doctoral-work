@@ -59,7 +59,43 @@ background masks come from the slice itself, as in the pilot. A brain mask
 (in-brain vs scalp and skull) is better from the volumes, but a skull
 stripper run on the raw volumes would also give it.
 
-Proposed route, to be checked step by step:
+### Done 2026-12-09: masks built for every cached slice
+
+OASIS-1 discs 1 to 12 are in `data/raw/oasis1/` (gitignored); all 366
+sessions of the inventory are present. Code: `src/paper4_atlas.py` (run in
+the isolated `data/raw/venv_reg`, so the project's numpy and scipy stay as
+Papers 1 to 3 used them) and `src/paper4_masks.py`. What the files showed,
+against the route below:
+
+- The `.t4` files map to template **711-2C** (not 711-2B), and `FSL_SEG/`
+  sits at the session level, not under `PROCESSED/MPRAGE/`. Processed file
+  names carry the number of repeats (`mpr_n3`, `mpr_n4`).
+- A released JPEG is axial index k on axis 1 of the raw scan, transposed,
+  resampled linearly to 248 × 496, intensity × 255/4095.
+- The 4dfp coordinate conventions are not in the files; they were found by
+  searching axis order, flips, centres and direction for the highest
+  correlation between the atlas image carried into a raw scan and the raw
+  scan, then checked on other subjects and every repeat scan. The constants
+  and their derivation are in the `src/paper4_masks.py` docstring.
+- Tissue codes in `FSL_SEG`: 1 CSF, 2 grey, 3 white matter.
+- Gate (`reports/paper4/masks/gate.md`): run on the cached 224 px images
+  (the full preprocessing geometry, and no class folder in the path). The
+  named slice beat its neighbours and the other repeat scans in every
+  checked slice of every scan. The r > 0.98 threshold proposed in the
+  second check would have rejected a few correct slices (listed in the
+  report), and a near-identical repeat scan can exceed it, so the rule is
+  identity plus a floor below the observed range.
+- Regions: Harvard-Oxford carried from MNI152 to a group template (mean of
+  all MR1 atlas images) with ANTs SyN (`reports/paper4/masks/atlas_qc.png`,
+  `atlas_registration.txt`), intersected with each subject's tissue.
+- Coverage (`reports/paper4/masks/labels.md`): the released slice range
+  holds the whole hippocampus, amygdala and lateral ventricles (median
+  share of each region's volume), but only part of the precentral gyrus.
+  The control region is therefore mostly occipital cortex.
+- QC: `reports/paper4/masks/qc_sample.png` (36 random slices). Still to do:
+  a reader looks at it.
+
+Original proposed route, kept for the record:
 
 1. Download OASIS-1 (open, no data use agreement; `docs/RESEARCH_PLAN.md`,
    "Original volumes"). Each session has raw `mpr-1..4` scans and processed

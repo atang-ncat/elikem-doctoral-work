@@ -1,0 +1,7 @@
+code,region,atlas,ho_labels,voxels_t88
+3,hippocampus,sub,9+19,9271
+4,amygdala,sub,10+20,4405
+5,parahippocampal,cort,34+35,14103
+6,lateral_ventricles,sub,3+14,21129
+7,precentral,cort,7,58222
+8,occipital,cort,22+23+48,129334

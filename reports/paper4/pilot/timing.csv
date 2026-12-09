@@ -1,0 +1,57 @@
+model,kind,method,ms_per_image
+resnet18,random,gradcam,1.68
+resnet18,random,ig,20.16
+resnet18,random,smoothgrad,13.42
+resnet18,random,lrp,3.65
+resnet18,grouped,gradcam,0.76
+resnet18,grouped,ig,19.73
+resnet18,grouped,smoothgrad,13.46
+resnet18,grouped,lrp,3.66
+resnet18,leaked,gradcam,0.76
+resnet18,leaked,ig,20.01
+resnet18,leaked,smoothgrad,13.48
+resnet18,leaked,lrp,3.63
+resnet18,grouped,faithfulness (all methods + random),33.69
+resnet18,leaked,faithfulness (all methods + random),32.51
+densenet121,random,gradcam,3.24
+densenet121,random,ig,80.73
+densenet121,random,smoothgrad,36.29
+densenet121,random,lrp,14.94
+densenet121,grouped,gradcam,2.46
+densenet121,grouped,ig,80.32
+densenet121,grouped,smoothgrad,36.28
+densenet121,grouped,lrp,14.36
+densenet121,leaked,gradcam,2.46
+densenet121,leaked,ig,80.28
+densenet121,leaked,smoothgrad,36.40
+densenet121,leaked,lrp,14.32
+densenet121,grouped,faithfulness (all methods + random),118.66
+densenet121,leaked,faithfulness (all methods + random),117.39
+efficientnet_b0,random,gradcam,1.99
+efficientnet_b0,random,ig,41.08
+efficientnet_b0,random,smoothgrad,29.98
+efficientnet_b0,random,lrp,10.65
+efficientnet_b0,grouped,gradcam,1.53
+efficientnet_b0,grouped,ig,40.90
+efficientnet_b0,grouped,smoothgrad,30.06
+efficientnet_b0,grouped,lrp,10.78
+efficientnet_b0,leaked,gradcam,1.54
+efficientnet_b0,leaked,ig,40.92
+efficientnet_b0,leaked,smoothgrad,30.11
+efficientnet_b0,leaked,lrp,10.53
+efficientnet_b0,grouped,faithfulness (all methods + random),70.73
+efficientnet_b0,leaked,faithfulness (all methods + random),69.71
+vit_b_16,random,gradcam,7.57
+vit_b_16,random,ig,283.83
+vit_b_16,random,smoothgrad,89.01
+vit_b_16,random,rollout,7.46
+vit_b_16,grouped,gradcam,7.31
+vit_b_16,grouped,ig,280.44
+vit_b_16,grouped,smoothgrad,89.52
+vit_b_16,grouped,rollout,7.49
+vit_b_16,leaked,gradcam,7.38
+vit_b_16,leaked,ig,281.04
+vit_b_16,leaked,smoothgrad,89.51
+vit_b_16,leaked,rollout,7.47
+vit_b_16,grouped,faithfulness (all methods + random),417.05
+vit_b_16,leaked,faithfulness (all methods + random),426.09

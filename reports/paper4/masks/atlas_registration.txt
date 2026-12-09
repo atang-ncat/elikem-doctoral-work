@@ -1,0 +1,2 @@
+MR1 sessions in template: 416
+MNI152 -> template, SyN: correlation inside template brain = 0.839

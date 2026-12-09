@@ -101,8 +101,11 @@ Target: the logit of the predicted class (sensitivity: the true class). Maps
 are made non-negative and normalised to sum to 1 per image.
 
 1. **Grad-CAM at matched layers:** last convolutional stage (7 × 7 at
-   224 px) for the CNNs; for ViT-B/16 the final block's patch tokens
-   (14 × 14), average-pooled to 7 × 7 so all four share one resolution.
+   224 px) for the CNNs; for ViT-B/16 the patch tokens (14 × 14) at the
+   input of the last block's attention, average-pooled to 7 × 7 so all four
+   share one resolution. (At the final encoder output only the class token
+   reaches the head, so patch-token gradients there are zero; found in the
+   pilot.)
 2. **Integrated Gradients:** baseline = zero input (the background value
    after normalisation), 64 steps.
 3. **SmoothGrad:** as in the Paper 1 pilot (16 noisy copies, sigma 15% of
@@ -222,6 +225,26 @@ and of the age-only model:
 5. do the volume correspondence check (`feasibility.md`, step 2).
 
 Pilot numbers are used only to set parameters, and are reported as pilot.
+
+**Status, 2026-12-09.** Steps 1, 2 and 5 are done on the 8 existing models
+(`reports/paper4/pilot/summary.md`; masks in `reports/paper4/masks/`).
+Findings that bear on the plan, to decide before the tag:
+
+- Integrated Gradients with a zero baseline fails the randomisation check
+  on all four architectures (its maps follow the input image), and gives
+  zero background attribution by construction.
+- LRP is not usable on EfficientNet-B0 (relevance not conserved; zero maps
+  at random weights) and fails the randomisation check on ResNet18.
+- Grad-CAM, SmoothGrad (CNNs) and rollout pass; ViT SmoothGrad maps are
+  anti-correlated with random-weight maps, as in Paper 1's pilot.
+- Removing scalp, skull and eyes changed predictions of every model, more
+  for the leaked than the grouped model of each architecture. Behavioural
+  only, one model each, and the ablated images are out of distribution.
+
+Steps 3 and 4 need trainings: the planted-artefact and age models
+(`src/paper4_train.py`, written, not run) and retrains of the grouped
+model, without which no **[pilot]** margin can be set from retraining
+noise.
 
 ## 9. Open decisions
 

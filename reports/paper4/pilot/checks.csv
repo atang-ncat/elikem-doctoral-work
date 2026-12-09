@@ -1,0 +1,13 @@
+model,kind,check,value
+resnet18,random,lrp conservation median,0.989059
+resnet18,grouped,lrp conservation median,0.130387
+resnet18,leaked,lrp conservation median,0.210604
+densenet121,random,lrp conservation median,0.939291
+densenet121,grouped,lrp conservation median,0.852923
+densenet121,leaked,lrp conservation median,0.88119
+efficientnet_b0,random,lrp conservation median,0
+efficientnet_b0,grouped,lrp conservation median,7.19907
+efficientnet_b0,leaked,lrp conservation median,1.1885
+vit_b_16,random,rollout attention max |logit diff|,1.2517e-06
+vit_b_16,grouped,rollout attention max |logit diff|,5.126e-06
+vit_b_16,leaked,rollout attention max |logit diff|,6.19888e-06
