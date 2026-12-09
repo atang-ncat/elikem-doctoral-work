@@ -1,0 +1,716 @@
+% Detailed Response to Reviewers, first revision of MLWA-D-26-02277.
+% Sections 1-a, 2-a and 3-a reproduce the decision letter verbatim (the
+% journal requires the editors' comments complete and unaltered).
+% Page numbers refer to the revised manuscript (mlwa/main.pdf).
+% Build: tectonic response_to_reviewers.tex
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amssymb,microtype,xcolor,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.6em}
+\setlength{\emergencystretch}{1.5em} \tolerance=1000
+\titleformat{\section}{\large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\newcommand{\yes}{Yes $\boxtimes$\ \ No $\square$}
+\newenvironment{verbatimcomment}{\begin{quote}\small\color{black!80}}{\end{quote}}
+\newenvironment{reply}{\par\textbf{Response.}\ }{\par}
+\newcommand{\changes}{\par\textbf{Changes in the manuscript.}\ }
+\newcommand{\point}[2]{\subsection{#1}\begin{verbatimcomment}#2\end{verbatimcomment}}
+\definecolor{revblue}{RGB}{0,0,255}
+
+\begin{document}
+
+{\Large\bfseries Detailed Response to Reviewers}
+
+\textbf{Manuscript:} MLWA-D-26-02277\\
+\textbf{Title:} Deep Learning for Alzheimer's Disease Classification from
+MRI: Leakage, Age, and the Early-Stage Ceiling in a Pre-registered
+Comparison of Four Architectures\\
+\textbf{Authors:} Elikem R. Des-Amekudi, Jim Appiah, Bless Kwame Akoto,
+Andrews Tang, Ahmed A. Ahmed, AKM Islam\\
+\textbf{Corresponding author:} Andrews Tang (atang@aggies.ncat.edu)
+
+We thank the Editor-in-Chief, the Associate Editor and the three reviewers
+for their careful reading of the manuscript. This document contains the six
+required sections in the order specified in the decision letter. Every new
+or changed passage of the revised manuscript is printed in
+\textcolor{revblue}{blue}; the track-changes function is off. Page numbers
+below refer to the revised manuscript.
+
+\textbf{Does your revised submission fully comply with the required
+structure outlined above?} \yes
+
+% ===========================================================================
+\section{Section 1-a: The two complete comments from the Editor-in-Chief}
+
+\begin{verbatimcomment}
+Comment \# 1: I am writing to inform you of the editorial decision regarding
+your paper submission MLWA-D-26-02277. to MLWA: Major Revision. If you wish
+to submit a revised version of your manuscript, please read this entire
+editorial decision letter carefully and address all requirements thoroughly
+to avoid delays in the review process.
+
+Your revised submission must include a “Detailed Response to Reviewers”
+document containing the six required sections listed below. Each section
+must be clearly labeled and presented in the exact order specified. In
+addition, please upload the complete revision package—including the revised
+manuscript and all supporting files—through the EM system.
+
+Failure to include any required section or to comply fully with these
+instructions may result in rejection of the revised submission.
+
+The six required sections must appear in the following order:
+
+Section 1-a: The two complete comments from the Editor-in-Chief\\
+Section 1-b: The authors’ point-by-point responses to the Editor-in-Chief\\
+Section 2-a: The two complete comments from the Associate Editor\\
+Section 2-b: The authors’ point-by-point responses to the Associate Editor\\
+Section 3-a: The complete comments from the Reviewers\\
+Section 3-b: The authors’ point-by-point responses to the Reviewers
+(organized by individual reviewer)
+
+As a verification step, please answer the following question in your
+response document:
+
+Does your revised submission fully comply with the required structure
+outlined above? Yes $\square$ No $\square$
+
+Please also note that a Major Revision decision does not constitute a
+guarantee of eventual acceptance, nor does it preclude the possibility of
+rejection in a subsequent review round. This decision reflects the
+reviewers’ assessment that the manuscript has potential but requires
+significant improvement before further consideration. Each resubmission
+will be evaluated independently based on its own merits, and neither the
+reviewers nor the journal are bound to a favorable outcome upon revision.
+
+You are not required to incorporate all references suggested by the
+reviewers. If you identify any inappropriate or excessive citation
+requests, please feel free to contact me directly.
+
+Comment \#2: Please confirm that your submission complies with each of the
+following five requirements by selecting Yes or No for each item.
+
+Yes $\square$ No $\square$ Author Information: The Editorial Manager (EM)
+system and the title page of the full manuscript PDF must each include
+every author's full name, complete institutional affiliation (including
+country), and institutional email address. The title page must be included
+in the full manuscript PDF and must not be submitted as a separate file.
+All author information must be complete, accurate, and consistent between
+EM and the manuscript PDF.
+
+Yes $\square$ No $\square$ Institutional Email Addresses: Every author must
+provide a valid institutional email address. Personal email addresses
+(e.g., Gmail, Yahoo, Hotmail, or Outlook) are not acceptable. The
+corresponding author is responsible for verifying that all authors'
+institutional email addresses are valid and that the required author
+information is provided in accordance with the preceding requirement.
+
+Yes $\square$ No $\square$ Authorship Changes: The author list must remain
+unchanged from the previous manuscript version unless any changes are
+justified, documented, and supported in accordance with the journal's
+authorship and publication ethics policies. Select Yes if either of the
+following conditions is met:
+
+\begin{itemize}[label=o]
+\item No authors have been added, removed, or reordered; or
+\item Any authorship changes have been explained in the point-by-point
+response and supported by written confirmation of agreement from all
+authors, including any authors who have been added or removed.
+\end{itemize}
+
+Select No if neither condition is met. Failure to comply with this
+requirement may result in desk rejection in accordance with the journal's
+editorial policies.
+
+Yes $\square$ No $\square$ References and In-Text Citations: All references
+and in-text citations must comply with the reference style specified on the
+MLWA journal homepage, which is based on APA conventions.
+
+Yes $\square$ No $\square$ Manuscript Format: The manuscript must comply with
+the MLWA Guidelines on Manuscript Format, including the requirement for a
+single-column layout.
+
+To submit you’re a complete and compliant revised manuscript, please log in
+as an author at \url{https://www.editorialmanager.com/mlwa/}, and navigate
+to the "Submissions Needing Revision" folder.
+
+To submit you’re a complete and compliant revised manuscript, please log in
+as an author at \url{https://www.editorialmanager.com/mlwa/}, and navigate
+to the "Submissions Needing Revision" folder.
+
+Look forward to receiving (1) your revised submission and (2) Required
+Sections (i.e., Section \#1 – a \& b, Section \#2 – a \& b, and Section \#3
+– a \& b) with Compliance Requirements in ”Detailed Response to Reviewers.”
+
+Revision Due Date: January 5, 2027.
+\end{verbatimcomment}
+
+% ===========================================================================
+\section{Section 1-b: The authors’ point-by-point responses to the Editor-in-Chief}
+
+\subsection{Response to Comment \#1}
+We thank the Editor-in-Chief for the opportunity to revise the manuscript.
+This document contains the six required sections in the specified order,
+each labelled as in the decision letter, and the complete revision package
+(revised manuscript, highlights, this response and all supporting files)
+has been uploaded through Editorial Manager. The reviewers did not request
+additional references. We added two methodological references (Nadeau \&
+Bengio, 2003; Bouckaert \& Frank, 2004) for a statistical analysis that
+Reviewer~\#3 asked for.
+
+\textbf{Does your revised submission fully comply with the required
+structure outlined above?} \yes
+
+\subsection{Response to Comment \#2}
+
+\yes\quad\textbf{Author Information.} The title page of the manuscript PDF
+gives, for each of the six authors, the full name, the complete
+institutional affiliation including country, and an institutional email
+address. The same information is entered in Editorial Manager.
+
+\yes\quad\textbf{Institutional Email Addresses.} Every author is listed
+with an institutional email address; no personal address is used.
+
+\yes\quad\textbf{Authorship Changes.} No authors have been added, removed or
+reordered.
+
+\yes\quad\textbf{References and In-Text Citations.} References and in-text
+citations follow APA conventions (author--year citations and an APA
+reference list, produced with the \texttt{apacite} style).
+
+\yes\quad\textbf{Manuscript Format.} The manuscript uses the Elsevier CAS
+single-column template and follows the MLWA guidelines on manuscript format.
+
+% ===========================================================================
+\section{Section 2-a: The two complete comments from the Associate Editor}
+
+\begin{verbatimcomment}
+Comment \#1: Thank you for submitting your manuscript to MLWA. Following a
+careful review, the reviewers have identified several substantive issues
+that must be adequately addressed before the manuscript can be considered
+further. The raised concerns should be taken seriously and addressed
+appropriately.
+
+Please revise the manuscript thoroughly and provide a clear, point-by-point
+response to each reviewer comment. All revisions should be clearly
+indicated using colored text in the manuscript. Kindly ensure that the
+track changes function is turned off prior to submission.
+
+Comment \#2: Please confirm (Yes $\square$ \ No $\square$) whether Section
+\#1-a of your revised submission includes the complete and unaltered text of
+two comments from the Editor-in-Chief. Please note that the complete and
+verbatim inclusion of the Editor-in-Chief's comments is a mandatory journal
+requirement. Any omission or modification of these comments is considered
+a breach of editorial ethics and is not acceptable.
+\end{verbatimcomment}
+
+% ===========================================================================
+\section{Section 2-b: The authors’ point-by-point responses to the Associate Editor}
+
+\subsection{Response to Comment \#1}
+We thank the Associate Editor. We revised the manuscript throughout and
+respond to every reviewer comment, point by point, in Section~3-b. Every
+new or changed passage in the revised manuscript is printed in
+\textcolor{revblue}{blue}, including three new tables and a new appendix;
+the track-changes function is off. Four analyses were added in response to
+the reviewers. They are labelled \emph{post hoc} in the manuscript, because
+the study's analysis plan was fixed before the main experiments, and they
+do not change the pre-registered hypotheses.
+
+\subsection{Response to Comment \#2}
+\yes\quad Section~1-a includes the complete and unaltered text of the two
+comments from the Editor-in-Chief.
+
+% ===========================================================================
+\section{Section 3-a: The complete comments from the Reviewers}
+
+\subsection{Reviewer \#1}
+\begin{verbatimcomment}
+Text is very interesting, and I only have one question about the comparison
+in Table 6. Section 4.2 that says the two protocols are compared "with
+everything else held fixed". In Section 3.5 (p. 9, below Figure 4), the
+subject-grouped protocol "draws 64 slices per training participant with
+replacement", while under the image-level protocol "each epoch visits every
+training slice once". The inner validation split also changes. One protocol
+holds out 15\% of the training participants, while the other holds out a
+random 15\% of the training slices. Since validation macro-F1 determines
+which checkpoint is kept (Section 3.6), this difference can also affect the
+results.
+
+How much of the gap in Table 6 can be attributed to the choice of outer
+train–test split? Could you add a controlled comparison for one of the CNNs
+and the ViT, keeping the slice-sampling rule, the number of optimizer
+updates, and the inner validation procedure as comparable as possible? If
+this additional experiment is impractical, please revise Section 4.2 to
+describe Table 6 as a comparison of the two protocols as implemented.
+
+Current recommend: major revision.
+\end{verbatimcomment}
+
+\subsection{Reviewer \#2}
+\begin{verbatimcomment}
+My opinion is that the topic of the paper is important and fits into the
+scope of the journal. While reading the manuscript, I have few comments.
+Abstract contains too many numerical results and unnecessary details.
+Authors should write only the most important findings. Furthermore, it is
+not clear what is a scientific novelty of these results. Authors should
+clearly emphasized it. It is also not clear how Table 5 helps in concluding
+that MRI images do not contain complementary predictive information. If
+authors take into consideration these comments, the manuscript can be
+accepted for publication.
+\end{verbatimcomment}
+
+\subsection{Reviewer \#3}
+\begin{verbatimcomment}
+This manuscript addresses an important and timely topic: the application
+of machine learning to medical imaging. Its comparison of different deep
+learning architectures, paying particular attention to data leakage,
+age-related confounding factors and the classification of early-stage
+dementia, is of interest to the scientific community. The use of
+participant-level evaluation and comparison with a simpler statistical
+baseline are strengths of the study. However, several methodological and
+interpretative aspects require further clarification. I suggest that the
+authors consider the following:
+
+The scientific novelty of the study should be explained more clearly. Data
+leakage and the limitations of image-level splitting have been discussed in
+previous neuroimaging studies. The authors should specify how the present
+investigation extends existing knowledge and identify its main
+methodological contribution.
+
+Although the dataset contains a large number of MRI slices, the number of
+independent participants is relatively limited, particularly in the primary
+cohort. They should also discuss how the sample size affects the
+reliability of the results and the ability of the models to generalise to
+previously unseen participants.
+
+The imbalance between the diagnostic categories also deserves further
+attention. The influence of the limited number of participants in the more
+advanced dementia categories on model training, classification performance
+and the interpretation of class-specific results should be discussed.
+Restricting the analysis to participants aged 60 years or older mitigates
+the impact of age-related differences, though it does not necessarily
+eliminate age as a confounding factor. I suggest providing additional
+evidence to show that age distributions are comparable across diagnostic
+categories. Statements concerning the removal of age-related confounding
+factors should be reconsidered.
+
+The comparability of the two training protocols also requires
+clarification. Differences in sampling procedures, validation strategies
+and the number of training images processed during each epoch may influence
+model performance independently of data leakage. The authors should explain
+how these differences were accounted for when comparing the results.
+
+A more detailed description of the hyperparameter selection procedure
+should also be provided. It must be clear that no information from the
+outer test folds was used, either directly or indirectly, during model
+optimisation. This is particularly important given that the manuscript
+focuses on the methodological consequences of data leakage.
+
+The statistical analysis should be explained in greater detail. While
+repeated cross-validation is appropriate for a relatively small dataset,
+the resulting estimates are not necessarily statistically independent. The
+authors should discuss the dependence between repeated evaluations and
+explain how the reported confidence intervals reflect uncertainty
+associated with model training and data partitioning.\\
+The comparison with logistic regression is an interesting aspect of the
+study. However, the absence of superior performance by the image-based
+models does not necessarily demonstrate that MRI images contain no
+additional predictive information. A model that combines image-derived
+features with demographic and volumetric variables could provide a more
+direct assessment of their incremental predictive value. I suggest either
+conducting this additional analysis or acknowledging its absence as a
+limitation.The absence of external validation limits the generalisability
+of the findings. Using an independent dataset for evaluation would
+strengthen the manuscript. If this is not possible, the conclusions should
+be restricted to the dataset and experimental conditions investigated.
+
+The clinical terminology should be checked throughout the manuscript.
+Classification based on Clinical Dementia Rating scores should be clearly
+distinguished from clinical diagnoses of Alzheimer's disease. Particular
+care is needed when discussing the identification of early-stage
+Alzheimer's disease and the potential clinical application of the proposed
+models.
+
+Reproducibility is especially important in a study addressing weaknesses
+in machine learning evaluation. The authors should make the pre-registered
+analysis plan, source code, data partitioning procedures, random seeds and
+relevant model configurations accessible to other researchers. This would
+considerably improve the transparency and scientific value of the study.
+
+The conclusions should be formulated more cautiously. The results provide
+useful evidence concerning the influence of data leakage and cohort
+composition on classification performance. However, the limitations
+associated with sample size, image pre-processing, model selection and the
+absence of external validation should be reflected more clearly in the
+final statements.
+
+Overall, the manuscript addresses a relevant methodological issue and has
+the potential to contribute to more reliable evaluation practices in
+medical imaging. However, further clarification of the experimental design,
+statistical analysis and interpretation of the results is necessary before
+the manuscript can be considered for publication.
+
+I recommend a major revision.
+\end{verbatimcomment}
+
+% ===========================================================================
+\section{Section 3-b: The authors’ point-by-point responses to the Reviewers}
+
+We thank the three reviewers. Their comments led to four analyses that we
+added to the manuscript, each labelled post hoc because the analysis plan
+was fixed before the main experiments:
+\begin{enumerate}[leftmargin=1.5em,itemsep=0.2em]
+\item a \emph{matched control}: the image-level split trained with the
+subject-grouped training recipe (50 runs; Section~3.5, Section~4.2,
+Table~7);
+\item a \emph{combined model}: the image score added to the age and volume
+baseline (Section~4.3, Table~8);
+\item \emph{age checks}: age by class, age alone as a classifier, age
+within each class, and an age-matched subsample (Table~1, Sections~3.3
+and~4.6);
+\item \emph{corrected repeated cross-validation intervals} for the
+comparison with the baseline and between architectures (Section~3.8,
+Appendix~A, Table~9).
+\end{enumerate}
+Tables 1--6 and all figures keep their original numbers, so the reviewers'
+references to Tables~5 and~6 remain valid. The code of the new analyses is
+in the project repository with the rest of the study.
+
+% ---------------------------------------------------------------------------
+\subsection{Reviewer \#1}
+
+\point{Comment 1.1: Comparability of the two protocols in Table 6}{%
+Section 4.2 that says the two protocols are compared "with everything else
+held fixed". [\ldots] How much of the gap in Table 6 can be attributed to
+the choice of outer train–test split? Could you add a controlled comparison
+for one of the CNNs and the ViT, keeping the slice-sampling rule, the
+number of optimizer updates, and the inner validation procedure as
+comparable as possible?}
+
+\begin{reply}
+We thank the reviewer for this precise observation. The reviewer is right:
+the two protocols differed in three respects besides the outer split (the
+slice-sampling rule, the number of updates per epoch and the inner
+validation set), and the phrase ``with everything else held fixed'' was not
+accurate. We ran the controlled comparison the reviewer proposed, for
+ResNet18 and ViT-B/16 in the primary (age~$\geq$60) cohort, over the same
+5$\times$5 folds (50 runs). The control keeps the image-level outer split,
+with exactly the same test slices as the original image-level runs, and
+uses the grouped recipe: 64 slices per training participant per epoch, the
+number of updates per epoch capped at that of the matching grouped run, and
+an inner validation set of 15\% of the training participants, whose slices
+are removed from training.
+
+With the recipe matched, the image-level split still inflated three-class
+balanced accuracy by $+0.500$ for ResNet18 and $+0.521$ for ViT-B/16,
+against $+0.559$ and $+0.550$ as originally implemented. The split itself
+therefore accounts for 90\% and 95\% of the gap in Table~6 for balanced
+accuracy, and for 99\% of the gap in AUC; the training recipe accounts for
+the remainder ($+0.058$ and $+0.029$). This estimate is conservative,
+because the validation participants of the control are removed from
+training, so 16\% of its test participants had no slices in training. We
+conclude that the inflation is a property of the split, not of the training
+recipe used in earlier work.
+\changes
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1em]
+\item Section~3.5 (p.~9): new paragraph ``Differences between the protocols,
+and a matched control'', describing the three differences and the control;
+the sentence before it and the caption of Figure~5 now state which settings
+the protocols share and which differ.
+\item Section~4.2 (pp.~13--14): ``with everything else held fixed'' is
+replaced, and a new paragraph and Table~7 report the matched control.
+\item Section~4.1 (p.~13): the compute cost of the control.
+\item Section~1 (Contributions) and Section~5 (Principal findings): the
+control and its result.
+\end{itemize}
+\end{reply}
+
+% ---------------------------------------------------------------------------
+\subsection{Reviewer \#2}
+
+\point{Comment 2.1: Abstract}{Abstract contains too many numerical results
+and unnecessary details. Authors should write only the most important
+findings.}
+\begin{reply}
+We agree. We rewrote the abstract (244 words). It now states the problem,
+the design and the main findings, with only the few numbers needed to
+convey them (the data size, the age threshold, the share of the inflation
+due to the split, and the AUC of the models and the baseline). The detailed
+results remain in Section~4.
+\changes Abstract (p.~1); the highlights were revised to match.
+\end{reply}
+
+\point{Comment 2.2: Scientific novelty}{Furthermore, it is not clear what
+is a scientific novelty of these results. Authors should clearly emphasized
+it.}
+\begin{reply}
+We thank the reviewer. Earlier work showed that slice-level splitting
+inflates the accuracy of 2D CNNs (Yagis et al., 2021) and found possible
+leakage in many published studies (Wen et al., 2020). Neither combined a
+leakage-controlled comparison with an age-restricted cohort and a
+non-imaging baseline fitted on the same folds, nor examined the very mild
+class at the participant level. Our study separates the three possible
+sources of a reported score (the split, age and the image content) in one
+pre-registered design, on the slice release that most recent OASIS studies
+use, for convolutional networks and a vision transformer, and with a
+control for the training recipe. The methodological contribution is this
+attribution design, which applies to any data set in which participants
+contribute repeated acquisitions or the classes differ in age.
+\changes Section~1: new paragraph stating the novelty and the
+methodological contribution (p.~2), revised contributions; abstract.
+\end{reply}
+
+\point{Comment 2.3: How Table 5 supports the conclusion about
+complementary information}{It is also not clear how Table 5 helps in
+concluding that MRI images do not contain complementary predictive
+information.}
+\begin{reply}
+The reviewer is right, and we thank them for this point. Table~5 shows that
+no image model did better than the age and volume baseline, but it cannot
+show whether the images carry information that the baseline does not. To
+test this directly, we added each image model's out-of-fold score to the
+baseline regression, fitted on the same folds, and compared the combined
+model with the baseline on the same participants (Table~8). In the primary
+cohort, adding the image score changed AUC by $-0.020$ to $+0.003$, with
+every interval including zero; the intervals rule out an AUC gain larger
+than about 0.02. The only exception was a small rise in Very Mild recall
+(from 0.29 to 0.32--0.35, with an interval excluding zero for one model).
+The manuscript also states the caveat of this stacked analysis (see our
+response to Comment~3.7). We replaced the earlier
+statement that the classifiers ``add nothing'' with the narrower
+conclusion that the 2D slices carried no detectable information beyond age
+and two global volumes, apart from a small gain in Very Mild recall, and
+that this holds for fixed, unregistered 2D slices, not for MRI in general.
+\changes Section~4.3: new paragraph and Table~8 (pp.~15--16); abstract,
+Discussion (p.~19) and Conclusion (p.~20).
+\end{reply}
+
+% ---------------------------------------------------------------------------
+\subsection{Reviewer \#3}
+
+\point{Comment 3.1: Novelty and methodological contribution}{The scientific
+novelty of the study should be explained more clearly. [\ldots] The
+authors should specify how the present investigation extends existing
+knowledge and identify its main methodological contribution.}
+\begin{reply}
+Please see our response to Comment~2.2. The new paragraph in the
+Introduction (p.~2) states how the study extends Yagis et al.\ (2021) and
+Wen et al.\ (2020) and names the main methodological contribution: an
+evaluation design that attributes a reported score to the split, to a
+confounder and to the images. The matched control (Comment~3.4) and the
+combined model (Comment~3.7) strengthen this attribution.
+\end{reply}
+
+\point{Comment 3.2: Sample size and generalisation to unseen participants}{%
+[\ldots] the number of independent participants is relatively limited,
+particularly in the primary cohort. They should also discuss how the sample
+size affects the reliability of the results and the ability of the models
+to generalise to previously unseen participants.}
+\begin{reply}
+We agree. The primary cohort has 166 participants (85 Non-Demented, 58 Very
+Mild, 21 Mild, 2 Moderate). We now discuss the consequences explicitly.
+Subject-grouped cross-validation estimates performance on new participants
+from the same site, scanner and protocol, not on other sites. The intervals
+are wide: a difference of 0.05 in AUC between two models cannot be resolved,
+so statements about which architecture is better, or about small effects,
+are not supported. The new corrected repeated cross-validation intervals
+(Comment~3.6) reflect the additional uncertainty due to training and to the
+partition of this small sample.
+\changes Discussion, Limitations (p.~19); Section~3.8 (p.~12); Appendix~A;
+Conclusion (p.~20).
+\end{reply}
+
+\point{Comment 3.3: Class imbalance and age as a confounder}{The imbalance
+between the diagnostic categories also deserves further attention. [\ldots]
+I suggest providing additional evidence to show that age distributions are
+comparable across diagnostic categories. Statements concerning the removal
+of age-related confounding factors should be reconsidered.}
+\begin{reply}
+We thank the reviewer for both points.
+
+\emph{Class imbalance.} Class weights balance the loss but cannot add
+information about the rare classes. The Mild class rests on 21 people; its
+recall was low (0.07 to 0.30) and varied between repeats (SD up to 0.16),
+and the two Moderate participants were too few to train on, so they are
+reported as individual cases. We now discuss this in the Limitations.
+
+\emph{Age.} We added the evidence the reviewer asked for. In the age~$\geq$60
+cohort the classes have similar ages: mean 76.4 (SD 8.9) years for
+Non-Demented, 76.0 (7.0) for Very Mild and 78.4 (7.9) for Mild
+(Kruskal--Wallis $p = 0.60$; Cohen's $d$ against Non-Demented $-0.05$ and
+$+0.23$), and age alone separates CDR~0 from CDR~$\geq$0.5 no better than
+chance (AUC 0.51, 95\% interval 0.43--0.61, against 0.84 in the full
+cohort). We agree that this does not eliminate age as a confounder, and we
+checked two further things. Within each class, the scores of two of the four
+models still rose slightly with age (Spearman $\rho \approx 0.22$--$0.25$).
+On a 1:1 age-matched subsample (68 pairs, mean age 76.1 in both groups) the
+image models reached AUC 0.63--0.64 and the baseline 0.70, the same pattern
+as in the whole cohort. We replaced every statement that the age
+restriction ``removes'' the age shortcut with the statement that it removes
+the age difference between the classes, and we note the residual
+within-class association.
+\changes Table~1 (age by class) and Section~3.3 (p.~7); Section~4.6
+(p.~17); Sections~1, 3.1 and~5; Limitations (p.~19).
+\end{reply}
+
+\point{Comment 3.4: Comparability of the two training protocols}{%
+Differences in sampling procedures, validation strategies and the number of
+training images processed during each epoch may influence model performance
+independently of data leakage. The authors should explain how these
+differences were accounted for when comparing the results.}
+\begin{reply}
+This is the point raised by Reviewer~\#1, and we addressed it with the
+controlled comparison described in our response to Comment~1.1. With the
+sampling rule, the number of updates and the inner validation matched, the
+image-level split alone still accounted for 90--95\% of the difference in
+balanced accuracy and 99\% of the difference in AUC (Table~7).
+\changes Section~3.5 (p.~9), Section~4.2 and Table~7 (pp.~13--14).
+\end{reply}
+
+\point{Comment 3.5: Hyperparameter selection}{A more detailed description of
+the hyperparameter selection procedure should also be provided. It must be
+clear that no information from the outer test folds was used, either
+directly or indirectly, during model optimisation.}
+\begin{reply}
+We expanded the description. Only the learning rate was tuned, from three
+values, on the first repeat of the subject-grouped protocol: for each model
+and cohort, five runs were trained on the training participants of each
+outer fold, and the value with the highest mean macro-F1 on the inner
+validation participants was kept; the outer test predictions of these runs
+were not used. Every other setting was fixed in the analysis plan before
+any run. Early stopping also uses the inner validation set, and the
+image-level runs reuse the learning rates chosen on grouped folds, so no
+setting was chosen on an outer test fold. In the spirit of the reviewer's
+question, we also report one indirect route: because every participant is
+a test participant in each repeat, the participants whose validation
+scores chose the learning rate in the first repeat are test participants in
+other repeats. This route carries one choice among three values per model
+and cohort. The grid results and the chosen values are in the repository.
+\changes Section~3.6 (p.~10).
+\end{reply}
+
+\point{Comment 3.6: Dependence between repeated evaluations}{[\ldots] the
+resulting estimates are not necessarily statistically independent. The
+authors should discuss the dependence between repeated evaluations and
+explain how the reported confidence intervals reflect uncertainty
+associated with model training and data partitioning.}
+\begin{reply}
+We agree and thank the reviewer. We now explain that the bootstrap
+intervals hold the trained models fixed: they describe how the reported
+mean would vary with the sample of participants, not with retraining or a
+new partition. The five repeats reuse the same participants and are not
+independent; their SD shows the variability due to training and
+partitioning but is not a standard error. As a sensitivity analysis we
+added the corrected repeated cross-validation $t$ interval (Nadeau \&
+Bengio, 2003; Bouckaert \& Frank, 2004), which inflates the variance of the
+per-fold differences to account for the overlap between training sets.
+These intervals are about twice as wide. The pre-registered hypothesis H2
+(no image model exceeds the baseline) holds under both kinds of interval.
+However, the bootstrap had shown three of four models significantly below
+the baseline, and under the corrected interval none of these differences
+excludes zero; we therefore now write that the images did not do better
+than the baseline, not that they did worse. No pairwise difference between
+architectures excludes zero under the corrected interval in either cohort.
+\changes Section~3.8 (p.~12); Section~4.3 (p.~15); Section~4.5 (p.~16);
+new Appendix~A and Table~9 (p.~21).
+\end{reply}
+
+\point{Comment 3.7: Combined image and demographic model}{A model that
+combines image-derived features with demographic and volumetric variables
+could provide a more direct assessment of their incremental predictive
+value. I suggest either conducting this additional analysis or
+acknowledging its absence as a limitation.}
+\begin{reply}
+We thank the reviewer for this suggestion and conducted the analysis;
+please see our response to Comment~2.3. Adding the image score to age,
+nWBV and eTIV did not improve the baseline in either cohort (AUC change
+$-0.020$ to $+0.003$ in the primary cohort), apart from a small gain in
+Very Mild recall. We also state the caveat of this stacked analysis: the
+image scores of the participants used to fit the combined model come from
+networks whose training set included the outer test fold, although the test
+participants' own scores never do.
+\changes Section~4.3 and Table~8 (pp.~15--16); Discussion (p.~19);
+Limitations (p.~19).
+\end{reply}
+
+\point{Comment 3.8: External validation}{The absence of external validation
+limits the generalisability of the findings. Using an independent dataset
+for evaluation would strengthen the manuscript. If this is not possible,
+the conclusions should be restricted to the dataset and experimental
+conditions investigated.}
+\begin{reply}
+We agree that external validation would strengthen the work. It was not
+possible within this revision: the study evaluates a specific public slice
+release, and other cohorts require separate data-access agreements and a
+different preprocessing pipeline from full volumes, which would be a new
+study. Following the reviewer's alternative, we restricted the conclusions
+explicitly to the OASIS-1 slice release and the experimental conditions
+studied, and we name external validation as future work.
+\changes Abstract (final sentence); Discussion, Limitations (p.~19);
+Conclusion (p.~20).
+\end{reply}
+
+\point{Comment 3.9: Clinical terminology}{Classification based on Clinical
+Dementia Rating scores should be clearly distinguished from clinical
+diagnoses of Alzheimer's disease. Particular care is needed when discussing
+the identification of early-stage Alzheimer's disease and the potential
+clinical application of the proposed models.}
+\begin{reply}
+We agree. A new paragraph states that the class labels are global CDR
+scores, which grade the severity of dementia and are not a diagnosis of its
+cause; that in OASIS-1 the participants with CDR above 0 had a clinical
+diagnosis of very mild to moderate Alzheimer's disease without biomarker
+confirmation; that the task is therefore the staging of dementia severity
+by CDR; that CDR~0.5 is called Very Mild dementia, not mild cognitive
+impairment; and that no model in the study is intended or validated for
+clinical use. We kept the title because ``Alzheimer's disease
+classification'' is the term used by the studies whose evaluation the
+paper examines, and the text now makes the distinction explicit.
+\changes Section~3.2 (p.~6); Introduction and Conclusion wording.
+\end{reply}
+
+\point{Comment 3.10: Reproducibility}{The authors should make the
+pre-registered analysis plan, source code, data partitioning procedures,
+random seeds and relevant model configurations accessible to other
+researchers.}
+\begin{reply}
+We agree. The project repository is now public:
+\begin{center}\url{https://github.com/atang-ncat/elikem-doctoral-work}\end{center}
+It contains the analysis plan and hypotheses as fixed before the main
+runs (git tag \texttt{prereg-paper1}); the image inventory and the fold
+assignments with their checksums; the random seed and the rule from which
+each run's seeds are derived; the configuration, code commit and
+outputs of every run; the learning-rate grid and the chosen values; and the
+scripts that produce every table and figure, including the analyses added
+in this revision.
+\changes Data availability (p.~20).
+\end{reply}
+
+\point{Comment 3.11: Cautious conclusions}{The conclusions should be
+formulated more cautiously. [\ldots] the limitations associated with sample
+size, image pre-processing, model selection and the absence of external
+validation should be reflected more clearly in the final statements.}
+\begin{reply}
+We agree. The Conclusion now states that the results hold for one
+single-site data set of 166 participants aged 60 or over, with few Mild
+cases, preprocessed slices rather than volumes, hyperparameters chosen on a
+small grid and no external test set, and that they should be read within
+these limits. Statements were narrowed throughout: the images ``did not do
+better'' than the baseline (rather than ``did worse''), the slices carried
+``no detectable information beyond age and two global volumes'' (rather
+than ``add nothing''), and the age restriction ``removes the age difference
+between the classes'' (rather than ``removes the age shortcut'').
+\changes Conclusion (p.~20); abstract; Discussion (pp.~18--19).
+\end{reply}
+
+\vspace{1em}
+On behalf of all authors,\\
+Andrews Tang\\
+Department of Computational Data Science and Engineering, North Carolina
+A\&T State University, Greensboro, NC, USA\\
+atang@aggies.ncat.edu
+
+\end{document}
