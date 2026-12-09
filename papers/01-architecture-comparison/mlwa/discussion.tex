@@ -1,9 +1,12 @@
 \paragraph{Principal findings.} On the OASIS-1 slice release, we found that
 four architectures from two families reached perfect participant-level
 staging when images were split at random, and that all four fell to near the
-level of the largest class when participants were kept apart. In the cohort without
-young controls, none of them matched a logistic regression on age and two
-global volumes from the public OASIS-1 table, and all of them missed most
+level of the largest class when participants were kept apart. \rev{A
+control with the grouped training recipe showed that the split itself, not
+the recipe, produced at least 90\% of this difference.} In the cohort without
+young controls, none of them \rev{exceeded} a logistic regression on age and two
+global volumes from the public OASIS-1 table, \rev{adding their scores to
+that regression did not improve it,} and all of them missed most
 Very Mild participants. The three pre-registered hypotheses held.
 
 \paragraph{What the near-perfect numbers measure.} Under random image
@@ -25,8 +28,11 @@ It can only be prevented by how the data are split.
 models reached AUC 0.85--0.88, which looks respectable, but age alone
 reaches 0.84 on the same folds and age with two volumes 0.89. The models
 classified almost every Non-Demented participant under 60 correctly and far
-fewer of those over 60. Restricting the cohort to participants aged 60 or over removes this
-shortcut, and with it most of the apparent performance. The age~$\geq$60
+fewer of those over 60. Restricting the cohort to participants aged 60 or over removes \rev{the
+age difference between the classes}, and with it most of the apparent performance. \rev{It
+does not remove age from the images: within each class, the scores of two
+of the four models still rose slightly with age. On participants matched
+for age, the images still did not reach the baseline.} The age~$\geq$60
 cohort is the clinically relevant one, because it is where Very Mild cases
 must be told apart from normal ageing. We recommend that results on OASIS-1,
 and on other data sets in which control and patient groups differ in age,
@@ -46,7 +52,8 @@ networks and the vision transformer therefore performed alike on these
 slices. ViT-B/16 was ahead of DenseNet121 and ResNet18 only in the full
 cohort, where age carries most of the signal, so its advantage there may
 reflect a better use of age-related appearance rather than of disease
-information; we did not test this. In practice, the cheapest model did as
+information; we did not test this. \rev{That advantage also disappeared
+under the corrected repeated cross-validation interval.} In practice, the cheapest model did as
 well as the most expensive one: a median subject-grouped run took 0.9
 minutes for ResNet18 and 8.3 minutes for ViT-B/16.
 
@@ -54,14 +61,28 @@ minutes for ResNet18 and 8.3 minutes for ViT-B/16.
 than the baseline's 0.29, the one place where the images helped. The
 gain came from calling more participants Very Mild, so Non-Demented
 participants were also called Very Mild more often, and Mild cases were
-largely missed. Probabilities were poorly calibrated. A 2D model on
+largely missed. \rev{Adding the image score to the baseline raised Very
+Mild recall slightly, from 0.29 to between 0.32 and 0.35, which is the
+only sign in our data that the slices carry information the two volumes
+do not.} Probabilities were poorly calibrated. A 2D model on
 fixed slice indices, which do not target the medial temporal lobe, may
 simply not see the brain regions where early tissue loss is most visible. This
 paper does not test that.
 
 \paragraph{Limitations.} This is a single-site, single-visit data set with
 no external test set; the results describe what the OASIS-1 slices support,
-not what MRI can do in general. The released files omit 19 OASIS-1
+not what MRI can do in general. \rev{Subject-grouped cross-validation
+estimates performance on new participants from the same site, scanner and
+protocol; it says nothing about other sites, and the same holds for the
+failures reported here. Class weights balance the loss but cannot add
+information about the rare classes: the Mild class rests on 21 people, and
+its recall was low (0.07 to 0.30) and varied between repeats (SD up to
+0.16); the two Moderate participants were too few to train on. The comparisons added in
+revision have their own limits: the matched control covers two
+architectures in one cohort, and the combined model uses image scores from
+networks trained with the outer test fold. Statements about which model is
+better, or about small effects, are therefore not supported by these
+data.} The released files omit 19 OASIS-1
 participants with CDR 0.5 or 1, which reduces the number of early cases.
 The models use the released JPEG slices at fixed indices, with the scalp
 and other non-brain tissue present. We did not test skull-stripped or

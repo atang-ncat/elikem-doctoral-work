@@ -1,5 +1,5 @@
-• Random image splits of OASIS-1 slices give four networks near-perfect scores
-• Subject-grouped cross-validation and an age 60+ cohort remove both shortcuts
-• No network beat age, brain volume and head size on the same folds
-• Very Mild dementia recall stayed below 0.5 for every architecture
-• Analysis plan and hypotheses were fixed before any main training run
+• Random image splits give four networks perfect scores on OASIS-1 MRI slices
+• A matched training recipe shows the split causes most of the inflation
+• In participants aged 60 or over, the classes do not differ in age
+• No network beat age and two brain volumes, or added to them
+• Every architecture missed most cases of very mild dementia

@@ -80,38 +80,37 @@ Comparison of Four Architectures}
 \cortext[1]{Corresponding author}
 
 \begin{abstract}
-Deep networks trained on the public OASIS-1 MRI slice release are often
-reported to stage dementia with 95--100\% accuracy, including Very Mild
-dementia (CDR~0.5), where detection matters most. Two features of these
-files could produce such numbers without any disease signal: random image
-splits place near-identical slices of one person in training and test, and
-almost every young participant is filed as
-Non-Demented. We separate these effects from what the images
-contribute. ResNet18, DenseNet121, EfficientNet-B0 and ViT-B/16 are trained on
-86,437 axial slices from 347 participants under an image-level random
-split, as in earlier work, and under subject-grouped 5$\times$5 repeated
-cross-validation, in the full cohort and in participants aged 60 or over
-(400 training runs). Predictions are scored per participant and compared,
-on the same folds, with a logistic regression on age, normalised
-whole-brain volume and intracranial volume. The analysis plan and
-hypotheses were fixed in advance. Under the image-level split,
-every model reaches 96--99\% image accuracy and perfect participant-level
-balanced accuracy. Under subject-grouped splits in the age~$\geq$60 cohort,
-image accuracy falls to 49--52\%, AUC to 0.65--0.66, and no architecture
-reaches the baseline (AUC 0.72; paired difference $-0.06$ to $-0.08$,
-interval below zero for three of four models). Very Mild recall is
-0.38--0.42 for every model, above the baseline's 0.29 but at the cost of
-the other classes. Near-perfect accuracy on these files reflects the
-split, not the networks; once leakage and age are removed, 2D slice
-classifiers add nothing to age and two global volumes.
+\rev{Deep networks trained on the public OASIS-1 MRI slice release are often
+reported to stage dementia with near-perfect accuracy, including very mild
+dementia (Clinical Dementia Rating 0.5). Two properties of these files
+could produce such results without any disease signal: random image splits
+place near-identical slices of one person in training and test, and almost
+every young participant is labelled Non-Demented. In a pre-registered
+study, we separated these effects. Four architectures (ResNet18,
+DenseNet121, EfficientNet-B0 and ViT-B/16) were trained on 86,437 slices
+from 347 participants under an image-level split, as in earlier work, and
+under subject-grouped repeated cross-validation, in the full cohort and in
+participants aged 60 or over, whose classes do not differ in age. Each
+model was compared, on the same folds, with a logistic regression on age
+and two global brain volumes. Under the image-level split every model
+reached perfect participant-level accuracy, and a control with a matched
+training recipe showed that the split itself caused at least 90\% of this
+inflation. Under subject-grouped splits in the older cohort, no
+architecture exceeded the baseline (AUC 0.65 against 0.72), adding the
+image scores to the baseline did not improve it, and the architectures did
+not differ. Every model missed most cases of very mild dementia. On these
+files, near-perfect accuracy reflects the split rather than the network,
+and 2D slice classifiers added no detectable information beyond age and
+two global volumes. These conclusions are limited to a single-site data
+set without external validation.}
 \end{abstract}
 
 \begin{highlights}
-\item Random image splits of OASIS-1 slices give four networks near-perfect scores
-\item Subject-grouped cross-validation and an age 60+ cohort remove both shortcuts
-\item No network beat age, brain volume and head size on the same folds
-\item Very Mild dementia recall stayed below 0.5 for every architecture
-\item Analysis plan and hypotheses were fixed before any main training run
+\item \rev{Random image splits give four networks perfect scores on OASIS-1 MRI slices}
+\item \rev{A matched training recipe shows the split causes most of the inflation}
+\item \rev{In participants aged 60 or over, the classes do not differ in age}
+\item \rev{No network beat age and two brain volumes, or added to them}
+\item \rev{Every architecture missed most cases of very mild dementia}
 \end{highlights}
 
 \begin{keywords}
@@ -191,7 +190,7 @@ alone separates most classes; and the per-class performance on Very Mild
 dementia is rarely reported at the participant level. We therefore ask
 three questions, each fixed in advance as a directional hypothesis: how
 much of the reported accuracy disappears when the split is made at the
-participant level; whether, once the age shortcut is removed, the images
+participant level; whether, once \rev{the classes no longer differ in age}, the images
 add anything to age and two global brain volumes; and how well Very Mild
 dementia can be recognised once both shortcuts are controlled.
 
@@ -199,6 +198,22 @@ To address these limitations, we run a pre-registered evaluation in which
 the split, the cohort and the comparison with a non-imaging baseline are
 the experimental factors, and the architectures are held to identical data,
 preprocessing and training budgets.
+
+\rev{This design extends earlier work on leakage in neuroimaging.
+\citet{yagis2021leakage} showed that slice-level splitting inflates the
+accuracy of 2D convolutional networks, and \citet{wen2020reproducible}
+found possible leakage in many published studies of Alzheimer's disease
+classification. Neither combined a leakage-controlled comparison with an
+age-restricted cohort and a non-imaging baseline fitted on the same folds,
+and neither examined the very mild class at the participant level. Here,
+the split, age and the image content are separated in a single design, on
+the slice release that most recent OASIS studies use, for convolutional
+networks and a vision transformer, with a control for the training recipe
+and an analysis plan fixed in advance. The methodological contribution is
+this attribution of a reported score to the split, to a confounder and to
+the images. The same design applies to other data sets in which
+participants contribute repeated acquisitions or in which the classes
+differ in age.}
 
 The key contributions of this work are:
 \begin{itemize}
@@ -213,7 +228,8 @@ The key contributions of this work are:
   brain volumes, by comparing every model on the same participants and folds
   with a logistic regression on age, normalised whole-brain volume (nWBV) and
   estimated total intracranial volume (eTIV), in an age~$\geq$60 cohort in
-  which the age shortcut is removed.
+  which \rev{the classes do not differ in age, and by adding each model's
+  score to that regression.}
   \item Third, we characterise the early-stage ceiling: Very Mild recall,
   its confusion with Non-Demented, and its calibration, once both leakage
   and age are controlled. The analysis plan, outcomes and three directional
@@ -324,7 +340,7 @@ This work & OASIS-1 slice release & ResNet18, DenseNet121, EfficientNet-B0, ViT-
 
 Despite this body of work, the specific question of how much of the
 reported OASIS slice performance survives both a participant-level split
-\emph{and} the removal of the age shortcut, per architecture, per class
+\emph{and} \rev{a cohort in which the classes do not differ in age}, per architecture, per class
 and against a demographic baseline on the same folds, has not been
 answered, and motivates the evaluation in Section~\ref{sec:methods}.
 
@@ -1039,12 +1055,17 @@ By training four architectures under an image-level and a subject-grouped
 protocol, in the full cohort and in participants aged 60 or over, and
 comparing each with a demographic baseline on the same folds, we found that
 the image-level split alone produces perfect participant-level scores for
-every model, and that once participants are kept apart and age is
-controlled, no model matches a logistic regression on age, nWBV and eTIV.
-Very Mild dementia remains undetected in more than half of cases. These
+every model, \rev{and that the split itself, not the training recipe,
+causes most of this inflation. Once participants are kept apart and the
+classes do not differ in age, no model exceeds a logistic regression on
+age, nWBV and eTIV, and adding the image scores to that regression does not
+improve it.} Very Mild dementia remains undetected in more than half of cases. These
 results do not show that structural MRI carries no early-stage signal; they
 show that 2D classifiers on fixed, unregistered slice indices do not
-extract it from these files. Future work will test skull-stripped,
+extract it from these files. \rev{They hold for one single-site data set of
+166 participants aged 60 or over, with few Mild cases, preprocessed slices
+rather than volumes, hyperparameters chosen on a small grid and no external
+test set, and they should be read within these limits.} Future work will test skull-stripped,
 registered volumes with anatomy-targeted slice selection and 3D models, and
 external validation on independently acquired cohorts. Until then, studies
 on these files should split by participant, report an age-restricted
@@ -1067,7 +1088,14 @@ OASIS-1 is available from \url{https://www.oasis-brains.org}. Code, fold
 assignments, per-run outputs and the time-stamped analysis plan (git tag
 \texttt{prereg-paper1}) are available in
 the project repository,
-\url{https://github.com/atang-ncat/elikem-doctoral-work}.
+\url{https://github.com/atang-ncat/elikem-doctoral-work}. \rev{The
+repository contains the analysis plan and hypotheses as fixed before the
+main runs; the image inventory and the fold assignments with their
+checksums; the random seed (20261102) and the rule from which each run's
+seeds are derived; the full configuration, code commit and outputs of every
+run; the learning-rate grid and the chosen values; and the scripts that
+produce every table and figure, including the analyses added in
+revision.}
 
 
 \section*{Acknowledgments}
