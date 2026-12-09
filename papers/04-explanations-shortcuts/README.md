@@ -1,0 +1,18 @@
+# Paper 4: explanations and known shortcuts
+
+Can explanation methods tell a valid dementia-MRI classifier from one whose
+performance comes from a known shortcut (participant leakage, age)? Paper 1's
+leaked, grouped and matched-control models, and its two cohorts, supply the
+ground truth.
+
+- `lit_check.md`: literature check and gap statement (2026-12-09).
+- `feasibility.md`: retraining budget, volumes and masks.
+- `analysis_plan.md`: draft plan; fixed by the tag `prereg-paper4` before
+  any main run. No OSF registration.
+
+Code: `src/paper4_*.py` (Paper 1 to 3 code is not modified). Reports:
+`reports/paper4/`. Manuscript (later): LaTeX with Paper 1's `arxiv.sty`,
+built with tectonic.
+
+Runs: one job at a time, detached (`nohup setsid nice -n 19 ionice -c3`),
+`OMP_NUM_THREADS=2`; nothing runs without asking first.
