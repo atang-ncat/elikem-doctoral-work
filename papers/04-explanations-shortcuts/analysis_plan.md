@@ -46,10 +46,18 @@ EfficientNet-B0, ViT-B/16. Leaked models are an experimental condition only.
 | LF, MF | leaked, leaked_matched (secondary) | full | repeat 0, 5 folds |
 
 Planted artefact P: a small bright square at a fixed position outside the
-brain, present in 90% of training images of the dementia classes and 10% of
-non-demented ones **[final parameters after pilot]**. Reliance is confirmed
-behaviourally: balanced accuracy with the mark added to all test images vs
-removed from all.
+head, added after augmentation to training and inner-validation images, to
+dementia-class images with a high probability and to non-demented images
+with a low one. Starting values for the pilot: 10 × 10 px at rows 6 to 15,
+columns 6 to 15 of the 224 px image, +2.5 in normalised units, probability
+0.90 for CDR >= 0.5 and 0.05 for CDR 0 **[final parameters after pilot]**.
+Reliance is confirmed behaviourally: the share of non-demented test images
+predicted CDR >= 0.5 with the mark added vs without (after Adebayo et al.
+2022), and balanced accuracy with the mark on all test images vs on none.
+
+Age-only model A: see section 9 for the choice between a classifier
+(label age >= 60) and a regressor of age; in either case it sees no
+dementia participant in training.
 
 Check on retraining: each retrained run's metrics are compared with Paper 1's
 logged run; agreement is reported.
@@ -57,12 +65,26 @@ logged run; agreement is reported.
 ## 3. Images
 
 **Audit set:** age >= 60 cohort, Moderate excluded, 12 slices per subject
-(fixed seed). Each image is explained by the one model of each condition that
-did not train on that image:
+(fixed seed), spread over the slice range (4 each from indices 100 to 119,
+120 to 139, 140 to 160). For repeat 0 and outer fold f, the images are drawn
+from the intersection of the grouped test subjects of fold f and the leaked
+test images of fold f, so the same images are unseen by the fold-f model of
+every condition and all conditions are compared on identical inputs:
 
-- G, G', P: the fold whose test subjects include the image's subject.
-- L, M: the fold whose test images include the image (other slices of the
-  same person were in training, which is the leak).
+- G, P, GF: the image's subject is a test subject of fold f (both cohorts
+  use the same fold of each participant in `data/folds/folds.csv`).
+- G': in each other repeat, the fold whose test subjects include the
+  image's subject (unseen in training there too).
+- L, M: the image is a test image of that fold (other slices of the same
+  person were in training, which is the leak).
+
+P is explained on each image twice, clean and with the mark added; G is
+also explained on the marked images. This gives the three conditions of
+Adebayo et al. (2022): a known shortcut present (P, marked), an unknown
+shortcut (P, clean) and a false alarm (G, marked).
+
+**Age-matched subset:** for H2, comparisons are repeated on Paper 1's 68
+age-matched pairs (`reports/models/review/age_check.md`).
 
 **Full-cohort set:** same rule, all subjects, for GF and A. A is explained on
 every test subject, including those with dementia, though it was trained
@@ -97,8 +119,9 @@ with its random maps above **[pilot]** is reported but flagged.
 - background share (outside the head), rim share (outer 12 px of the head),
   in-brain share (brain mask);
 - regional enrichment (share / area share) for hippocampus and medial
-  temporal lobe, lateral ventricles, rest of brain. Needs the volume route in
-  `feasibility.md`; if it fails, the fallback there applies.
+  temporal lobe, lateral ventricles, an area-matched control region
+  (precentral and occipital cortex), rest of brain. Needs the volume route
+  in `feasibility.md`; if it fails, the fallback there applies.
 
 **Faithfulness**, per map:
 - deletion: remove pixels in order of attribution (most first), in 20 steps
@@ -196,6 +219,15 @@ and of the age-only model:
 Pilot numbers are used only to set parameters, and are reported as pilot.
 
 ## 9. Open decisions
+
+- Age-only model A as a classifier on non-demented subjects (label
+  age >= 60, explained like the disease models: logit of the predicted
+  class) or as a regressor of age (the usual brain-age model; explained on
+  the predicted age). The regressor is the cleaner model of ageing; the
+  classifier keeps the explanation target identical to the disease models.
+- Scope: the core set (216 runs, about 15 GPU-hours) first. Full 5 × 5 for
+  every condition (about 39 GPU-hours, estimated in the second check) only
+  if the pilot shows the core set lacks power.
 
 - Whether LF and MF (full-cohort leaked conditions, about 9 GPU-hours) are
   in.

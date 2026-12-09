@@ -1,5 +1,11 @@
 # Paper 4 feasibility (2026-12-09)
 
+## Run rule
+
+One job at a time, detached, as in Papers 1 and 3. GPU-hours below are
+therefore wall-clock hours; the 4 GPUs are not used in parallel (the
+machine has crashed under full load).
+
 ## Retraining with weights saved
 
 Paper 1's 400 main runs kept logits, not weights; only the 8 pilot models in
@@ -62,10 +68,26 @@ Proposed route, to be checked step by step:
    one JPEG (orientation, slice 100 to 160, the 496 × 248 resampling) and
    confirm by correlation that it is the same image. If this fails, stop
    and rethink before any region analysis.
-3. Bring region labels into raw space: a hippocampus/ventricle atlas
-   (Harvard-Oxford or similar) in template space, mapped to each raw scan
-   by inverting the OASIS registration or by registering again, then sliced
-   and cropped exactly as `src/preprocess.py` does.
+3. Bring region labels into raw space. Proposed route (from the second
+   literature check; every detail to be verified on the downloaded files):
+   - each session ships `PROCESSED/MPRAGE/T88_111/` with the brain-masked
+     atlas image (`*_t88_masked_gfc`), the per-scan affine transforms to the
+     711-2B template (`t4_files/*_to_711-2B_t4`, text files), and tissue
+     segmentation (`FSL_SEG/*_fseg`: CSF, grey and white matter);
+   - map Harvard-Oxford regions from MNI152 to the 711-2B template once;
+     intersect with each subject's segmentation (CSF for the ventricles,
+     grey matter for hippocampus, amygdala and parahippocampal gyrus);
+   - carry the masks into each raw `mpr-n` scan with the inverse of its
+     `.t4` transform, take axial slices 100 to 160, resample to 496 × 248
+     and apply the crop and padding stored in
+     `data/processed/cache_224/index.csv` (nearest neighbour for masks);
+   - also carry the brain mask, which gives a true in-brain vs scalp and
+     skull split, and a control region of similar area unlikely to matter
+     for early dementia (for example precentral and occipital cortex).
+   Correspondence gate (step 2): correlation between the resliced raw slice
+   and the released JPEG inside the head; the threshold (the second check
+   proposed r > 0.98) is set on the first subjects, and failing scans are
+   logged and inspected. No diagnosis labels are read in this step.
 4. QC: overlay a random sample of masks on slices; a reader checks them.
 
 Fallback if step 2 or 3 fails: restrict regional analysis to what the slice

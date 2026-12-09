@@ -10,6 +10,11 @@ ground truth.
 - `analysis_plan.md`: draft plan; fixed by the tag `prereg-paper4` before
   any main run. No OSF registration.
 
+A second, parallel check from the same starting prompt was merged on
+2026-12-09 (Rumala hold-out detail, OASIS `.t4` mask route, shared image
+set, artefact starting values, Adebayo test conditions, control region).
+Its unverified statements are listed in `lit_check.md`.
+
 Code: `src/paper4_*.py` (Paper 1 to 3 code is not modified). Reports:
 `reports/paper4/`. Manuscript (later): LaTeX with Paper 1's `arxiv.sty`,
 built with tectonic.
