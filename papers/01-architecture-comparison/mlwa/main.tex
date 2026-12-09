@@ -8,6 +8,8 @@
 \raggedbottom
 \setlength{\emergencystretch}{1.5em}
 \DeclareRobustCommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Text revised in response to review (first revision) is printed in blue.
+\newcommand{\rev}[1]{{\color{blue}#1}}
 
 % Diagram colours (same palette as the data figures)
 \definecolor{ink2}{HTML}{52514E}
@@ -203,8 +205,10 @@ The key contributions of this work are:
   \item First, we measure the leakage effect on purpose. Every architecture is
   trained under both an image-level split, which reproduces the protocol of
   earlier work on these files, and subject-grouped 5$\times$5 repeated
-  cross-validation, with everything else identical, and the difference is
-  reported per class at the participant level.
+  cross-validation, \rev{with the same data, preprocessing and models}, and the difference is
+  reported per class at the participant level. \rev{A control run with the
+  grouped training recipe on the image-level split shows how much of the
+  difference is due to the split itself.}
   \item Second, we test whether the images add anything to age and two global
   brain volumes, by comparing every model on the same participants and folds
   with a logistic regression on age, normalised whole-brain volume (nWBV) and
@@ -425,7 +429,7 @@ the participant rather than of the disease.
 \hat{y}^{\mathrm{age}}_i = \mathrm{ND} \quad \text{if } \mathrm{age}_i < 60
 \]
 is correct for 181 of 347 participants (52\%) without any image. We remove
-this shortcut by also training and testing every model in the
+\rev{the age difference between the classes, and with it this rule,} by also training and testing every model in the
 age~$\geq$60 cohort $\{i : \mathrm{age}_i \geq 60\}$, which is the primary
 cohort.
 
@@ -457,7 +461,7 @@ every grouped model.
 \end{description}
 The question we ask is therefore not which architecture classifies best,
 but how much of $\bar{M}$ is explained by the split and by $a_i$, and what
-remains for Very Mild dementia once both are removed.
+remains for Very Mild dementia once both are \rev{controlled}.
 
 \subsection{Dataset Preparation}
 \label{sec:data}
@@ -486,24 +490,36 @@ same table; MMSE was not used because it enters the CDR rating. Table
 too few to learn from: they are excluded from training and from three-class
 scoring, kept in the binary task, and reported as individual cases.
 
+\rev{The class labels are global CDR scores, which grade the severity of
+dementia; they are not themselves a diagnosis of its cause. In OASIS-1, the
+participants with a CDR above 0 had a clinical diagnosis of very mild to
+moderate Alzheimer's disease \citep{marcus2007oasis}, without biomarker
+confirmation. The task studied here is therefore the staging of dementia
+severity by CDR. We call CDR~0.5 Very Mild dementia, as the release does,
+and not mild cognitive impairment, which is defined by different criteria
+\citep{petersen2004mci}. No model in this study is intended or validated
+for clinical use.}
+
 \begin{table*}[!t]
 \centering
 \caption{Participants and images by class in the OASIS-1 slice release. The
-age~$\geq$60 cohort is the pre-registered primary cohort.}
+age~$\geq$60 cohort is the pre-registered primary cohort. \rev{In it, the
+classes do not differ in age (Kruskal--Wallis test over Non-Demented, Very
+Mild and Mild, $p = 0.60$).}}
 \label{tab:cohort}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrrcr}
+\begin{tabular}{lrrrcrr}
 \toprule
- & \multicolumn{3}{c}{Full cohort} & & Age $\geq$ 60 \\
-\cmidrule{2-4}\cmidrule{6-6}
-\emph{Class (CDR)} & \emph{Participants} & \emph{Images} & \emph{Age, median (range)} & & \emph{Participants} \\
+ & \multicolumn{3}{c}{Full cohort} & & \multicolumn{2}{c}{Age $\geq$ 60} \\
+\cmidrule{2-4}\cmidrule{6-7}
+\emph{Class (CDR)} & \emph{Participants} & \emph{Images} & \emph{Age, median (range)} & & \emph{Participants} & \rev{\emph{Age, mean $\pm$ SD}} \\
 \midrule
-Non-Demented (0 or not rated) & 266 & 67,222 & 43.5 (18--94) & & 85 \\
-Very Mild (0.5) & 58 & 13,725 & 77 (62--90) & & 58 \\
-Mild (1) & 21 & 5,002 & 78 (65--96) & & 21 \\
-Moderate (2) & 2 & 488 & 78, 86 & & 2 \\
+Non-Demented (0 or not rated) & 266 & 67,222 & 43.5 (18--94) & & 85 & \rev{76.4 $\pm$ 8.9} \\
+Very Mild (0.5) & 58 & 13,725 & 77 (62--90) & & 58 & \rev{76.0 $\pm$ 7.0} \\
+Mild (1) & 21 & 5,002 & 78 (65--96) & & 21 & \rev{78.4 $\pm$ 7.9} \\
+Moderate (2) & 2 & 488 & 78, 86 & & 2 & \rev{82.0 $\pm$ 5.7} \\
 \midrule
-Total & 347 & 86,437 & & & 166 \\
+Total & 347 & 86,437 & & & 166 & \\
 \bottomrule
 \end{tabular}}
 \end{table*}
@@ -536,10 +552,20 @@ present throughout. OASIS-1 data \citep{marcus2007oasis}.}
 The \emph{full cohort} is the release as used in the literature. In it, 181
 of 266 Non-Demented participants are under 60 and no dementia participant is
 younger than 62. The \emph{age~$\geq$60 cohort} (166 participants; every
-Non-Demented participant here has a CDR of 0) removes the age shortcut of
+Non-Demented participant here has a CDR of 0) removes \rev{the age difference
+between the classes that creates} the age shortcut of
 Section~\ref{sec:problem} and is the primary cohort. Models are trained and
 evaluated separately in each cohort, rather than trained on all
 participants and scored on a subset.
+
+\rev{In the age~$\geq$60 cohort the three classes have similar ages (Table
+\ref{tab:cohort}; Cohen's $d$ against Non-Demented $-0.05$ for Very Mild and
+$+0.23$ for Mild), and age alone does not separate CDR~0 from CDR~$\geq$0.5:
+its AUC is 0.51 (95\% interval 0.43--0.61), against 0.84 in the full cohort
+(post hoc, added in revision). Restricting by age therefore removes age as
+a group-level shortcut. It does not stop a model from encoding age-related
+appearance within a class, which we examine in
+Section~\ref{sec:res-further}.}
 
 \subsection{Preprocessing}
 
@@ -647,8 +673,10 @@ OASIS-1 data \citep{marcus2007oasis}.}
 Our two protocols implement the first group, as a leaked control, and the
 third, as the valid protocol; the non-imaging baseline that completes the
 third group is described in Section~\ref{sec:baseline}.
-Figure~\ref{fig:splits} contrasts the two protocols, which share all other
-settings.
+Figure~\ref{fig:splits} contrasts the two protocols, which share \rev{the
+data, preprocessing, models, learning rates, loss and stopping rule but, as
+described below, not the slice-sampling rule, the number of updates per
+epoch or the inner validation set}.
 
 \paragraph{Subject-grouped (the valid protocol).} Participants are assigned
 to five folds, stratified by class and by age~$\geq$60, and the assignment
@@ -671,14 +699,35 @@ slices had the same slice index of the same participant, from another
 repeat acquisition, in the training set, consistent with $P_{\mathrm{twin}}$
 of Section~\ref{sec:problem}.
 
+\rev{\paragraph{Differences between the protocols, and a matched control.}
+Because the image-level protocol reproduces the recipe of earlier work, it
+differs from the grouped protocol in three respects besides the outer
+split. It samples every training slice once per epoch, which gives nearly
+four times as many updates per epoch (26,982 slices against $112 \times 64
+= 7{,}168$ in the first fold of the age~$\geq$60 cohort). Its inner
+validation slices come from participants who are also in training, so
+early stopping can reward memorisation. And it keeps the best epoch by that
+validation score. To measure how much of the difference between the
+protocols these choices explain, we added a matched control after review
+(post hoc). It keeps the image-level outer split, with the same test slices
+as the image-level runs, and uses the grouped recipe: 64 slices per
+training participant per epoch, capped at the number of updates of the
+matching grouped run, and an inner validation set of 15\% of the training
+participants, stratified by class, whose slices are removed from training.
+As a result, 139 of the 166 test participants (84\%) still have slices in
+training. The control was run for ResNet18 and ViT-B/16 in the
+age~$\geq$60 cohort, over the same 5$\times$5 folds (50 runs), and is
+reported in Section~\ref{sec:res-h1}.}
+
 \begin{figure*}[!t]
 \centering
 \resizebox{0.92\linewidth}{!}{\input{diagrams/splits}}
 \caption{The two splitting protocols, shown for one fold and six
 participants with eight slices each. (a)~Image-level: slices are assigned
 at random, so every participant appears in training and test. (b)~Subject-grouped:
-whole participants are assigned to folds. Everything else (data,
-preprocessing, models and training budget) is identical.}
+whole participants are assigned to folds. \rev{Data, preprocessing and
+models are the same; the slice-sampling rule, the number of updates and the
+inner validation set differ (Section~\ref{sec:protocols}).}}
 \label{fig:splits}
 \end{figure*}
 
@@ -702,7 +751,20 @@ and bfloat16 mixed precision, for at most 30 epochs with early stopping on
 the inner validation participants' macro-F1 (patience 5); the best epoch is
 kept. The learning rate is chosen per model and cohort from $\{10^{-4},
 3\times10^{-4}, 10^{-3}\}$ on the inner validation sets of the first
-repeat only, and is then fixed for every run of both protocols. The design
+repeat only, and is then fixed for every run of both protocols. \rev{For
+each model and cohort, the five grid runs of the first repeat were trained
+on the training participants of each outer fold, and the learning rate with
+the highest mean inner-validation macro-F1 was kept; the outer test
+predictions of these runs were not used. All other settings (optimiser,
+weight decay, schedule, batch size, epoch limit, patience, 64 slices per
+participant and augmentation) were fixed in the analysis plan before any
+run, and the image-level runs reuse the learning rates chosen on grouped
+folds. No setting was therefore chosen on an outer test fold. One indirect
+route remains: every participant is a test participant in each repeat, so
+the participants whose validation scores chose the learning rate in the
+first repeat are test participants in other repeats. This route carries one
+choice among three values per model and cohort. The grid and the chosen
+values are in the project repository.} The design
 gives 4 models $\times$ 2 protocols $\times$ 2 cohorts $\times$ 5 repeats
 $\times$ 5 folds = 400 training runs; the computing environment is
 described in Section~\ref{sec:setup}.
@@ -750,6 +812,21 @@ aggregation are secondary; they are reported without a winner unless a
 paired interval excludes zero, and without correction for multiple
 comparisons. Every run records its commit, the inventory hash and its full
 configuration.
+
+\rev{The bootstrap intervals hold the trained models fixed: they describe
+how the reported mean would vary with the sample of participants, not with
+retraining or with a new partition of the data. The five repeats reuse the
+same participants and are not independent, so the SD over repeats reported
+in the tables shows the variability due to training and partitioning but is
+not a standard error. As a sensitivity analysis added in revision (post
+hoc), we also report, for comparison C2 and for the architecture
+comparisons, the corrected repeated cross-validation $t$ interval
+\citep{nadeau2003inference,bouckaert2004evaluating}. It is computed from
+the metric difference on each of the 25 outer test folds, with the
+variance inflated by the ratio of test to training participants (0.25) to
+account for the overlap between training sets. Analyses added in response
+to review are labelled post hoc and do not change the pre-registered
+hypotheses.}
 
 \subsection{Exploratory Attribution Analysis}
 \label{sec:attr-methods}
