@@ -10,7 +10,8 @@ writes <journal dir>/submission/ and <journal dir>/<zip name>.zip with:
   main.tex   every \\input and \\tabrows file written in (recursively), and the
              compiled bibliography (.bbl) in place of \\bibliography
   figures and plot data, flat beside main.tex
-  the Elsevier template files (cas-dc.cls, cas-common.sty, cas-model2-names.bst)
+  the Elsevier template files (the class named in \\documentclass, cas-sc.cls
+  or cas-dc.cls, with cas-common.sty and cas-model2-names.bst)
   and thumbnails/ copied byte for byte (cas-common.sty loads thumbnails/ itself)
 
 The journal copy itself is not changed. The package is generated: edit the
@@ -25,7 +26,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-TEMPLATE = ["cas-dc.cls", "cas-common.sty", "cas-model2-names.bst"]
+TEMPLATE = ["cas-common.sty", "cas-model2-names.bst"]  # plus the document class
 GRAPHIC_EXT = ["", ".pdf", ".png", ".jpg", ".jpeg"]
 
 
@@ -118,7 +119,8 @@ class Package:
         if out.exists():
             shutil.rmtree(out)
         out.mkdir()
-        for f in TEMPLATE:
+        cls = re.search(r"^\\documentclass(?:\[[^]]*\])?\{([^}]+)\}", src, re.M).group(1) + ".cls"
+        for f in [cls] + TEMPLATE:
             shutil.copy2(self.jdir / f, out / f)
         shutil.copytree(self.jdir / "thumbnails", out / "thumbnails")
         for flat, p in self.assets.items():

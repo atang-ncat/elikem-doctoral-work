@@ -1,6 +1,6 @@
-\documentclass[a4paper,fleqn]{cas-dc}
+\documentclass[a4paper,fleqn]{cas-sc}
 
-\usepackage[numbers,sort&compress]{natbib}
+\usepackage[natbibapa]{apacite}
 \usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,decorations.pathreplacing,calc}
@@ -18,6 +18,8 @@
 \definecolor{leakfill}{HTML}{EB6834}
 
 \begin{document}
+% APA 7: three or more authors are cited as "et al." from the first citation
+\shortcites{marcus2007oasis,morris1993cdr,yagis2021leakage,wen2020reproducible,kapoor2023leakage,varoquaux2018cv,fotenos2005nwbv,buckner2004etiv,he2016resnet,huang2017densenet,tan2019efficientnet,dosovitskiy2021vit,loshchilov2019adamw,smith2019onecycle,guo2017calibration,roberts2021pitfalls,geirhos2020shortcut,degrave2021shortcuts,zhao2020confounder,basaia2019automated,liu2022generalizable,bron2015caddementia,arbabshirani2017single,samper2018reproducible,franke2019brainage,aithal2023kaggle,scheltens2021alzheimers,frisoni2010clinical,jack2013tracking,petersen2004mci,litjens2017survey,jo2019deep,ebrahimighahnavieh2020deep,jack2008adni,bron2021crosscohort,rosenblatt2024leakage,varoquaux2022failures,poldrack2020bestpractices,cole2017brainage,dinsdale2021unlearning,deng2009imagenet,paszke2019pytorch,pedregosa2011sklearn,efron1993bootstrap,nosek2018preregistration,smilkov2017smoothgrad,adebayo2018sanity,selvaraju2017gradcam,bohle2019lrp,gbd2022dementia,vandyck2023lecanemab,sims2023donanemab,almalki2025hybrid,aftave2026gan}
 \let\WriteBookmarks\relax
 \def\floatpagepagefraction{1}
 \def\textpagefraction{.001}
@@ -112,7 +114,7 @@ classifiers add nothing to age and two global volumes.
 
 \begin{keywords}
 Alzheimer's disease \sep dementia staging \sep structural MRI \sep data
-leakage \sep confounding \sep cross-validation \sep OASIS \sep deep learning
+leakage \sep confounding \sep cross-validation \sep OASIS
 \end{keywords}
 
 \maketitle
@@ -239,15 +241,14 @@ Convolutional networks applied to whole volumes or to 2D slices are now the
 dominant approach to automated classification of Alzheimer's disease and
 mild cognitive impairment \citep{jo2019deep,ebrahimighahnavieh2020deep}.
 Most of this work uses the Alzheimer's Disease Neuroimaging Initiative
-(ADNI) \citep{jack2008adni}, OASIS, or both. Basaia et al.\ trained a 3D CNN on ADNI and
-tested it on an independent cohort \citep{basaia2019automated}, and Liu et
-al.\ showed that a model trained on one cohort can transfer, with some loss,
-to independently acquired data \citep{liu2022generalizable}; Bron et al.\
+(ADNI) \citep{jack2008adni}, OASIS, or both. \citet{basaia2019automated} trained a 3D CNN on ADNI and
+tested it on an independent cohort, and \citet{liu2022generalizable}
+showed that a model trained on one cohort can transfer, with some loss,
+to independently acquired data; \citet{bron2021crosscohort}
 found that deep and conventional classifiers lose a similar amount of
-accuracy when moved to a new cohort \citep{bron2021crosscohort}. Benchmarks such
+accuracy when moved to a new cohort. Benchmarks such
 as the CADDementia challenge \citep{bron2015caddementia} and the
-reproducible frameworks of Samper-Gonz{\'a}lez et al.\
-\citep{samper2018reproducible} and Wen et al.\ \citep{wen2020reproducible}
+reproducible frameworks of \citet{samper2018reproducible} and \citet{wen2020reproducible}
 established that, under a fixed and leakage-free protocol, accuracy for
 early-stage classification is far below the figures common in the wider
 literature. Architecture choice (residual, densely connected,
@@ -259,18 +260,17 @@ is held fixed.
 
 Leakage occurs when information about the test set is available during
 training. In neuroimaging, it most often arises from splitting slices,
-patches or repeat scans of one person across training and test. Wen et
-al.\ reviewed published AD classification studies and found suspected
-leakage in a substantial fraction of them \citep{wen2020reproducible}.
-Yagis et al.\ showed directly that slice-level splitting inflates 2D CNN
-accuracy on OASIS and other MRI sets \citep{yagis2021leakage}, and
-Rosenblatt et al.\ showed the same kind of inflation, from several forms of
-leakage, in connectome-based prediction \citep{rosenblatt2024leakage}. Beyond
-neuroimaging, Kapoor and Narayanan catalogued leakage as a cause of
-irreproducible results across machine-learning-based science
-\citep{kapoor2023leakage}, and Roberts et al.\ found that methodological
+patches or repeat scans of one person across training and test. \citet{wen2020reproducible} reviewed published AD classification studies and found suspected
+leakage in a substantial fraction of them.
+\citet{yagis2021leakage} showed directly that slice-level splitting inflates 2D CNN
+accuracy on OASIS and other MRI sets, and
+\citet{rosenblatt2024leakage} showed the same kind of inflation, from several forms of
+leakage, in connectome-based prediction. Beyond
+neuroimaging, \citet{kapoor2023leakage} catalogued leakage as a cause of
+irreproducible results across machine-learning-based science,
+and \citet{roberts2021pitfalls} found that methodological
 flaws, including leakage, left none of several hundred COVID-19 imaging
-models fit for clinical use \citep{roberts2021pitfalls}. With small test
+models fit for clinical use. With small test
 sets, a further problem is that a single split gives error bars that are
 wider than the differences being reported \citep{varoquaux2018cv}.
 Reviews of machine learning in medical imaging and psychiatry have
@@ -282,15 +282,14 @@ comparison with simple baselines
 
 A deep network will use whatever feature most easily separates the training
 labels, whether or not it is the feature of clinical interest
-\citep{geirhos2020shortcut}. DeGrave et al.\ showed that COVID-19 detectors
+\citep{geirhos2020shortcut}. \citet{degrave2021shortcuts} showed that COVID-19 detectors
 trained on radiographs relied on hospital-specific markers rather than on
-lung pathology \citep{degrave2021shortcuts}. In brain MRI, age is the
+lung pathology. In brain MRI, age is the
 strongest such variable: brain age can be predicted from structural scans
 with an error of a few years \citep{cole2017brainage,franke2019brainage}, and the loss of
 brain tissue that comes with normal ageing looks much like that of early
-dementia. Zhao et al.\ and Dinsdale et al.\ proposed training
-objectives that remove confounder information from learned features
-\citep{zhao2020confounder,dinsdale2021unlearning}. On OASIS-1, where the control group spans six
+dementia. \citet{zhao2020confounder} and \citet{dinsdale2021unlearning} proposed training
+objectives that remove confounder information from learned features. On OASIS-1, where the control group spans six
 decades and the dementia groups only the oldest three, age is not a nuisance
 variable but a near-complete predictor of the Non-Demented label for most
 participants.
@@ -310,10 +309,10 @@ work.}
 \toprule
 \emph{Study} & \emph{Data} & \emph{Model} & \emph{Leakage studied} & \emph{External test} & \emph{Relation to this work} \\
 \midrule
-Basaia et al.\ \citep{basaia2019automated} & ADNI + independent cohort & 3D CNN & No & Yes & Subject-level evaluation; does not address the OASIS slice release or age structure \\
-Wen et al.\ \citep{wen2020reproducible} & ADNI, AIBL, OASIS & 2D/3D CNNs & Yes & Yes & Reproducible framework; reviews leakage; architectures not compared under both protocols with a demographic baseline \\
-Yagis et al.\ \citep{yagis2021leakage} & OASIS, ADNI, PPMI, local PD cohort & Three 2D CNNs & Yes & No & Slice-level CV inflates accuracy by 29--55 points; age structure and per-class participant-level outcomes not the focus \\
-Liu et al.\ \citep{liu2022generalizable} & ADNI; NACC (external) & 3D CNN & No & Yes & Compared with a regional volume/thickness model; MCI detection AUC 0.62; not the OASIS slice release \\
+\citet{basaia2019automated} & ADNI + independent cohort & 3D CNN & No & Yes & Subject-level evaluation; does not address the OASIS slice release or age structure \\
+\citet{wen2020reproducible} & ADNI, AIBL, OASIS & 2D/3D CNNs & Yes & Yes & Reproducible framework; reviews leakage; architectures not compared under both protocols with a demographic baseline \\
+\citet{yagis2021leakage} & OASIS, ADNI, PPMI, local PD cohort & Three 2D CNNs & Yes & No & Slice-level CV inflates accuracy by 29--55 points; age structure and per-class participant-level outcomes not the focus \\
+\citet{liu2022generalizable} & ADNI; NACC (external) & 3D CNN & No & Yes & Compared with a regional volume/thickness model; MCI detection AUC 0.62; not the OASIS slice release \\
 This work & OASIS-1 slice release & ResNet18, DenseNet121, EfficientNet-B0, ViT-B/16 & Yes, by design & No & Leakage and age separated; paired comparison with age + nWBV + eTIV; pre-registered \\
 \bottomrule
 \end{tabular}
@@ -635,10 +634,10 @@ another participant is not ($r = 0.12$). Under a random image split, one
 copy usually lands in training and the other in test. (b)~Age of every
 participant by class: all 181 participants under 60 are filed as
 Non-Demented, and the youngest participant with dementia is 62.
-(c)~Image accuracy under the two kinds of split. Left: Yagis et al.\
+(c)~Image accuracy under the two kinds of split. Left: \citet{yagis2021leakage}
 trained 2D CNNs on an OASIS data set with \emph{random} labels, which no
 model can learn; a slice-level split still gave about 96\% accuracy and a
-subject-level split about 50\% \citep{yagis2021leakage}. Right: the four
+subject-level split about 50\%. Right: the four
 models of this work (bars: mean; whiskers: range over models), with a
 subject-level split in the full cohort and in participants aged 60 or over.
 OASIS-1 data \citep{marcus2007oasis}.}
@@ -947,7 +946,7 @@ Data were provided by OASIS-1: Cross-Sectional. Principal Investigators:
 D.~Marcus, R.~Buckner, J.~Csernansky, J.~Morris; P50 AG05681, P01 AG03991,
 P01 AG026276, R01 AG021910, P20 MH071616, U24 RR021382.
 
-\bibliographystyle{unsrtnat}
+\bibliographystyle{apacite}
 \bibliography{refs}
 
 \end{document}
