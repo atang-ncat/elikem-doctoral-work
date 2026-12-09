@@ -7,11 +7,19 @@ Stages
          score only (best_val_macro_f1), never from the test folds:
          python src/aggregate.py --grid  ->  reports/lr_choice.json
   main   every model x protocol x cohort x repeat x fold, at the chosen LR.
+  matched  post hoc control requested in review (2026-12): the leaked outer
+         split trained with the grouped recipe (protocol leaked_matched):
+         subject-balanced sampling, images per epoch capped at the matching
+         grouped run's (training subjects x per_subject), subject-level inner
+         validation. Default: resnet18 and vit_b_16, age60, 5 x 5 folds,
+         at the chosen LR.
 
 Usage:
   python src/launch.py --stage grid [--models ...] [--gpus 0 1 2 3] [--per-gpu 2]
   python src/launch.py --stage main
   python src/launch.py --stage main --dry-run     # list jobs only
+  python src/launch.py --stage matched --models resnet18 vit_b_16 --cohorts age60 \
+      --gpus 0 --per-gpu 1
 Set ELIKEM_RUNS / ELIKEM_REPORTS to redirect output (tests).
 """
 
@@ -49,6 +57,15 @@ def jobs_for(args):
             out = RUNS / "grid" / c / m / lr_tag(lr) / f"r0_f{f}"
             jobs.append((out, ["--model", m, "--protocol", "grouped", "--cohort", c,
                                "--repeat", "0", "--fold", str(f), "--lr", str(lr)]))
+    elif args.stage == "matched":
+        choice = json.loads((REPORTS / "lr_choice.json").read_text())
+        for m, c, r, f in itertools.product(args.models, args.cohorts, range(args.repeats), range(5)):
+            g = json.loads((RUNS / "grouped" / c / m / f"r{r}_f{f}" / "config.json").read_text())
+            cap = g["n_train_subjects"] * g["per_subject"]
+            out = RUNS / "leaked_matched" / c / m / f"r{r}_f{f}"
+            jobs.append((out, ["--model", m, "--protocol", "leaked_matched", "--cohort", c,
+                               "--repeat", str(r), "--fold", str(f), "--lr", str(choice[c][m]),
+                               "--leaked-epoch-images", str(cap)]))
     else:
         choice_path = REPORTS / "lr_choice.json"
         if not choice_path.exists():
@@ -86,7 +103,7 @@ def worker(gpu, q, lock, state):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["grid", "main"], required=True)
+    ap.add_argument("--stage", choices=["grid", "main", "matched"], required=True)
     ap.add_argument("--models", nargs="+", default=MODELS)
     ap.add_argument("--cohorts", nargs="+", default=COHORTS)
     ap.add_argument("--protocols", nargs="+", default=PROTOCOLS)

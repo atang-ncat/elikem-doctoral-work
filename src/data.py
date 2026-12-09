@@ -72,6 +72,22 @@ def split(idx, protocol, cohort, repeat, fold, inner_frac=0.15, seed=0):
         trainable = rows[(f != fold) & (rows["label"] != "MOD")]
         is_val = rng.random(len(trainable)) < inner_frac
         val, train = trainable[is_val], trainable[~is_val]
+    elif protocol == "leaked_matched":
+        # Post hoc control (review of Paper 1, 2026-12): the leaked outer
+        # split (same image folds, so the same test images as "leaked"), but
+        # the grouped protocol's inner validation: a label-stratified 15% of
+        # the training subjects, all of whose images leave the training set.
+        img_fold = np.random.default_rng(seed + repeat).integers(0, 5, len(idx))
+        f = pd.Series(img_fold, index=idx.index).loc[rows.index]
+        test = rows[f == fold]
+        trainable = rows[(f != fold) & (rows["label"] != "MOD")]
+        subs = trainable.groupby("subject")["label"].first()
+        inner = []
+        for _, g in subs.groupby(subs):
+            k = max(1, round(len(g) * inner_frac))
+            inner += list(rng.choice(g.index.to_numpy(), k, replace=False))
+        val = trainable[trainable["subject"].isin(inner)]
+        train = trainable[~trainable["subject"].isin(inner)]
     else:
         raise ValueError(protocol)
     return train, val, test

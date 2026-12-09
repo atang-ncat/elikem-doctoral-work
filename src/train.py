@@ -108,7 +108,7 @@ def git_commit():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=MODELS, required=True)
-    ap.add_argument("--protocol", choices=["grouped", "leaked"], required=True)
+    ap.add_argument("--protocol", choices=["grouped", "leaked", "leaked_matched"], required=True)
     ap.add_argument("--cohort", choices=["full", "age60"], required=True)
     ap.add_argument("--repeat", type=int, required=True)
     ap.add_argument("--fold", type=int, required=True)
@@ -121,7 +121,8 @@ def main():
     ap.add_argument("--per-subject", type=int, default=64,
                     help="images drawn per training subject per epoch (grouped)")
     ap.add_argument("--leaked-epoch-images", type=int, default=0,
-                    help="cap images per epoch for the leaked protocol (0 = all)")
+                    help="cap images per epoch for the leaked and leaked_matched "
+                         "protocols (0 = all)")
     ap.add_argument("--seed", type=int, default=20261102)
     ap.add_argument("--allow-incomplete", action="store_true",
                     help="run even if the image cache is missing files (pilot only)")
@@ -175,6 +176,12 @@ def main():
     for ep in range(args.epochs):
         if args.protocol == "grouped":
             order = subject_balanced_epoch(train, args.per_subject, rng)
+        elif args.protocol == "leaked_matched":
+            # Post hoc control: the grouped sampling rule, capped so that each
+            # epoch has as many updates as the matching grouped run.
+            order = subject_balanced_epoch(train, args.per_subject, rng)
+            if args.leaked_epoch_images:
+                order = order[:args.leaked_epoch_images]
         else:
             order = image_epoch(train, rng)
             if args.leaked_epoch_images:
