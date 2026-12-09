@@ -548,6 +548,7 @@ present throughout. OASIS-1 data \citep{marcus2007oasis}.}
 \end{figure*}
 
 \subsection{Cohorts}
+\label{sec:cohorts}
 
 The \emph{full cohort} is the release as used in the literature. In it, 181
 of 266 Non-Demented participants are under 60 and no dementia participant is
@@ -917,15 +918,38 @@ further 8.0. The median training time per run ranged from 0.9 minutes
 (ResNet18, subject-grouped) to 26.5 minutes (ViT-B/16, image-level).
 Image-level runs took three to three and a half times as long as grouped
 runs of the same model, because each of their epochs visits every
-training slice rather than 64 slices per participant.
+training slice rather than 64 slices per participant. \rev{The matched
+control of Section~\ref{sec:protocols}, added in revision, took 50 further
+runs and 1.3 GPU-hours.}
 
 \subsection{Effect of the Splitting Protocol on Performance (H1)}
 \label{sec:res-h1}
 
 We first compare each model under the image-level and the subject-grouped
-protocol, with everything else held fixed (comparison C1).
+protocol, \rev{with the same data, preprocessing and models} (comparison C1).
 
 \input{results_c1}
+
+\rev{\paragraph{Matched control (post hoc).} The image-level runs differ
+from the grouped runs in their training recipe as well as in their split
+(Section~\ref{sec:protocols}). Trained with the grouped recipe on the same
+image-level split, ResNet18 and ViT-B/16 still reached three-class balanced
+accuracy of 0.942 and 0.972, AUC of 0.997 and 0.996 and Very Mild recall of
+0.921 and 0.962 in the age~$\geq$60 cohort, against 0.441 and 0.450
+balanced accuracy under the grouped protocol. The split alone therefore
+accounts for $+0.500$ of the $+0.559$ difference in balanced accuracy for
+ResNet18 (90\%) and $+0.521$ of $+0.550$ for ViT-B/16 (95\%), and for 99\%
+of the difference in AUC; the training recipe accounts for the rest
+(Table~\ref{tab:matched}). The control is conservative, because 16\% of its
+test participants had no slices in training. Scored one run at a time,
+from the slices of one test fold and one model, rather than pooled over the
+five fold models of a repeat, the matched runs reached balanced accuracy
+0.810 and 0.821, against 0.441 and 0.446 under the grouped protocol and
+1.000 under the image-level protocol as run. The inflation on these files
+is therefore a property of the split, not of the training recipe of earlier
+work.}
+
+\input{tab_matched}
 
 \subsection{Image Models Versus a Demographic and Brain-Volume Baseline (H2)}
 \label{sec:res-h2}
@@ -935,6 +959,34 @@ regression on age, nWBV and eTIV, scored on the same participants and
 folds (comparison C2).
 
 \input{results_c2}
+
+\rev{\paragraph{Image score added to the baseline (post hoc).}
+Table~\ref{tab:main} and Figure~\ref{fig:baseline} compare each image model
+with the baseline; they show that no image model did better, but not
+whether the images carry information that age and the two volumes do not.
+To test this directly, we added each grouped model's out-of-fold image
+score to the baseline regression (age, nWBV and eTIV), fitted on the same
+folds with the same procedure, and compared it with the baseline on the
+same participants. For the binary task the image score was the log-odds of
+$P(\mathrm{CDR} \geq 0.5)$; for the three-class task, the log-odds of Very
+Mild and of Mild against Non-Demented. In the age~$\geq$60 cohort, adding
+the image score changed AUC by $-0.020$ to $+0.003$ and three-class
+balanced accuracy by $-0.020$ to $+0.012$, and every interval included zero
+(Table~\ref{tab:combined}). The intervals rule out an AUC gain larger than
+about 0.02. The same held in the full cohort ($0.000$ to $+0.007$ in AUC).
+In the other direction, age and the two volumes improved every image
+model, by $+0.056$ to $+0.082$ in AUC in the age~$\geq$60 cohort. The one
+exception was Very Mild recall, which rose from 0.290 to between 0.321 and
+0.348 when the image score was added; the interval excluded zero for
+EfficientNet-B0 only ($+0.059$). One caveat applies: the image scores of
+the participants used to fit the combined model come from networks whose
+training set included the outer test fold, so the test labels can reach the
+combined model's few weights indirectly; the test participants' own image
+scores never come from a network that was trained on them. Within these
+limits, the 2D slices carried no detectable information about CDR beyond
+age and two global volumes, apart from a small gain in Very Mild recall.}
+
+\input{tab_combined}
 
 \subsection{Recognition of Very Mild Dementia (H3)}
 \label{sec:res-h3}
@@ -1022,6 +1074,24 @@ the project repository,
 Data were provided by OASIS-1: Cross-Sectional. Principal Investigators:
 D.~Marcus, R.~Buckner, J.~Csernansky, J.~Morris; P50 AG05681, P01 AG03991,
 P01 AG026276, R01 AG021910, P20 MH071616, U24 RR021382.
+
+\rev{\appendix
+\section{Corrected repeated cross-validation intervals}
+\label{app:corrected}
+Table~\ref{tab:corrected} repeats comparison C2 with the corrected
+repeated cross-validation interval described in Section~\ref{sec:stats}
+(post hoc, added in revision). The corrected intervals are about twice as
+wide as the bootstrap intervals, because they also reflect the variability
+due to training and to the partition of the participants into folds. The
+point estimates differ slightly between the two rows because the corrected
+interval averages metrics computed within each fold, whereas the bootstrap
+row uses the pooled predictions of each repeat. No model exceeded the
+baseline under either interval, so H2 holds under both. Under the
+corrected interval no difference excluded zero in either cohort, and no
+pairwise difference between architectures excluded zero (not shown).}
+
+\input{tab_corrected}
+\clearpage
 
 \bibliographystyle{apacite}
 \bibliography{refs}

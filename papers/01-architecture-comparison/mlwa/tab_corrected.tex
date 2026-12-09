@@ -1,0 +1,22 @@
+\begin{table*}[!t]\color{blue}\centering\small
+\caption{Comparison C2 with two kinds of interval (post hoc, added in revision). B: difference of repeat means with the paired bootstrap interval over participants used throughout the paper (Table~\ref{tab:main}, Figure~\ref{fig:baseline}). C: mean of the per-fold differences over the 25 outer folds with the corrected repeated cross-validation $t$ interval \citep{nadeau2003inference}, which also reflects training and partition variability. $^{*}$ interval excludes zero.}\label{tab:corrected}
+\resizebox{\linewidth}{!}{\begin{tabular}{lllccc}\toprule
+Cohort & Model & & Binary AUC & 3-class balanced acc. & Very Mild recall \\ \midrule
+Age $\geq$ 60 & DenseNet121 & B & -0.062 [-0.132, +0.002] & -0.082 [-0.162, +0.001] & +0.128 [+0.021, +0.229]$^{*}$ \\
+ & & C & -0.037 [-0.168, +0.095] & -0.084 [-0.239, +0.072] & +0.125 [-0.142, +0.391] \\
+ & EfficientNet-B0 & B & -0.078 [-0.150, -0.008]$^{*}$ & -0.101 [-0.181, -0.017]$^{*}$ & +0.097 [-0.016, +0.200] \\
+ & & C & -0.040 [-0.153, +0.073] & -0.105 [-0.242, +0.031] & +0.093 [-0.140, +0.326] \\
+ & ResNet18 & B & -0.072 [-0.142, -0.003]$^{*}$ & -0.072 [-0.164, +0.020] & +0.124 [+0.004, +0.236]$^{*}$ \\
+ & & C & -0.041 [-0.175, +0.093] & -0.077 [-0.248, +0.094] & +0.123 [-0.128, +0.375] \\
+ & ViT-B/16 & B & -0.075 [-0.144, -0.008]$^{*}$ & -0.063 [-0.141, +0.016] & +0.093 [-0.015, +0.200] \\
+ & & C & -0.037 [-0.172, +0.099] & -0.072 [-0.239, +0.096] & +0.091 [-0.171, +0.353] \\
+\midrule
+Full & DenseNet121 & B & -0.033 [-0.057, -0.009]$^{*}$ & -0.119 [-0.207, -0.036]$^{*}$ & -0.103 [-0.242, +0.035] \\
+ & & C & +0.004 [-0.020, +0.029] & -0.116 [-0.235, +0.003] & -0.105 [-0.306, +0.096] \\
+ & EfficientNet-B0 & B & -0.018 [-0.041, +0.004] & -0.089 [-0.168, -0.009]$^{*}$ & -0.007 [-0.157, +0.143] \\
+ & & C & +0.003 [-0.028, +0.033] & -0.093 [-0.228, +0.042] & -0.008 [-0.247, +0.232] \\
+ & ResNet18 & B & -0.041 [-0.069, -0.013]$^{*}$ & -0.120 [-0.203, -0.034]$^{*}$ & -0.069 [-0.193, +0.060] \\
+ & & C & -0.013 [-0.062, +0.035] & -0.123 [-0.253, +0.007] & -0.066 [-0.317, +0.185] \\
+ & ViT-B/16 & B & -0.009 [-0.033, +0.015] & -0.052 [-0.142, +0.034] & +0.024 [-0.116, +0.158] \\
+ & & C & +0.006 [-0.029, +0.041] & -0.058 [-0.196, +0.079] & +0.024 [-0.211, +0.259] \\
+\bottomrule\end{tabular}}\end{table*}

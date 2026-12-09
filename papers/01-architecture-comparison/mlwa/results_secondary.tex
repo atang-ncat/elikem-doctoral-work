@@ -5,6 +5,24 @@ Non-Demented class is what makes full-cohort numbers look good; the same
 models are much less accurate on the older Non-Demented participants who
 actually need to be told apart from Very Mild cases.
 
+\rev{\paragraph{Age within the age~$\geq$60 cohort (post hoc).} Age does not
+separate the classes in this cohort (Section~\ref{sec:cohorts}), but a model
+could still encode age-related appearance. Within each class, the binary
+score of DenseNet121 and ViT-B/16 rose slightly with age (Spearman
+$\rho = +0.22$ and $+0.25$ among CDR~0 participants, $p = 0.047$ and
+$0.021$; $+0.23$ and $+0.22$ among CDR~$\geq$0.5 participants, $p = 0.038$
+and $0.052$), whereas the scores of EfficientNet-B0 and ResNet18 did not
+($|\rho| \leq 0.10$, $p \geq 0.36$). To check that the residual age
+difference between classes does not drive the main result, we matched each
+CDR~$\geq$0.5 participant to the CDR~0 participant nearest in age, within
+2 years and without replacement (68 of 81 matched; mean age 76.1 in both
+groups), and re-scored the existing out-of-fold predictions on these
+participants without retraining. The image models reached AUC 0.626--0.635
+and the baseline 0.702, the same pattern as in the whole cohort. Models
+trained in the full cohort and scored on the same age-matched participants
+reached AUC 0.628--0.696, close to the age~$\geq$60 models, which is
+consistent with age carrying most of their full-cohort performance.}
+
 \paragraph{Aggregation, ordinal error and calibration.} Majority vote over
 slices changed three-class balanced accuracy by at most 0.014 from the
 mean-logit rule. Mean absolute error in CDR steps was 0.53--0.58 in the

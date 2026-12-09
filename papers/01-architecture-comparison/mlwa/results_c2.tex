@@ -6,17 +6,24 @@ model was lower in AUC, by $-0.062$ (DenseNet121, 95\% interval $-0.132$
 to $+0.002$), $-0.072$ (ResNet18, $-0.142$ to $-0.003$), $-0.075$
 (ViT-B/16, $-0.144$ to $-0.008$) and $-0.078$ (EfficientNet-B0, $-0.150$
 to $-0.008$). No model exceeded the baseline, so H2 is supported. The
-hypothesis allowed for no difference; the data show the images doing
-worse, with three of four intervals entirely below zero. Balanced accuracy
-was also lower ($-0.063$ to $-0.101$; interval below zero for
-EfficientNet-B0).
+hypothesis allowed for no difference; \rev{the point estimates favour the
+baseline, and three of four bootstrap intervals lie entirely below zero.}
+Balanced accuracy was also lower ($-0.063$ to $-0.101$; interval below zero for
+EfficientNet-B0). \rev{The bootstrap interval treats the trained models as
+fixed. With the corrected repeated cross-validation interval, which also
+reflects training and partition variability (Section~\ref{sec:stats}),
+every difference included zero (Appendix~\ref{app:corrected},
+Table~\ref{tab:corrected}). The images therefore did not do better than the
+baseline; the data do not establish that they did worse.}
 
 In the full cohort, where age carries most of the signal, the baseline
 reached AUC 0.888. ViT-B/16 ($-0.009$, $-0.033$ to $+0.015$) and
 EfficientNet-B0 ($-0.018$, $-0.041$ to $+0.004$) were indistinguishable from
 it. DenseNet121 ($-0.033$) and ResNet18 ($-0.041$) were lower, with
 intervals below zero. Every model was lower in balanced accuracy
-($-0.053$ to $-0.120$; interval below zero for all but ViT-B/16).
+($-0.053$ to $-0.120$; interval below zero for all but ViT-B/16). \rev{Under
+the corrected interval, none of these full-cohort differences excluded
+zero.}
 
 \begin{figure*}[!t]
 \centering
