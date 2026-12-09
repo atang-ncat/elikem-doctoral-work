@@ -579,7 +579,7 @@ participants and scored on a subset.
 \ref{tab:cohort}; Cohen's $d$ against Non-Demented $-0.05$ for Very Mild and
 $+0.23$ for Mild), and age alone does not separate CDR~0 from CDR~$\geq$0.5:
 its AUC is 0.51 (95\% interval 0.43--0.61), against 0.84 in the full cohort
-(post hoc, added in revision). Restricting by age therefore removes age as
+(post hoc). Restricting by age therefore removes age as
 a group-level shortcut. It does not stop a model from encoding age-related
 appearance within a class, which we examine in
 Section~\ref{sec:res-further}.}
@@ -835,8 +835,7 @@ how the reported mean would vary with the sample of participants, not with
 retraining or with a new partition of the data. The five repeats reuse the
 same participants and are not independent, so the SD over repeats reported
 in the tables shows the variability due to training and partitioning but is
-not a standard error. As a sensitivity analysis added in revision (post
-hoc), we also report, for comparison C2 and for the architecture
+not a standard error. As a post hoc sensitivity analysis, we also report, for comparison C2 and for the architecture
 comparisons, the corrected repeated cross-validation $t$ interval
 \citep{nadeau2003inference,bouckaert2004evaluating}. It is computed from
 the metric difference on each of the 25 outer test folds, with the
@@ -934,8 +933,8 @@ further 8.0. The median training time per run ranged from 0.9 minutes
 (ResNet18, subject-grouped) to 26.5 minutes (ViT-B/16, image-level).
 Image-level runs took three to three and a half times as long as grouped
 runs of the same model, because each of their epochs visits every
-training slice rather than 64 slices per participant. \rev{The matched
-control of Section~\ref{sec:protocols}, added in revision, took 50 further
+training slice rather than 64 slices per participant. \rev{The post hoc
+matched control of Section~\ref{sec:protocols} took 50 further
 runs and 1.3 GPU-hours.}
 
 \subsection{Effect of the Splitting Protocol on Performance (H1)}
@@ -1094,8 +1093,8 @@ main runs; the image inventory and the fold assignments with their
 checksums; the random seed (20261102) and the rule from which each run's
 seeds are derived; the full configuration, code commit and outputs of every
 run; the learning-rate grid and the chosen values; and the scripts that
-produce every table and figure, including the analyses added in
-revision.}
+produce every table and figure, including the post hoc
+analyses.}
 
 
 \section*{Acknowledgments}
@@ -1108,7 +1107,7 @@ P01 AG026276, R01 AG021910, P20 MH071616, U24 RR021382.
 \label{app:corrected}
 Table~\ref{tab:corrected} repeats comparison C2 with the corrected
 repeated cross-validation interval described in Section~\ref{sec:stats}
-(post hoc, added in revision). The corrected intervals are about twice as
+(post hoc). The corrected intervals are about twice as
 wide as the bootstrap intervals, because they also reflect the variability
 due to training and to the partition of the participants into folds. The
 point estimates differ slightly between the two rows because the corrected

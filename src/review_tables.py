@@ -38,7 +38,7 @@ def matched():
             ("leaked_matched - grouped", "(b) $-$ (c)"),
             ("leaked - leaked_matched", "(a) $-$ (b)")]
     lines = [r"\begin{table*}[!t]\color{blue}\centering\small",
-             r"\caption{Matched control (post hoc, added in revision), age~$\geq$60 cohort: how much of "
+             r"\caption{Matched control (post hoc), age~$\geq$60 cohort: how much of "
              r"the image-level minus subject-grouped difference (Table~\ref{tab:c1}) remains when the "
              r"image-level split is trained with the grouped recipe (Section~\ref{sec:protocols}). "
              r"(a)~Image-level protocol as run; (b)~image-level split with the grouped recipe; "
@@ -68,7 +68,7 @@ def combined():
     df = pd.read_csv(R / "combined_vs_baseline.csv")
     keys = [("binary", "auc"), ("3class", "balanced_acc"), ("3class", "recall_VMD")]
     lines = [r"\begin{table*}[!t]\color{blue}\centering\small",
-             r"\caption{Does the image score add to age and brain volumes? (post hoc, added in revision). "
+             r"\caption{Does the image score add to age and brain volumes? (post hoc). "
              r"Logistic regression on age, nWBV, eTIV and the out-of-fold score of each subject-grouped "
              r"image model, minus the same regression without the image score (the baseline), on the same "
              r"folds and participants. Difference of repeat means with 95\% paired bootstrap interval over "
@@ -93,7 +93,7 @@ def corrected():
     bs = pd.read_csv(REPORTS / "models" / "paired_vs_baseline.csv")
     keys = [("binary", "auc"), ("3class", "balanced_acc"), ("3class", "recall_VMD")]
     lines = [r"\begin{table*}[!t]\color{blue}\centering\small",
-             r"\caption{Comparison C2 with two kinds of interval (post hoc, added in revision). B: "
+             r"\caption{Comparison C2 with two kinds of interval (post hoc). B: "
              r"difference of repeat means with the paired bootstrap interval over participants used "
              r"throughout the paper (Table~\ref{tab:main}, Figure~\ref{fig:baseline}). C: mean of the "
              r"per-fold differences over the 25 outer folds with the corrected repeated cross-validation "

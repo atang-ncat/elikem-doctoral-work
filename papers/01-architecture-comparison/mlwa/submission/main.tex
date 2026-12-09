@@ -1,12 +1,14 @@
-\documentclass[a4paper,fleqn]{cas-dc}
+\documentclass[a4paper,fleqn]{cas-sc}
 
-\usepackage[numbers,sort&compress]{natbib}
+\usepackage[natbibapa]{apacite}
 \usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,decorations.pathreplacing,calc}
 \raggedbottom
 \setlength{\emergencystretch}{1.5em}
 \DeclareRobustCommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Text revised in response to review (first revision) is printed in blue.
+\newcommand{\rev}[1]{{\color{blue}#1}}
 
 % Diagram colours (same palette as the data figures)
 \definecolor{ink2}{HTML}{52514E}
@@ -17,6 +19,8 @@
 \definecolor{leakfill}{HTML}{EB6834}
 
 \begin{document}
+% APA 7: three or more authors are cited as "et al." from the first citation
+\shortcites{marcus2007oasis,morris1993cdr,yagis2021leakage,wen2020reproducible,kapoor2023leakage,varoquaux2018cv,fotenos2005nwbv,buckner2004etiv,he2016resnet,huang2017densenet,tan2019efficientnet,dosovitskiy2021vit,loshchilov2019adamw,smith2019onecycle,guo2017calibration,roberts2021pitfalls,geirhos2020shortcut,degrave2021shortcuts,zhao2020confounder,basaia2019automated,liu2022generalizable,bron2015caddementia,arbabshirani2017single,samper2018reproducible,franke2019brainage,aithal2023kaggle,scheltens2021alzheimers,frisoni2010clinical,jack2013tracking,petersen2004mci,litjens2017survey,jo2019deep,ebrahimighahnavieh2020deep,jack2008adni,bron2021crosscohort,rosenblatt2024leakage,varoquaux2022failures,poldrack2020bestpractices,cole2017brainage,dinsdale2021unlearning,deng2009imagenet,paszke2019pytorch,pedregosa2011sklearn,efron1993bootstrap,nosek2018preregistration,smilkov2017smoothgrad,adebayo2018sanity,selvaraju2017gradcam,bohle2019lrp,gbd2022dementia,vandyck2023lecanemab,sims2023donanemab,almalki2025hybrid,aftave2026gan}
 \let\WriteBookmarks\relax
 \def\floatpagepagefraction{1}
 \def\textpagefraction{.001}
@@ -75,43 +79,42 @@ Comparison of Four Architectures}
 \cortext[1]{Corresponding author}
 
 \begin{abstract}
-Deep networks trained on the public OASIS-1 MRI slice release are often
-reported to stage dementia with 95--100\% accuracy, including Very Mild
-dementia (CDR~0.5), where detection matters most. Two features of these
-files could produce such numbers without any disease signal: random image
-splits place near-identical slices of one person in training and test, and
-almost every young participant is filed as
-Non-Demented. We separate these effects from what the images
-contribute. ResNet18, DenseNet121, EfficientNet-B0 and ViT-B/16 are trained on
-86,437 axial slices from 347 participants under an image-level random
-split, as in earlier work, and under subject-grouped 5$\times$5 repeated
-cross-validation, in the full cohort and in participants aged 60 or over
-(400 training runs). Predictions are scored per participant and compared,
-on the same folds, with a logistic regression on age, normalised
-whole-brain volume and intracranial volume. The analysis plan and
-hypotheses were fixed in advance. Under the image-level split,
-every model reaches 96--99\% image accuracy and perfect participant-level
-balanced accuracy. Under subject-grouped splits in the age~$\geq$60 cohort,
-image accuracy falls to 49--52\%, AUC to 0.65--0.66, and no architecture
-reaches the baseline (AUC 0.72; paired difference $-0.06$ to $-0.08$,
-interval below zero for three of four models). Very Mild recall is
-0.38--0.42 for every model, above the baseline's 0.29 but at the cost of
-the other classes. Near-perfect accuracy on these files reflects the
-split, not the networks; once leakage and age are removed, 2D slice
-classifiers add nothing to age and two global volumes.
+\rev{Deep networks trained on the public OASIS-1 MRI slice release are often
+reported to stage dementia with near-perfect accuracy, including very mild
+dementia (Clinical Dementia Rating 0.5). Two properties of these files
+could produce such results without any disease signal: random image splits
+place near-identical slices of one person in training and test, and almost
+every young participant is labelled Non-Demented. In a pre-registered
+study, we separated these effects. Four architectures (ResNet18,
+DenseNet121, EfficientNet-B0 and ViT-B/16) were trained on 86,437 slices
+from 347 participants under an image-level split, as in earlier work, and
+under subject-grouped repeated cross-validation, in the full cohort and in
+participants aged 60 or over, whose classes do not differ in age. Each
+model was compared, on the same folds, with a logistic regression on age
+and two global brain volumes. Under the image-level split every model
+reached perfect participant-level accuracy, and a control with a matched
+training recipe showed that the split itself caused at least 90\% of this
+inflation. Under subject-grouped splits in the older cohort, no
+architecture exceeded the baseline (AUC 0.65 against 0.72), adding the
+image scores to the baseline did not improve it, and the architectures did
+not differ. Every model missed most cases of very mild dementia. On these
+files, near-perfect accuracy reflects the split rather than the network,
+and 2D slice classifiers added no detectable information beyond age and
+two global volumes. These conclusions are limited to a single-site data
+set without external validation.}
 \end{abstract}
 
 \begin{highlights}
-\item Random image splits of OASIS-1 slices give four networks near-perfect scores
-\item Subject-grouped cross-validation and an age 60+ cohort remove both shortcuts
-\item No network beat age, brain volume and head size on the same folds
-\item Very Mild dementia recall stayed below 0.5 for every architecture
-\item Analysis plan and hypotheses were fixed before any main training run
+\item \rev{Random image splits give four networks perfect scores on OASIS-1 MRI slices}
+\item \rev{A matched training recipe shows the split causes most of the inflation}
+\item \rev{In participants aged 60 or over, the classes do not differ in age}
+\item \rev{No network beat age and two brain volumes, or added to them}
+\item \rev{Every architecture missed most cases of very mild dementia}
 \end{highlights}
 
 \begin{keywords}
 Alzheimer's disease \sep dementia staging \sep structural MRI \sep data
-leakage \sep confounding \sep cross-validation \sep OASIS \sep deep learning
+leakage \sep confounding \sep cross-validation \sep OASIS
 \end{keywords}
 
 \maketitle
@@ -186,7 +189,7 @@ alone separates most classes; and the per-class performance on Very Mild
 dementia is rarely reported at the participant level. We therefore ask
 three questions, each fixed in advance as a directional hypothesis: how
 much of the reported accuracy disappears when the split is made at the
-participant level; whether, once the age shortcut is removed, the images
+participant level; whether, once \rev{the classes no longer differ in age}, the images
 add anything to age and two global brain volumes; and how well Very Mild
 dementia can be recognised once both shortcuts are controlled.
 
@@ -195,18 +198,37 @@ the split, the cohort and the comparison with a non-imaging baseline are
 the experimental factors, and the architectures are held to identical data,
 preprocessing and training budgets.
 
+\rev{This design extends earlier work on leakage in neuroimaging.
+\citet{yagis2021leakage} showed that slice-level splitting inflates the
+accuracy of 2D convolutional networks, and \citet{wen2020reproducible}
+found possible leakage in many published studies of Alzheimer's disease
+classification. Neither combined a leakage-controlled comparison with an
+age-restricted cohort and a non-imaging baseline fitted on the same folds,
+and neither examined the very mild class at the participant level. Here,
+the split, age and the image content are separated in a single design, on
+the slice release that most recent OASIS studies use, for convolutional
+networks and a vision transformer, with a control for the training recipe
+and an analysis plan fixed in advance. The methodological contribution is
+this attribution of a reported score to the split, to a confounder and to
+the images. The same design applies to other data sets in which
+participants contribute repeated acquisitions or in which the classes
+differ in age.}
+
 The key contributions of this work are:
 \begin{itemize}
   \item First, we measure the leakage effect on purpose. Every architecture is
   trained under both an image-level split, which reproduces the protocol of
   earlier work on these files, and subject-grouped 5$\times$5 repeated
-  cross-validation, with everything else identical, and the difference is
-  reported per class at the participant level.
+  cross-validation, \rev{with the same data, preprocessing and models}, and the difference is
+  reported per class at the participant level. \rev{A control run with the
+  grouped training recipe on the image-level split shows how much of the
+  difference is due to the split itself.}
   \item Second, we test whether the images add anything to age and two global
   brain volumes, by comparing every model on the same participants and folds
   with a logistic regression on age, normalised whole-brain volume (nWBV) and
   estimated total intracranial volume (eTIV), in an age~$\geq$60 cohort in
-  which the age shortcut is removed.
+  which \rev{the classes do not differ in age, and by adding each model's
+  score to that regression.}
   \item Third, we characterise the early-stage ceiling: Very Mild recall,
   its confusion with Non-Demented, and its calibration, once both leakage
   and age are controlled. The analysis plan, outcomes and three directional
@@ -238,15 +260,14 @@ Convolutional networks applied to whole volumes or to 2D slices are now the
 dominant approach to automated classification of Alzheimer's disease and
 mild cognitive impairment \citep{jo2019deep,ebrahimighahnavieh2020deep}.
 Most of this work uses the Alzheimer's Disease Neuroimaging Initiative
-(ADNI) \citep{jack2008adni}, OASIS, or both. Basaia et al.\ trained a 3D CNN on ADNI and
-tested it on an independent cohort \citep{basaia2019automated}, and Liu et
-al.\ showed that a model trained on one cohort can transfer, with some loss,
-to independently acquired data \citep{liu2022generalizable}; Bron et al.\
+(ADNI) \citep{jack2008adni}, OASIS, or both. \citet{basaia2019automated} trained a 3D CNN on ADNI and
+tested it on an independent cohort, and \citet{liu2022generalizable}
+showed that a model trained on one cohort can transfer, with some loss,
+to independently acquired data; \citet{bron2021crosscohort}
 found that deep and conventional classifiers lose a similar amount of
-accuracy when moved to a new cohort \citep{bron2021crosscohort}. Benchmarks such
+accuracy when moved to a new cohort. Benchmarks such
 as the CADDementia challenge \citep{bron2015caddementia} and the
-reproducible frameworks of Samper-Gonz{\'a}lez et al.\
-\citep{samper2018reproducible} and Wen et al.\ \citep{wen2020reproducible}
+reproducible frameworks of \citet{samper2018reproducible} and \citet{wen2020reproducible}
 established that, under a fixed and leakage-free protocol, accuracy for
 early-stage classification is far below the figures common in the wider
 literature. Architecture choice (residual, densely connected,
@@ -258,18 +279,17 @@ is held fixed.
 
 Leakage occurs when information about the test set is available during
 training. In neuroimaging, it most often arises from splitting slices,
-patches or repeat scans of one person across training and test. Wen et
-al.\ reviewed published AD classification studies and found suspected
-leakage in a substantial fraction of them \citep{wen2020reproducible}.
-Yagis et al.\ showed directly that slice-level splitting inflates 2D CNN
-accuracy on OASIS and other MRI sets \citep{yagis2021leakage}, and
-Rosenblatt et al.\ showed the same kind of inflation, from several forms of
-leakage, in connectome-based prediction \citep{rosenblatt2024leakage}. Beyond
-neuroimaging, Kapoor and Narayanan catalogued leakage as a cause of
-irreproducible results across machine-learning-based science
-\citep{kapoor2023leakage}, and Roberts et al.\ found that methodological
+patches or repeat scans of one person across training and test. \citet{wen2020reproducible} reviewed published AD classification studies and found suspected
+leakage in a substantial fraction of them.
+\citet{yagis2021leakage} showed directly that slice-level splitting inflates 2D CNN
+accuracy on OASIS and other MRI sets, and
+\citet{rosenblatt2024leakage} showed the same kind of inflation, from several forms of
+leakage, in connectome-based prediction. Beyond
+neuroimaging, \citet{kapoor2023leakage} catalogued leakage as a cause of
+irreproducible results across machine-learning-based science,
+and \citet{roberts2021pitfalls} found that methodological
 flaws, including leakage, left none of several hundred COVID-19 imaging
-models fit for clinical use \citep{roberts2021pitfalls}. With small test
+models fit for clinical use. With small test
 sets, a further problem is that a single split gives error bars that are
 wider than the differences being reported \citep{varoquaux2018cv}.
 Reviews of machine learning in medical imaging and psychiatry have
@@ -281,15 +301,14 @@ comparison with simple baselines
 
 A deep network will use whatever feature most easily separates the training
 labels, whether or not it is the feature of clinical interest
-\citep{geirhos2020shortcut}. DeGrave et al.\ showed that COVID-19 detectors
+\citep{geirhos2020shortcut}. \citet{degrave2021shortcuts} showed that COVID-19 detectors
 trained on radiographs relied on hospital-specific markers rather than on
-lung pathology \citep{degrave2021shortcuts}. In brain MRI, age is the
+lung pathology. In brain MRI, age is the
 strongest such variable: brain age can be predicted from structural scans
 with an error of a few years \citep{cole2017brainage,franke2019brainage}, and the loss of
 brain tissue that comes with normal ageing looks much like that of early
-dementia. Zhao et al.\ and Dinsdale et al.\ proposed training
-objectives that remove confounder information from learned features
-\citep{zhao2020confounder,dinsdale2021unlearning}. On OASIS-1, where the control group spans six
+dementia. \citet{zhao2020confounder} and \citet{dinsdale2021unlearning} proposed training
+objectives that remove confounder information from learned features. On OASIS-1, where the control group spans six
 decades and the dementia groups only the oldest three, age is not a nuisance
 variable but a near-complete predictor of the Non-Demented label for most
 participants.
@@ -309,10 +328,10 @@ work.}
 \toprule
 \emph{Study} & \emph{Data} & \emph{Model} & \emph{Leakage studied} & \emph{External test} & \emph{Relation to this work} \\
 \midrule
-Basaia et al.\ \citep{basaia2019automated} & ADNI + independent cohort & 3D CNN & No & Yes & Subject-level evaluation; does not address the OASIS slice release or age structure \\
-Wen et al.\ \citep{wen2020reproducible} & ADNI, AIBL, OASIS & 2D/3D CNNs & Yes & Yes & Reproducible framework; reviews leakage; architectures not compared under both protocols with a demographic baseline \\
-Yagis et al.\ \citep{yagis2021leakage} & OASIS, ADNI, PPMI, local PD cohort & Three 2D CNNs & Yes & No & Slice-level CV inflates accuracy by 29--55 points; age structure and per-class participant-level outcomes not the focus \\
-Liu et al.\ \citep{liu2022generalizable} & ADNI; NACC (external) & 3D CNN & No & Yes & Compared with a regional volume/thickness model; MCI detection AUC 0.62; not the OASIS slice release \\
+\citet{basaia2019automated} & ADNI + independent cohort & 3D CNN & No & Yes & Subject-level evaluation; does not address the OASIS slice release or age structure \\
+\citet{wen2020reproducible} & ADNI, AIBL, OASIS & 2D/3D CNNs & Yes & Yes & Reproducible framework; reviews leakage; architectures not compared under both protocols with a demographic baseline \\
+\citet{yagis2021leakage} & OASIS, ADNI, PPMI, local PD cohort & Three 2D CNNs & Yes & No & Slice-level CV inflates accuracy by 29--55 points; age structure and per-class participant-level outcomes not the focus \\
+\citet{liu2022generalizable} & ADNI; NACC (external) & 3D CNN & No & Yes & Compared with a regional volume/thickness model; MCI detection AUC 0.62; not the OASIS slice release \\
 This work & OASIS-1 slice release & ResNet18, DenseNet121, EfficientNet-B0, ViT-B/16 & Yes, by design & No & Leakage and age separated; paired comparison with age + nWBV + eTIV; pre-registered \\
 \bottomrule
 \end{tabular}
@@ -320,7 +339,7 @@ This work & OASIS-1 slice release & ResNet18, DenseNet121, EfficientNet-B0, ViT-
 
 Despite this body of work, the specific question of how much of the
 reported OASIS slice performance survives both a participant-level split
-\emph{and} the removal of the age shortcut, per architecture, per class
+\emph{and} \rev{a cohort in which the classes do not differ in age}, per architecture, per class
 and against a demographic baseline on the same folds, has not been
 answered, and motivates the evaluation in Section~\ref{sec:methods}.
 
@@ -584,7 +603,7 @@ the participant rather than of the disease.
 \hat{y}^{\mathrm{age}}_i = \mathrm{ND} \quad \text{if } \mathrm{age}_i < 60
 \]
 is correct for 181 of 347 participants (52\%) without any image. We remove
-this shortcut by also training and testing every model in the
+\rev{the age difference between the classes, and with it this rule,} by also training and testing every model in the
 age~$\geq$60 cohort $\{i : \mathrm{age}_i \geq 60\}$, which is the primary
 cohort.
 
@@ -616,7 +635,7 @@ every grouped model.
 \end{description}
 The question we ask is therefore not which architecture classifies best,
 but how much of $\bar{M}$ is explained by the split and by $a_i$, and what
-remains for Very Mild dementia once both are removed.
+remains for Very Mild dementia once both are \rev{controlled}.
 
 \subsection{Dataset Preparation}
 \label{sec:data}
@@ -645,24 +664,36 @@ same table; MMSE was not used because it enters the CDR rating. Table
 too few to learn from: they are excluded from training and from three-class
 scoring, kept in the binary task, and reported as individual cases.
 
+\rev{The class labels are global CDR scores, which grade the severity of
+dementia; they are not themselves a diagnosis of its cause. In OASIS-1, the
+participants with a CDR above 0 had a clinical diagnosis of very mild to
+moderate Alzheimer's disease \citep{marcus2007oasis}, without biomarker
+confirmation. The task studied here is therefore the staging of dementia
+severity by CDR. We call CDR~0.5 Very Mild dementia, as the release does,
+and not mild cognitive impairment, which is defined by different criteria
+\citep{petersen2004mci}. No model in this study is intended or validated
+for clinical use.}
+
 \begin{table*}[!t]
 \centering
 \caption{Participants and images by class in the OASIS-1 slice release. The
-age~$\geq$60 cohort is the pre-registered primary cohort.}
+age~$\geq$60 cohort is the pre-registered primary cohort. \rev{In it, the
+classes do not differ in age (Kruskal--Wallis test over Non-Demented, Very
+Mild and Mild, $p = 0.60$).}}
 \label{tab:cohort}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrrcr}
+\begin{tabular}{lrrrcrr}
 \toprule
- & \multicolumn{3}{c}{Full cohort} & & Age $\geq$ 60 \\
-\cmidrule{2-4}\cmidrule{6-6}
-\emph{Class (CDR)} & \emph{Participants} & \emph{Images} & \emph{Age, median (range)} & & \emph{Participants} \\
+ & \multicolumn{3}{c}{Full cohort} & & \multicolumn{2}{c}{Age $\geq$ 60} \\
+\cmidrule{2-4}\cmidrule{6-7}
+\emph{Class (CDR)} & \emph{Participants} & \emph{Images} & \emph{Age, median (range)} & & \emph{Participants} & \rev{\emph{Age, mean $\pm$ SD}} \\
 \midrule
-Non-Demented (0 or not rated) & 266 & 67,222 & 43.5 (18--94) & & 85 \\
-Very Mild (0.5) & 58 & 13,725 & 77 (62--90) & & 58 \\
-Mild (1) & 21 & 5,002 & 78 (65--96) & & 21 \\
-Moderate (2) & 2 & 488 & 78, 86 & & 2 \\
+Non-Demented (0 or not rated) & 266 & 67,222 & 43.5 (18--94) & & 85 & \rev{76.4 $\pm$ 8.9} \\
+Very Mild (0.5) & 58 & 13,725 & 77 (62--90) & & 58 & \rev{76.0 $\pm$ 7.0} \\
+Mild (1) & 21 & 5,002 & 78 (65--96) & & 21 & \rev{78.4 $\pm$ 7.9} \\
+Moderate (2) & 2 & 488 & 78, 86 & & 2 & \rev{82.0 $\pm$ 5.7} \\
 \midrule
-Total & 347 & 86,437 & & & 166 \\
+Total & 347 & 86,437 & & & 166 & \\
 \bottomrule
 \end{tabular}}
 \end{table*}
@@ -691,14 +722,25 @@ present throughout. OASIS-1 data \citep{marcus2007oasis}.}
 \end{figure*}
 
 \subsection{Cohorts}
+\label{sec:cohorts}
 
 The \emph{full cohort} is the release as used in the literature. In it, 181
 of 266 Non-Demented participants are under 60 and no dementia participant is
 younger than 62. The \emph{age~$\geq$60 cohort} (166 participants; every
-Non-Demented participant here has a CDR of 0) removes the age shortcut of
+Non-Demented participant here has a CDR of 0) removes \rev{the age difference
+between the classes that creates} the age shortcut of
 Section~\ref{sec:problem} and is the primary cohort. Models are trained and
 evaluated separately in each cohort, rather than trained on all
 participants and scored on a subset.
+
+\rev{In the age~$\geq$60 cohort the three classes have similar ages (Table
+\ref{tab:cohort}; Cohen's $d$ against Non-Demented $-0.05$ for Very Mild and
+$+0.23$ for Mild), and age alone does not separate CDR~0 from CDR~$\geq$0.5:
+its AUC is 0.51 (95\% interval 0.43--0.61), against 0.84 in the full cohort
+(post hoc). Restricting by age therefore removes age as
+a group-level shortcut. It does not stop a model from encoding age-related
+appearance within a class, which we examine in
+Section~\ref{sec:res-further}.}
 
 \subsection{Preprocessing}
 
@@ -793,10 +835,10 @@ another participant is not ($r = 0.12$). Under a random image split, one
 copy usually lands in training and the other in test. (b)~Age of every
 participant by class: all 181 participants under 60 are filed as
 Non-Demented, and the youngest participant with dementia is 62.
-(c)~Image accuracy under the two kinds of split. Left: Yagis et al.\
+(c)~Image accuracy under the two kinds of split. Left: \citet{yagis2021leakage}
 trained 2D CNNs on an OASIS data set with \emph{random} labels, which no
 model can learn; a slice-level split still gave about 96\% accuracy and a
-subject-level split about 50\% \citep{yagis2021leakage}. Right: the four
+subject-level split about 50\%. Right: the four
 models of this work (bars: mean; whiskers: range over models), with a
 subject-level split in the full cohort and in participants aged 60 or over.
 OASIS-1 data \citep{marcus2007oasis}.}
@@ -806,8 +848,10 @@ OASIS-1 data \citep{marcus2007oasis}.}
 Our two protocols implement the first group, as a leaked control, and the
 third, as the valid protocol; the non-imaging baseline that completes the
 third group is described in Section~\ref{sec:baseline}.
-Figure~\ref{fig:splits} contrasts the two protocols, which share all other
-settings.
+Figure~\ref{fig:splits} contrasts the two protocols, which share \rev{the
+data, preprocessing, models, learning rates, loss and stopping rule but, as
+described below, not the slice-sampling rule, the number of updates per
+epoch or the inner validation set}.
 
 \paragraph{Subject-grouped (the valid protocol).} Participants are assigned
 to five folds, stratified by class and by age~$\geq$60, and the assignment
@@ -829,6 +873,26 @@ validation participants also appeared in training, and 98.7\% of validation
 slices had the same slice index of the same participant, from another
 repeat acquisition, in the training set, consistent with $P_{\mathrm{twin}}$
 of Section~\ref{sec:problem}.
+
+\rev{\paragraph{Differences between the protocols, and a matched control.}
+Because the image-level protocol reproduces the recipe of earlier work, it
+differs from the grouped protocol in three respects besides the outer
+split. It samples every training slice once per epoch, which gives nearly
+four times as many updates per epoch (26,982 slices against $112 \times 64
+= 7{,}168$ in the first fold of the age~$\geq$60 cohort). Its inner
+validation slices come from participants who are also in training, so
+early stopping can reward memorisation. And it keeps the best epoch by that
+validation score. To measure how much of the difference between the
+protocols these choices explain, we added a matched control after review
+(post hoc). It keeps the image-level outer split, with the same test slices
+as the image-level runs, and uses the grouped recipe: 64 slices per
+training participant per epoch, capped at the number of updates of the
+matching grouped run, and an inner validation set of 15\% of the training
+participants, stratified by class, whose slices are removed from training.
+As a result, 139 of the 166 test participants (84\%) still have slices in
+training. The control was run for ResNet18 and ViT-B/16 in the
+age~$\geq$60 cohort, over the same 5$\times$5 folds (50 runs), and is
+reported in Section~\ref{sec:res-h1}.}
 
 \begin{figure*}[!t]
 \centering
@@ -868,8 +932,9 @@ of Section~\ref{sec:problem}.
 \caption{The two splitting protocols, shown for one fold and six
 participants with eight slices each. (a)~Image-level: slices are assigned
 at random, so every participant appears in training and test. (b)~Subject-grouped:
-whole participants are assigned to folds. Everything else (data,
-preprocessing, models and training budget) is identical.}
+whole participants are assigned to folds. \rev{Data, preprocessing and
+models are the same; the slice-sampling rule, the number of updates and the
+inner validation set differ (Section~\ref{sec:protocols}).}}
 \label{fig:splits}
 \end{figure*}
 
@@ -893,7 +958,20 @@ and bfloat16 mixed precision, for at most 30 epochs with early stopping on
 the inner validation participants' macro-F1 (patience 5); the best epoch is
 kept. The learning rate is chosen per model and cohort from $\{10^{-4},
 3\times10^{-4}, 10^{-3}\}$ on the inner validation sets of the first
-repeat only, and is then fixed for every run of both protocols. The design
+repeat only, and is then fixed for every run of both protocols. \rev{For
+each model and cohort, the five grid runs of the first repeat were trained
+on the training participants of each outer fold, and the learning rate with
+the highest mean inner-validation macro-F1 was kept; the outer test
+predictions of these runs were not used. All other settings (optimiser,
+weight decay, schedule, batch size, epoch limit, patience, 64 slices per
+participant and augmentation) were fixed in the analysis plan before any
+run, and the image-level runs reuse the learning rates chosen on grouped
+folds. No setting was therefore chosen on an outer test fold. One indirect
+route remains: every participant is a test participant in each repeat, so
+the participants whose validation scores chose the learning rate in the
+first repeat are test participants in other repeats. This route carries one
+choice among three values per model and cohort. The grid and the chosen
+values are in the project repository.} The design
 gives 4 models $\times$ 2 protocols $\times$ 2 cohorts $\times$ 5 repeats
 $\times$ 5 folds = 400 training runs; the computing environment is
 described in Section~\ref{sec:setup}.
@@ -941,6 +1019,20 @@ aggregation are secondary; they are reported without a winner unless a
 paired interval excludes zero, and without correction for multiple
 comparisons. Every run records its commit, the inventory hash and its full
 configuration.
+
+\rev{The bootstrap intervals hold the trained models fixed: they describe
+how the reported mean would vary with the sample of participants, not with
+retraining or with a new partition of the data. The five repeats reuse the
+same participants and are not independent, so the SD over repeats reported
+in the tables shows the variability due to training and partitioning but is
+not a standard error. As a post hoc sensitivity analysis, we also report, for comparison C2 and for the architecture
+comparisons, the corrected repeated cross-validation $t$ interval
+\citep{nadeau2003inference,bouckaert2004evaluating}. It is computed from
+the metric difference on each of the 25 outer test folds, with the
+variance inflated by the ratio of test to training participants (0.25) to
+account for the overlap between training sets. Analyses added in response
+to review are labelled post hoc and do not change the pre-registered
+hypotheses.}
 
 \subsection{Exploratory Attribution Analysis}
 \label{sec:attr-methods}
@@ -1031,13 +1123,15 @@ further 8.0. The median training time per run ranged from 0.9 minutes
 (ResNet18, subject-grouped) to 26.5 minutes (ViT-B/16, image-level).
 Image-level runs took three to three and a half times as long as grouped
 runs of the same model, because each of their epochs visits every
-training slice rather than 64 slices per participant.
+training slice rather than 64 slices per participant. \rev{The post hoc
+matched control of Section~\ref{sec:protocols} took 50 further
+runs and 1.3 GPU-hours.}
 
 \subsection{Effect of the Splitting Protocol on Performance (H1)}
 \label{sec:res-h1}
 
 We first compare each model under the image-level and the subject-grouped
-protocol, with everything else held fixed (comparison C1).
+protocol, \rev{with the same data, preprocessing and models} (comparison C1).
 
 With images split at random, every model in both cohorts reached
 0.960--0.986 image accuracy, perfect participant-level three-class balanced
@@ -1107,6 +1201,39 @@ Full & DenseNet121 & +0.225 & +0.144 [+0.114, +0.178] & +0.481 [+0.427, +0.530] 
 \bottomrule\end{tabular}}\end{table*}
 {}
 
+\rev{\paragraph{Matched control (post hoc).} The image-level runs differ
+from the grouped runs in their training recipe as well as in their split
+(Section~\ref{sec:protocols}). Trained with the grouped recipe on the same
+image-level split, ResNet18 and ViT-B/16 still reached three-class balanced
+accuracy of 0.942 and 0.972, AUC of 0.997 and 0.996 and Very Mild recall of
+0.921 and 0.962 in the age~$\geq$60 cohort, against 0.441 and 0.450
+balanced accuracy under the grouped protocol. The split alone therefore
+accounts for $+0.500$ of the $+0.559$ difference in balanced accuracy for
+ResNet18 (90\%) and $+0.521$ of $+0.550$ for ViT-B/16 (95\%), and for 99\%
+of the difference in AUC; the training recipe accounts for the rest
+(Table~\ref{tab:matched}). The control is conservative, because 16\% of its
+test participants had no slices in training. Scored one run at a time,
+from the slices of one test fold and one model, rather than pooled over the
+five fold models of a repeat, the matched runs reached balanced accuracy
+0.810 and 0.821, against 0.441 and 0.446 under the grouped protocol and
+1.000 under the image-level protocol as run. The inflation on these files
+is therefore a property of the split, not of the training recipe of earlier
+work.}
+
+\begin{table*}[!t]\color{blue}\centering\small
+\caption{Matched control (post hoc), age~$\geq$60 cohort: how much of the image-level minus subject-grouped difference (Table~\ref{tab:c1}) remains when the image-level split is trained with the grouped recipe (Section~\ref{sec:protocols}). (a)~Image-level protocol as run; (b)~image-level split with the grouped recipe; (c)~subject-grouped protocol. Difference of repeat means with 95\% paired bootstrap interval over participants; $^{*}$ interval excludes zero. Last column: share of the as-run difference in balanced accuracy that remains with the recipe matched.}\label{tab:matched}
+\resizebox{\linewidth}{!}{\begin{tabular}{llcccc}\toprule
+Model & Comparison & Binary AUC & 3-class balanced acc. & Very Mild recall & Share \\ \midrule
+ResNet18 & (a) $-$ (c) & +0.347 [+0.292, +0.403]$^{*}$ & +0.559 [+0.507, +0.607]$^{*}$ & +0.586 [+0.512, +0.661]$^{*}$ &  \\
+ & (b) $-$ (c) & +0.344 [+0.289, +0.398]$^{*}$ & +0.500 [+0.450, +0.546]$^{*}$ & +0.507 [+0.432, +0.580]$^{*}$ & 90\% \\
+ & (a) $-$ (b) & +0.003 [+0.001, +0.006]$^{*}$ & +0.058 [+0.036, +0.084]$^{*}$ & +0.079 [+0.042, +0.123]$^{*}$ &  \\
+\midrule
+ViT-B/16 & (a) $-$ (c) & +0.351 [+0.293, +0.414]$^{*}$ & +0.550 [+0.501, +0.598]$^{*}$ & +0.617 [+0.537, +0.697]$^{*}$ &  \\
+ & (b) $-$ (c) & +0.347 [+0.290, +0.408]$^{*}$ & +0.521 [+0.473, +0.568]$^{*}$ & +0.579 [+0.502, +0.654]$^{*}$ & 95\% \\
+ & (a) $-$ (b) & +0.004 [+0.001, +0.008]$^{*}$ & +0.029 [+0.015, +0.044]$^{*}$ & +0.038 [+0.016, +0.063]$^{*}$ &  \\
+\bottomrule\end{tabular}}\end{table*}
+{}
+
 \subsection{Image Models Versus a Demographic and Brain-Volume Baseline (H2)}
 \label{sec:res-h2}
 
@@ -1122,17 +1249,24 @@ model was lower in AUC, by $-0.062$ (DenseNet121, 95\% interval $-0.132$
 to $+0.002$), $-0.072$ (ResNet18, $-0.142$ to $-0.003$), $-0.075$
 (ViT-B/16, $-0.144$ to $-0.008$) and $-0.078$ (EfficientNet-B0, $-0.150$
 to $-0.008$). No model exceeded the baseline, so H2 is supported. The
-hypothesis allowed for no difference; the data show the images doing
-worse, with three of four intervals entirely below zero. Balanced accuracy
-was also lower ($-0.063$ to $-0.101$; interval below zero for
-EfficientNet-B0).
+hypothesis allowed for no difference; \rev{the point estimates favour the
+baseline, and three of four bootstrap intervals lie entirely below zero.}
+Balanced accuracy was also lower ($-0.063$ to $-0.101$; interval below zero for
+EfficientNet-B0). \rev{The bootstrap interval treats the trained models as
+fixed. With the corrected repeated cross-validation interval, which also
+reflects training and partition variability (Section~\ref{sec:stats}),
+every difference included zero (Appendix~\ref{app:corrected},
+Table~\ref{tab:corrected}). The images therefore did not do better than the
+baseline; the data do not establish that they did worse.}
 
 In the full cohort, where age carries most of the signal, the baseline
 reached AUC 0.888. ViT-B/16 ($-0.009$, $-0.033$ to $+0.015$) and
 EfficientNet-B0 ($-0.018$, $-0.041$ to $+0.004$) were indistinguishable from
 it. DenseNet121 ($-0.033$) and ResNet18 ($-0.041$) were lower, with
 intervals below zero. Every model was lower in balanced accuracy
-($-0.053$ to $-0.120$; interval below zero for all but ViT-B/16).
+($-0.053$ to $-0.120$; interval below zero for all but ViT-B/16). \rev{Under
+the corrected interval, none of these full-cohort differences excluded
+zero.}
 
 \begin{figure*}[!t]
 \centering
@@ -1143,6 +1277,48 @@ difference of repeat means; bars: 95\% paired bootstrap interval over
 participants. Negative values favour the baseline.}
 \label{fig:baseline}
 \end{figure*}
+{}
+
+\rev{\paragraph{Image score added to the baseline (post hoc).}
+Table~\ref{tab:main} and Figure~\ref{fig:baseline} compare each image model
+with the baseline; they show that no image model did better, but not
+whether the images carry information that age and the two volumes do not.
+To test this directly, we added each grouped model's out-of-fold image
+score to the baseline regression (age, nWBV and eTIV), fitted on the same
+folds with the same procedure, and compared it with the baseline on the
+same participants. For the binary task the image score was the log-odds of
+$P(\mathrm{CDR} \geq 0.5)$; for the three-class task, the log-odds of Very
+Mild and of Mild against Non-Demented. In the age~$\geq$60 cohort, adding
+the image score changed AUC by $-0.020$ to $+0.003$ and three-class
+balanced accuracy by $-0.020$ to $+0.012$, and every interval included zero
+(Table~\ref{tab:combined}). The intervals rule out an AUC gain larger than
+about 0.02. The same held in the full cohort ($0.000$ to $+0.007$ in AUC).
+In the other direction, age and the two volumes improved every image
+model, by $+0.056$ to $+0.082$ in AUC in the age~$\geq$60 cohort. The one
+exception was Very Mild recall, which rose from 0.290 to between 0.321 and
+0.348 when the image score was added; the interval excluded zero for
+EfficientNet-B0 only ($+0.059$). One caveat applies: the image scores of
+the participants used to fit the combined model come from networks whose
+training set included the outer test fold, so the test labels can reach the
+combined model's few weights indirectly; the test participants' own image
+scores never come from a network that was trained on them. Within these
+limits, the 2D slices carried no detectable information about CDR beyond
+age and two global volumes, apart from a small gain in Very Mild recall.}
+
+\begin{table*}[!t]\color{blue}\centering\small
+\caption{Does the image score add to age and brain volumes? (post hoc). Logistic regression on age, nWBV, eTIV and the out-of-fold score of each subject-grouped image model, minus the same regression without the image score (the baseline), on the same folds and participants. Difference of repeat means with 95\% paired bootstrap interval over participants; $^{*}$ interval excludes zero. Baseline values are in Table~\ref{tab:main}.}\label{tab:combined}
+\resizebox{\linewidth}{!}{\begin{tabular}{llccc}\toprule
+Cohort & Image score from & Binary AUC & 3-class balanced acc. & Very Mild recall \\ \midrule
+Age $\geq$ 60 & DenseNet121 & -0.007 [-0.023, +0.008] & -0.001 [-0.035, +0.036] & +0.045 [-0.004, +0.096] \\
+ & EfficientNet-B0 & +0.003 [-0.017, +0.023] & +0.008 [-0.021, +0.038] & +0.059 [+0.004, +0.114]$^{*}$ \\
+ & ResNet18 & -0.014 [-0.035, +0.007] & +0.012 [-0.022, +0.049] & +0.048 [-0.003, +0.100] \\
+ & ViT-B/16 & -0.020 [-0.043, +0.002] & -0.020 [-0.070, +0.028] & +0.031 [-0.017, +0.081] \\
+\midrule
+Full & DenseNet121 & +0.005 [-0.003, +0.013] & -0.003 [-0.048, +0.038] & -0.017 [-0.078, +0.040] \\
+ & EfficientNet-B0 & +0.000 [-0.009, +0.011] & +0.019 [-0.025, +0.061] & +0.028 [-0.052, +0.104] \\
+ & ResNet18 & +0.004 [-0.004, +0.011] & -0.013 [-0.050, +0.021] & +0.000 [-0.077, +0.073] \\
+ & ViT-B/16 & +0.007 [-0.001, +0.015] & +0.014 [-0.035, +0.064] & +0.003 [-0.087, +0.087] \\
+\bottomrule\end{tabular}}\end{table*}
 {}
 
 \subsection{Recognition of Very Mild Dementia (H3)}
@@ -1195,7 +1371,9 @@ $+0.032$; Very Mild recall $+0.128$ and $+0.093$), and EfficientNet-B0 was
 higher than DenseNet121 in Very Mild recall ($+0.097$). These are
 secondary comparisons, not corrected for multiplicity, in the cohort where
 age carries most of the signal, and none of the models exceeded the
-baseline there.
+baseline there. \rev{With the corrected repeated cross-validation interval
+(Section~\ref{sec:stats}), no pairwise difference between architectures
+excluded zero in either cohort, including these.}
 {}
 
 \subsection{Further Analyses: Age, Aggregation, Calibration and Moderate Cases}
@@ -1211,6 +1389,24 @@ only 57--73\% of those aged 60 or over. The young majority of the
 Non-Demented class is what makes full-cohort numbers look good; the same
 models are much less accurate on the older Non-Demented participants who
 actually need to be told apart from Very Mild cases.
+
+\rev{\paragraph{Age within the age~$\geq$60 cohort (post hoc).} Age does not
+separate the classes in this cohort (Section~\ref{sec:cohorts}), but a model
+could still encode age-related appearance. Within each class, the binary
+score of DenseNet121 and ViT-B/16 rose slightly with age (Spearman
+$\rho = +0.22$ and $+0.25$ among CDR~0 participants, $p = 0.047$ and
+$0.021$; $+0.23$ and $+0.22$ among CDR~$\geq$0.5 participants, $p = 0.038$
+and $0.052$), whereas the scores of EfficientNet-B0 and ResNet18 did not
+($|\rho| \leq 0.10$, $p \geq 0.36$). To check that the residual age
+difference between classes does not drive the main result, we matched each
+CDR~$\geq$0.5 participant to the CDR~0 participant nearest in age, within
+2 years and without replacement (68 of 81 matched; mean age 76.1 in both
+groups), and re-scored the existing out-of-fold predictions on these
+participants without retraining. The image models reached AUC 0.626--0.635
+and the baseline 0.702, the same pattern as in the whole cohort. Models
+trained in the full cohort and scored on the same age-matched participants
+reached AUC 0.628--0.696, close to the age~$\geq$60 models, which is
+consistent with age carrying most of their full-cohort performance.}
 
 \paragraph{Aggregation, ordinal error and calibration.} Majority vote over
 slices changed three-class balanced accuracy by at most 0.014 from the
@@ -1282,9 +1478,12 @@ spatial preference would give.}
 \paragraph{Principal findings.} On the OASIS-1 slice release, we found that
 four architectures from two families reached perfect participant-level
 staging when images were split at random, and that all four fell to near the
-level of the largest class when participants were kept apart. In the cohort without
-young controls, none of them matched a logistic regression on age and two
-global volumes from the public OASIS-1 table, and all of them missed most
+level of the largest class when participants were kept apart. \rev{A
+control with the grouped training recipe showed that the split itself, not
+the recipe, produced at least 90\% of this difference.} In the cohort without
+young controls, none of them \rev{exceeded} a logistic regression on age and two
+global volumes from the public OASIS-1 table, \rev{adding their scores to
+that regression did not improve it,} and all of them missed most
 Very Mild participants. The three pre-registered hypotheses held.
 
 \paragraph{What the near-perfect numbers measure.} Under random image
@@ -1306,8 +1505,11 @@ It can only be prevented by how the data are split.
 models reached AUC 0.85--0.88, which looks respectable, but age alone
 reaches 0.84 on the same folds and age with two volumes 0.89. The models
 classified almost every Non-Demented participant under 60 correctly and far
-fewer of those over 60. Restricting the cohort to participants aged 60 or over removes this
-shortcut, and with it most of the apparent performance. The age~$\geq$60
+fewer of those over 60. Restricting the cohort to participants aged 60 or over removes \rev{the
+age difference between the classes}, and with it most of the apparent performance. \rev{It
+does not remove age from the images: within each class, the scores of two
+of the four models still rose slightly with age. On participants matched
+for age, the images still did not reach the baseline.} The age~$\geq$60
 cohort is the clinically relevant one, because it is where Very Mild cases
 must be told apart from normal ageing. We recommend that results on OASIS-1,
 and on other data sets in which control and patient groups differ in age,
@@ -1327,7 +1529,8 @@ networks and the vision transformer therefore performed alike on these
 slices. ViT-B/16 was ahead of DenseNet121 and ResNet18 only in the full
 cohort, where age carries most of the signal, so its advantage there may
 reflect a better use of age-related appearance rather than of disease
-information; we did not test this. In practice, the cheapest model did as
+information; we did not test this. \rev{That advantage also disappeared
+under the corrected repeated cross-validation interval.} In practice, the cheapest model did as
 well as the most expensive one: a median subject-grouped run took 0.9
 minutes for ResNet18 and 8.3 minutes for ViT-B/16.
 
@@ -1335,14 +1538,28 @@ minutes for ResNet18 and 8.3 minutes for ViT-B/16.
 than the baseline's 0.29, the one place where the images helped. The
 gain came from calling more participants Very Mild, so Non-Demented
 participants were also called Very Mild more often, and Mild cases were
-largely missed. Probabilities were poorly calibrated. A 2D model on
+largely missed. \rev{Adding the image score to the baseline raised Very
+Mild recall slightly, from 0.29 to between 0.32 and 0.35, which is the
+only sign in our data that the slices carry information the two volumes
+do not.} Probabilities were poorly calibrated. A 2D model on
 fixed slice indices, which do not target the medial temporal lobe, may
 simply not see the brain regions where early tissue loss is most visible. This
 paper does not test that.
 
 \paragraph{Limitations.} This is a single-site, single-visit data set with
 no external test set; the results describe what the OASIS-1 slices support,
-not what MRI can do in general. The released files omit 19 OASIS-1
+not what MRI can do in general. \rev{Subject-grouped cross-validation
+estimates performance on new participants from the same site, scanner and
+protocol; it says nothing about other sites, and the same holds for the
+failures reported here. Class weights balance the loss but cannot add
+information about the rare classes: the Mild class rests on 21 people, and
+its recall was low (0.07 to 0.30) and varied between repeats (SD up to
+0.16); the two Moderate participants were too few to train on. The post hoc
+comparisons have their own limits: the matched control covers two
+architectures in one cohort, and the combined model uses image scores from
+networks trained with the outer test fold. Statements about which model is
+better, or about small effects, are therefore not supported by these
+data.} The released files omit 19 OASIS-1
 participants with CDR 0.5 or 1, which reduces the number of early cases.
 The models use the released JPEG slices at fixed indices, with the scalp
 and other non-brain tissue present. We did not test skull-stripped or
@@ -1365,12 +1582,17 @@ By training four architectures under an image-level and a subject-grouped
 protocol, in the full cohort and in participants aged 60 or over, and
 comparing each with a demographic baseline on the same folds, we found that
 the image-level split alone produces perfect participant-level scores for
-every model, and that once participants are kept apart and age is
-controlled, no model matches a logistic regression on age, nWBV and eTIV.
-Very Mild dementia remains undetected in more than half of cases. These
+every model, \rev{and that the split itself, not the training recipe,
+causes most of this inflation. Once participants are kept apart and the
+classes do not differ in age, no model exceeds a logistic regression on
+age, nWBV and eTIV, and adding the image scores to that regression does not
+improve it.} Very Mild dementia remains undetected in more than half of cases. These
 results do not show that structural MRI carries no early-stage signal; they
 show that 2D classifiers on fixed, unregistered slice indices do not
-extract it from these files. Future work will test skull-stripped,
+extract it from these files. \rev{They hold for one single-site data set of
+166 participants aged 60 or over, with few Mild cases, preprocessed slices
+rather than volumes, hyperparameters chosen on a small grid and no external
+test set, and they should be read within these limits.} Future work will test skull-stripped,
 registered volumes with anatomy-targeted slice selection and 3D models, and
 external validation on independently acquired cohorts. Until then, studies
 on these files should split by participant, report an age-restricted
@@ -1393,7 +1615,14 @@ OASIS-1 is available from \url{https://www.oasis-brains.org}. Code, fold
 assignments, per-run outputs and the time-stamped analysis plan (git tag
 \texttt{prereg-paper1}) are available in
 the project repository,
-\url{https://github.com/atang-ncat/elikem-doctoral-work}.
+\url{https://github.com/atang-ncat/elikem-doctoral-work}. \rev{The
+repository contains the analysis plan and hypotheses as fixed before the
+main runs; the image inventory and the fold assignments with their
+checksums; the random seed (20261102) and the rule from which each run's
+seeds are derived; the full configuration, code commit and outputs of every
+run; the learning-rate grid and the chosen values; and the scripts that
+produce every table and figure, including the post hoc
+analyses.}
 
 
 \section*{Acknowledgments}
@@ -1401,442 +1630,1791 @@ Data were provided by OASIS-1: Cross-Sectional. Principal Investigators:
 D.~Marcus, R.~Buckner, J.~Csernansky, J.~Morris; P50 AG05681, P01 AG03991,
 P01 AG026276, R01 AG021910, P20 MH071616, U24 RR021382.
 
+\rev{\appendix
+\section{Corrected repeated cross-validation intervals}
+\label{app:corrected}
+Table~\ref{tab:corrected} repeats comparison C2 with the corrected
+repeated cross-validation interval described in Section~\ref{sec:stats}
+(post hoc). The corrected intervals are about twice as
+wide as the bootstrap intervals, because they also reflect the variability
+due to training and to the partition of the participants into folds. The
+point estimates differ slightly between the two rows because the corrected
+interval averages metrics computed within each fold, whereas the bootstrap
+row uses the pooled predictions of each repeat. No model exceeded the
+baseline under either interval, so H2 holds under both. Under the
+corrected interval no difference excluded zero in either cohort, and no
+pairwise difference between architectures excluded zero (not shown).}
+
+\begin{table*}[!t]\color{blue}\centering\small
+\caption{Comparison C2 with two kinds of interval (post hoc). B: difference of repeat means with the paired bootstrap interval over participants used throughout the paper (Table~\ref{tab:main}, Figure~\ref{fig:baseline}). C: mean of the per-fold differences over the 25 outer folds with the corrected repeated cross-validation $t$ interval \citep{nadeau2003inference}, which also reflects training and partition variability. $^{*}$ interval excludes zero.}\label{tab:corrected}
+\resizebox{\linewidth}{!}{\begin{tabular}{lllccc}\toprule
+Cohort & Model & & Binary AUC & 3-class balanced acc. & Very Mild recall \\ \midrule
+Age $\geq$ 60 & DenseNet121 & B & -0.062 [-0.132, +0.002] & -0.082 [-0.162, +0.001] & +0.128 [+0.021, +0.229]$^{*}$ \\
+ & & C & -0.037 [-0.168, +0.095] & -0.084 [-0.239, +0.072] & +0.125 [-0.142, +0.391] \\
+ & EfficientNet-B0 & B & -0.078 [-0.150, -0.008]$^{*}$ & -0.101 [-0.181, -0.017]$^{*}$ & +0.097 [-0.016, +0.200] \\
+ & & C & -0.040 [-0.153, +0.073] & -0.105 [-0.242, +0.031] & +0.093 [-0.140, +0.326] \\
+ & ResNet18 & B & -0.072 [-0.142, -0.003]$^{*}$ & -0.072 [-0.164, +0.020] & +0.124 [+0.004, +0.236]$^{*}$ \\
+ & & C & -0.041 [-0.175, +0.093] & -0.077 [-0.248, +0.094] & +0.123 [-0.128, +0.375] \\
+ & ViT-B/16 & B & -0.075 [-0.144, -0.008]$^{*}$ & -0.063 [-0.141, +0.016] & +0.093 [-0.015, +0.200] \\
+ & & C & -0.037 [-0.172, +0.099] & -0.072 [-0.239, +0.096] & +0.091 [-0.171, +0.353] \\
+\midrule
+Full & DenseNet121 & B & -0.033 [-0.057, -0.009]$^{*}$ & -0.119 [-0.207, -0.036]$^{*}$ & -0.103 [-0.242, +0.035] \\
+ & & C & +0.004 [-0.020, +0.029] & -0.116 [-0.235, +0.003] & -0.105 [-0.306, +0.096] \\
+ & EfficientNet-B0 & B & -0.018 [-0.041, +0.004] & -0.089 [-0.168, -0.009]$^{*}$ & -0.007 [-0.157, +0.143] \\
+ & & C & +0.003 [-0.028, +0.033] & -0.093 [-0.228, +0.042] & -0.008 [-0.247, +0.232] \\
+ & ResNet18 & B & -0.041 [-0.069, -0.013]$^{*}$ & -0.120 [-0.203, -0.034]$^{*}$ & -0.069 [-0.193, +0.060] \\
+ & & C & -0.013 [-0.062, +0.035] & -0.123 [-0.253, +0.007] & -0.066 [-0.317, +0.185] \\
+ & ViT-B/16 & B & -0.009 [-0.033, +0.015] & -0.052 [-0.142, +0.034] & +0.024 [-0.116, +0.158] \\
+ & & C & +0.006 [-0.029, +0.041] & -0.058 [-0.196, +0.079] & +0.024 [-0.211, +0.259] \\
+\bottomrule\end{tabular}}\end{table*}
+{}
+\clearpage
+
 % bibliography (compiled from the .bib files)
-\begin{thebibliography}{54}
-\providecommand{\natexlab}[1]{#1}
-\providecommand{\url}[1]{\texttt{#1}}
-\expandafter\ifx\csname urlstyle\endcsname\relax
-  \providecommand{\doi}[1]{doi: #1}\else
-  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+\begin{thebibliography}{}
 
-\bibitem[Scheltens et~al.(2021)Scheltens, De~Strooper, Kivipelto,
-  et~al.]{scheltens2021alzheimers}
-Philip Scheltens, Bart De~Strooper, Miia Kivipelto, et~al.
-\newblock Alzheimer's disease.
-\newblock \emph{The Lancet}, 397\penalty0 (10284):\penalty0 1577--1590, 2021.
-\newblock \doi{10.1016/S0140-6736(20)32205-4}.
+\bibitem [\protect \citeauthoryear {%
+Adebayo%
+\ \protect \BOthers {.}}{%
+Adebayo%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2018}}%
+}]{%
+adebayo2018sanity}
+\APACinsertmetastar {%
+adebayo2018sanity}%
+\begin{APACrefauthors}%
+Adebayo, J.%
+, Gilmer, J.%
+, Muelly, M.%
+, Goodfellow, I.%
+, Hardt, M.%
+\BCBL {}\ \BBA {} Kim, B.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2018}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Sanity Checks for Saliency Maps} {Sanity checks for
+  saliency maps}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {Advances in Neural Information Processing Systems
+  (NeurIPS)} {Advances in neural information processing systems (neurips)}\
+  (\BVOL~31, \BPGS\ 9505--9515).
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[{GBD 2019 Dementia Forecasting Collaborators}(2022)]{gbd2022dementia}
-{GBD 2019 Dementia Forecasting Collaborators}.
-\newblock Estimation of the global prevalence of dementia in 2019 and
-  forecasted prevalence in 2050: An analysis for the {Global Burden of Disease
-  Study} 2019.
-\newblock \emph{The Lancet Public Health}, 7\penalty0 (2):\penalty0 e105--e125,
-  2022.
-\newblock \doi{10.1016/S2468-2667(21)00249-8}.
+\bibitem [\protect \citeauthoryear {%
+Aftave%
+\ \protect \BOthers {.}}{%
+Aftave%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2026}}%
+}]{%
+aftave2026gan}
+\APACinsertmetastar {%
+aftave2026gan}%
+\begin{APACrefauthors}%
+Aftave, S.%
+, Chakraborty, I.%
+, Dev, C.%
+, Dewan, S\BPBI K.%
+, Dasgupta, M.%
+, Shah, D.%
+\BCBL {}\ \BBA {} Dutta, A.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2026}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {A Hyperparameter-Tuned {GAN}-Enhanced Deep Learning for
+  {Alzheimer's} Detection} {A hyperparameter-tuned {GAN}-enhanced deep learning
+  for {Alzheimer's} detection}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {2026 Fourth International Conference on Secure Cyber
+  Computing and Communications (ICSCCC)} {2026 fourth international conference
+  on secure cyber computing and communications (icsccc)}\ (\BPGS\ 1085--1090).
+\newblock
+\begin{APACrefDOI} \doi{10.1109/icsccc69031.2026.11600246} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Frisoni et~al.(2010)Frisoni, Fox, Jack, Scheltens, and
-  Thompson]{frisoni2010clinical}
-Giovanni~B. Frisoni, Nick~C. Fox, Clifford~R. Jack, Philip Scheltens, and
-  Paul~M. Thompson.
-\newblock The clinical use of structural {MRI} in {Alzheimer} disease.
-\newblock \emph{Nature Reviews Neurology}, 6\penalty0 (2):\penalty0 67--77,
-  2010.
-\newblock \doi{10.1038/nrneurol.2009.215}.
+\bibitem [\protect \citeauthoryear {%
+Aithal%
+}{%
+Aithal%
+}{%
+{\protect \APACyear {2023}}%
+}]{%
+aithal2023kaggle}
+\APACinsertmetastar {%
+aithal2023kaggle}%
+\begin{APACrefauthors}%
+Aithal, N.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2023}{}{}.
+\newblock
+\APACrefbtitle {{OASIS} {Alzheimer's} Detection.} {{OASIS} {Alzheimer's}
+  detection.}
+\newblock
+\APAChowpublished {Kaggle dataset, version 1, Apache 2.0 licence}.
+\newblock
+\begin{APACrefURL}
+  \url{https://www.kaggle.com/datasets/ninadaithal/imagesoasis}
+  \end{APACrefURL}
+\newblock
+\APACrefnote{Derived from OASIS-1 (Marcus et al., 2007)}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Jack et~al.(2013)Jack, Knopman, Jagust, et~al.]{jack2013tracking}
-Clifford~R. Jack, David~S. Knopman, William~J. Jagust, et~al.
-\newblock Tracking pathophysiological processes in {Alzheimer's} disease: An
-  updated hypothetical model of dynamic biomarkers.
-\newblock \emph{The Lancet Neurology}, 12\penalty0 (2):\penalty0 207--216,
-  2013.
-\newblock \doi{10.1016/S1474-4422(12)70291-0}.
+\bibitem [\protect \citeauthoryear {%
+Almalki%
+, Khadidos%
+, Alhebaishi%
+\BCBL {}\ \BBA {} Senan%
+}{%
+Almalki%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2025}}%
+}]{%
+almalki2025hybrid}
+\APACinsertmetastar {%
+almalki2025hybrid}%
+\begin{APACrefauthors}%
+Almalki, H.%
+, Khadidos, A\BPBI O.%
+, Alhebaishi, N.%
+\BCBL {}\ \BBA {} Senan, E\BPBI M.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2025}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Early Detection of {Alzheimer's} Disease Progression
+  Stages Using Hybrid of {CNN} and Transformer Encoder Models} {Early detection
+  of {Alzheimer's} disease progression stages using hybrid of {CNN} and
+  transformer encoder models}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Scientific Reports}{15}{1}{}.
+\newblock
+\begin{APACrefDOI} \doi{10.1038/s41598-025-01072-5} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Litjens et~al.(2017)Litjens, Kooi, Bejnordi,
-  et~al.]{litjens2017survey}
-Geert Litjens, Thijs Kooi, Babak~Ehteshami Bejnordi, et~al.
-\newblock A survey on deep learning in medical image analysis.
-\newblock \emph{Medical Image Analysis}, 42:\penalty0 60--88, 2017.
-\newblock \doi{10.1016/j.media.2017.07.005}.
+\bibitem [\protect \citeauthoryear {%
+Arbabshirani%
+, Plis%
+, Sui%
+\BCBL {}\ \BBA {} Calhoun%
+}{%
+Arbabshirani%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2017}}%
+}]{%
+arbabshirani2017single}
+\APACinsertmetastar {%
+arbabshirani2017single}%
+\begin{APACrefauthors}%
+Arbabshirani, M\BPBI R.%
+, Plis, S.%
+, Sui, J.%
+\BCBL {}\ \BBA {} Calhoun, V\BPBI D.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2017}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Single Subject Prediction of Brain Disorders in
+  Neuroimaging: Promises and Pitfalls} {Single subject prediction of brain
+  disorders in neuroimaging: Promises and pitfalls}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{NeuroImage}{145}{}{137--165}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.neuroimage.2016.02.079} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Jo et~al.(2019)Jo, Nho, and Saykin]{jo2019deep}
-Taeho Jo, Kwangsik Nho, and Andrew~J. Saykin.
-\newblock Deep learning in {Alzheimer's} disease: Diagnostic classification and
-  prognostic prediction using neuroimaging data.
-\newblock \emph{Frontiers in Aging Neuroscience}, 11:\penalty0 220, 2019.
-\newblock \doi{10.3389/fnagi.2019.00220}.
+\bibitem [\protect \citeauthoryear {%
+Basaia%
+\ \protect \BOthers {.}}{%
+Basaia%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2019}}%
+}]{%
+basaia2019automated}
+\APACinsertmetastar {%
+basaia2019automated}%
+\begin{APACrefauthors}%
+Basaia, S.%
+, Agosta, F.%
+, Wagner, L.%
+, Canu, E.%
+, Magnani, G.%
+, Santangelo, R.%
+\BCBL {}\ \BBA {} Filippi, M.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2019}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Automated Classification of {Alzheimer's} Disease and
+  Mild Cognitive Impairment Using a Single {MRI} and Deep Neural Networks}
+  {Automated classification of {Alzheimer's} disease and mild cognitive
+  impairment using a single {MRI} and deep neural networks}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{NeuroImage: Clinical}{21}{}{101645}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.nicl.2018.101645} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Ebrahimighahnavieh et~al.(2020)Ebrahimighahnavieh, Luo, and
-  Chiong]{ebrahimighahnavieh2020deep}
-Mr~Amir Ebrahimighahnavieh, Suhuai Luo, and Raymond Chiong.
-\newblock Deep learning to detect {Alzheimer's} disease from neuroimaging: A
-  systematic literature review.
-\newblock \emph{Computer Methods and Programs in Biomedicine}, 187:\penalty0
-  105242, 2020.
-\newblock \doi{10.1016/j.cmpb.2019.105242}.
+\bibitem [\protect \citeauthoryear {%
+B{\"o}hle%
+, Eitel%
+, Weygandt%
+\BCBL {}\ \BBA {} Ritter%
+}{%
+B{\"o}hle%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2019}}%
+}]{%
+bohle2019lrp}
+\APACinsertmetastar {%
+bohle2019lrp}%
+\begin{APACrefauthors}%
+B{\"o}hle, M.%
+, Eitel, F.%
+, Weygandt, M.%
+\BCBL {}\ \BBA {} Ritter, K.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2019}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Layer-wise Relevance Propagation for Explaining Deep
+  Neural Network Decisions in {MRI}-based {Alzheimer's} Disease Classification}
+  {Layer-wise relevance propagation for explaining deep neural network
+  decisions in {MRI}-based {Alzheimer's} disease classification}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Frontiers in Aging Neuroscience}{11}{}{194}.
+\newblock
+\begin{APACrefDOI} \doi{10.3389/fnagi.2019.00194} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Wen et~al.(2020)Wen, Thibeau-Sutre, Diaz-Melo, Samper-Gonz{\'a}lez,
-  Routier, Bottani, Dormont, Durrleman, Burgos, and
-  Colliot]{wen2020reproducible}
-Junhao Wen, Elina Thibeau-Sutre, Mauricio Diaz-Melo, Jorge Samper-Gonz{\'a}lez,
-  Alexandre Routier, Simona Bottani, Didier Dormont, Stanley Durrleman, Ninon
-  Burgos, and Olivier Colliot.
-\newblock Convolutional neural networks for classification of {Alzheimer's}
-  disease: Overview and reproducible evaluation.
-\newblock \emph{Medical Image Analysis}, 63:\penalty0 101694, 2020.
-\newblock \doi{10.1016/j.media.2020.101694}.
+\bibitem [\protect \citeauthoryear {%
+Bouckaert%
+\ \BBA {} Frank%
+}{%
+Bouckaert%
+\ \BBA {} Frank%
+}{%
+{\protect \APACyear {2004}}%
+}]{%
+bouckaert2004evaluating}
+\APACinsertmetastar {%
+bouckaert2004evaluating}%
+\begin{APACrefauthors}%
+Bouckaert, R\BPBI R.%
+\BCBT {}\ \BBA {} Frank, E.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2004}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Evaluating the Replicability of Significance Tests for
+  Comparing Learning Algorithms} {Evaluating the replicability of significance
+  tests for comparing learning algorithms}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {Advances in Knowledge Discovery and Data Mining ({PAKDD}
+  2004)} {Advances in knowledge discovery and data mining ({PAKDD} 2004)}\
+  (\BVOL\ 3056, \BPGS\ 3--12).
+\newblock
+\APACaddressPublisher{Berlin, Heidelberg}{Springer}.
+\newblock
+\begin{APACrefDOI} \doi{10.1007/978-3-540-24775-3_3} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Arbabshirani et~al.(2017)Arbabshirani, Plis, Sui, and
-  Calhoun]{arbabshirani2017single}
-Mohammad~R. Arbabshirani, Sergey Plis, Jing Sui, and Vince~D. Calhoun.
-\newblock Single subject prediction of brain disorders in neuroimaging:
-  Promises and pitfalls.
-\newblock \emph{NeuroImage}, 145:\penalty0 137--165, 2017.
-\newblock \doi{10.1016/j.neuroimage.2016.02.079}.
+\bibitem [\protect \citeauthoryear {%
+Bron%
+\ \protect \BOthers {.}}{%
+Bron%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2021}}%
+}]{%
+bron2021crosscohort}
+\APACinsertmetastar {%
+bron2021crosscohort}%
+\begin{APACrefauthors}%
+Bron, E\BPBI E.%
+, Klein, S.%
+, Papma, J\BPBI M.%
+, Jiskoot, L\BPBI C.%
+, Venkatraghavan, V.%
+, Linders, J.%
+\BDBL {}van~der Lugt, A.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2021}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Cross-cohort Generalizability of Deep and Conventional
+  Machine Learning for {MRI}-based Diagnosis and Prediction of {Alzheimer's}
+  Disease} {Cross-cohort generalizability of deep and conventional machine
+  learning for {MRI}-based diagnosis and prediction of {Alzheimer's}
+  disease}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{NeuroImage: Clinical}{31}{}{102712}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.nicl.2021.102712} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Marcus et~al.(2007)Marcus, Wang, Parker, Csernansky, Morris, and
-  Buckner]{marcus2007oasis}
-Daniel~S. Marcus, Tracy~H. Wang, Jamie Parker, John~G. Csernansky, John~C.
-  Morris, and Randy~L. Buckner.
-\newblock Open access series of imaging studies ({OASIS}): Cross-sectional
-  {MRI} data in young, middle aged, nondemented, and demented older adults.
-\newblock \emph{Journal of Cognitive Neuroscience}, 19\penalty0 (9):\penalty0
-  1498--1507, 2007.
-\newblock \doi{10.1162/jocn.2007.19.9.1498}.
+\bibitem [\protect \citeauthoryear {%
+Bron%
+\ \protect \BOthers {.}}{%
+Bron%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2015}}%
+}]{%
+bron2015caddementia}
+\APACinsertmetastar {%
+bron2015caddementia}%
+\begin{APACrefauthors}%
+Bron, E\BPBI E.%
+, Smits, M.%
+, van~der Flier, W\BPBI M.%
+, Vrenken, H.%
+, Barkhof, F.%
+, Scheltens, P.%
+\BDBL {}Klein, S.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2015}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Standardized Evaluation of Algorithms for Computer-aided
+  Diagnosis of Dementia Based on Structural {MRI}: The {CADDementia} Challenge}
+  {Standardized evaluation of algorithms for computer-aided diagnosis of
+  dementia based on structural {MRI}: The {CADDementia} challenge}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{NeuroImage}{111}{}{562--579}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.neuroimage.2015.01.048} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Morris(1993)]{morris1993cdr}
-John~C. Morris.
-\newblock The {Clinical Dementia Rating} ({CDR}): Current version and scoring
-  rules.
-\newblock \emph{Neurology}, 43\penalty0 (11):\penalty0 2412--2414, 1993.
-\newblock \doi{10.1212/WNL.43.11.2412-a}.
+\bibitem [\protect \citeauthoryear {%
+Buckner%
+\ \protect \BOthers {.}}{%
+Buckner%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2004}}%
+}]{%
+buckner2004etiv}
+\APACinsertmetastar {%
+buckner2004etiv}%
+\begin{APACrefauthors}%
+Buckner, R\BPBI L.%
+, Head, D.%
+, Parker, J.%
+, Fotenos, A\BPBI F.%
+, Marcus, D.%
+, Morris, J\BPBI C.%
+\BCBL {}\ \BBA {} Snyder, A\BPBI Z.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2004}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {A Unified Approach for Morphometric and Functional Data
+  Analysis in Young, Old, and Demented Adults Using Automated Atlas-based Head
+  Size Normalization: Reliability and Validation against Manual Measurement of
+  Total Intracranial Volume} {A unified approach for morphometric and
+  functional data analysis in young, old, and demented adults using automated
+  atlas-based head size normalization: Reliability and validation against
+  manual measurement of total intracranial volume}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{NeuroImage}{23}{2}{724--738}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.neuroimage.2004.06.018} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Almalki et~al.(2025)Almalki, Khadidos, Alhebaishi, and
-  Senan]{almalki2025hybrid}
-Hassan Almalki, Alaa~O. Khadidos, Nawaf Alhebaishi, and Ebrahim~Mohammed Senan.
-\newblock Early detection of {Alzheimer's} disease progression stages using
-  hybrid of {CNN} and transformer encoder models.
-\newblock \emph{Scientific Reports}, 15\penalty0 (1), 2025.
-\newblock \doi{10.1038/s41598-025-01072-5}.
+\bibitem [\protect \citeauthoryear {%
+Cole%
+\ \BBA {} Franke%
+}{%
+Cole%
+\ \BBA {} Franke%
+}{%
+{\protect \APACyear {2017}}%
+}]{%
+cole2017brainage}
+\APACinsertmetastar {%
+cole2017brainage}%
+\begin{APACrefauthors}%
+Cole, J\BPBI H.%
+\BCBT {}\ \BBA {} Franke, K.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2017}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Predicting Age Using Neuroimaging: Innovative Brain
+  Ageing Biomarkers} {Predicting age using neuroimaging: Innovative brain
+  ageing biomarkers}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Trends in Neurosciences}{40}{12}{681--690}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.tins.2017.10.001} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Aftave et~al.(2026)Aftave, Chakraborty, Dev, Dewan, Dasgupta, Shah,
-  and Dutta]{aftave2026gan}
-Seikh Aftave, Ishita Chakraborty, Chandana Dev, Sumi~Kankana Dewan, Meghna
-  Dasgupta, Dev Shah, and Aman Dutta.
-\newblock A hyperparameter-tuned {GAN}-enhanced deep learning for {Alzheimer's}
-  detection.
-\newblock In \emph{2026 Fourth International Conference on Secure Cyber
-  Computing and Communications (ICSCCC)}, pages 1085--1090, 2026.
-\newblock \doi{10.1109/icsccc69031.2026.11600246}.
+\bibitem [\protect \citeauthoryear {%
+DeGrave%
+, Janizek%
+\BCBL {}\ \BBA {} Lee%
+}{%
+DeGrave%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2021}}%
+}]{%
+degrave2021shortcuts}
+\APACinsertmetastar {%
+degrave2021shortcuts}%
+\begin{APACrefauthors}%
+DeGrave, A\BPBI J.%
+, Janizek, J\BPBI D.%
+\BCBL {}\ \BBA {} Lee, S\BHBI I.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2021}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {{AI} for Radiographic {COVID-19} Detection Selects
+  Shortcuts over Signal} {{AI} for radiographic {COVID-19} detection selects
+  shortcuts over signal}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Nature Machine Intelligence}{3}{}{610--619}.
+\newblock
+\begin{APACrefDOI} \doi{10.1038/s42256-021-00338-7} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Petersen(2004)]{petersen2004mci}
-Ronald~C. Petersen.
-\newblock Mild cognitive impairment as a diagnostic entity.
-\newblock \emph{Journal of Internal Medicine}, 256\penalty0 (3):\penalty0
-  183--194, 2004.
-\newblock \doi{10.1111/j.1365-2796.2004.01388.x}.
+\bibitem [\protect \citeauthoryear {%
+Deng%
+\ \protect \BOthers {.}}{%
+Deng%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2009}}%
+}]{%
+deng2009imagenet}
+\APACinsertmetastar {%
+deng2009imagenet}%
+\begin{APACrefauthors}%
+Deng, J.%
+, Dong, W.%
+, Socher, R.%
+, Li, L\BHBI J.%
+, Li, K.%
+\BCBL {}\ \BBA {} Fei-Fei, L.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2009}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {{ImageNet}: A Large-scale Hierarchical Image Database}
+  {{ImageNet}: A large-scale hierarchical image database}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {Proceedings of the IEEE Conference on Computer Vision
+  and Pattern Recognition (CVPR)} {Proceedings of the ieee conference on
+  computer vision and pattern recognition (cvpr)}\ (\BPGS\ 248--255).
+\newblock
+\begin{APACrefDOI} \doi{10.1109/CVPR.2009.5206848} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Cole and Franke(2017)]{cole2017brainage}
-James~H. Cole and Katja Franke.
-\newblock Predicting age using neuroimaging: Innovative brain ageing
-  biomarkers.
-\newblock \emph{Trends in Neurosciences}, 40\penalty0 (12):\penalty0 681--690,
-  2017.
-\newblock \doi{10.1016/j.tins.2017.10.001}.
+\bibitem [\protect \citeauthoryear {%
+Dinsdale%
+, Jenkinson%
+\BCBL {}\ \BBA {} Namburete%
+}{%
+Dinsdale%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2021}}%
+}]{%
+dinsdale2021unlearning}
+\APACinsertmetastar {%
+dinsdale2021unlearning}%
+\begin{APACrefauthors}%
+Dinsdale, N\BPBI K.%
+, Jenkinson, M.%
+\BCBL {}\ \BBA {} Namburete, A\BPBI I\BPBI L.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2021}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Deep Learning-based Unlearning of Dataset Bias for {MRI}
+  Harmonisation and Confound Removal} {Deep learning-based unlearning of
+  dataset bias for {MRI} harmonisation and confound removal}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{NeuroImage}{228}{}{117689}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.neuroimage.2020.117689} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[van Dyck et~al.(2023)]{vandyck2023lecanemab}
-Christopher~H. van Dyck et~al.
-\newblock Lecanemab in early {Alzheimer's} disease.
-\newblock \emph{New England Journal of Medicine}, 388\penalty0 (1):\penalty0
-  9--21, 2023.
-\newblock \doi{10.1056/NEJMoa2212948}.
+\bibitem [\protect \citeauthoryear {%
+Dosovitskiy%
+\ \protect \BOthers {.}}{%
+Dosovitskiy%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2021}}%
+}]{%
+dosovitskiy2021vit}
+\APACinsertmetastar {%
+dosovitskiy2021vit}%
+\begin{APACrefauthors}%
+Dosovitskiy, A.%
+, Beyer, L.%
+, Kolesnikov, A.%
+, Weissenborn, D.%
+, Zhai, X.%
+, Unterthiner, T.%
+\BDBL {}Houlsby, N.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2021}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {An Image is Worth 16x16 Words: Transformers for Image
+  Recognition at Scale} {An image is worth 16x16 words: Transformers for image
+  recognition at scale}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {International Conference on Learning Representations
+  (ICLR).} {International conference on learning representations (iclr).}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Sims et~al.(2023)Sims, Zimmer, Evans, et~al.]{sims2023donanemab}
-John~R. Sims, Jennifer~A. Zimmer, Cynthia~D. Evans, et~al.
-\newblock Donanemab in early symptomatic {Alzheimer} disease: The
-  {TRAILBLAZER-ALZ} 2 randomized clinical trial.
-\newblock \emph{JAMA}, 330\penalty0 (6):\penalty0 512--527, 2023.
-\newblock \doi{10.1001/jama.2023.13239}.
+\bibitem [\protect \citeauthoryear {%
+Ebrahimighahnavieh%
+, Luo%
+\BCBL {}\ \BBA {} Chiong%
+}{%
+Ebrahimighahnavieh%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2020}}%
+}]{%
+ebrahimighahnavieh2020deep}
+\APACinsertmetastar {%
+ebrahimighahnavieh2020deep}%
+\begin{APACrefauthors}%
+Ebrahimighahnavieh, M\BPBI A.%
+, Luo, S.%
+\BCBL {}\ \BBA {} Chiong, R.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2020}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Deep Learning to Detect {Alzheimer's} Disease from
+  Neuroimaging: A Systematic Literature Review} {Deep learning to detect
+  {Alzheimer's} disease from neuroimaging: A systematic literature
+  review}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Computer Methods and Programs in
+  Biomedicine}{187}{}{105242}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.cmpb.2019.105242} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Bron et~al.(2015)Bron, Smits, van~der Flier,
-  et~al.]{bron2015caddementia}
-Esther~E. Bron, Marion Smits, Wiesje~M. van~der Flier, et~al.
-\newblock Standardized evaluation of algorithms for computer-aided diagnosis of
-  dementia based on structural {MRI}: The {CADDementia} challenge.
-\newblock \emph{NeuroImage}, 111:\penalty0 562--579, 2015.
-\newblock \doi{10.1016/j.neuroimage.2015.01.048}.
+\bibitem [\protect \citeauthoryear {%
+Efron%
+\ \BBA {} Tibshirani%
+}{%
+Efron%
+\ \BBA {} Tibshirani%
+}{%
+{\protect \APACyear {1993}}%
+}]{%
+efron1993bootstrap}
+\APACinsertmetastar {%
+efron1993bootstrap}%
+\begin{APACrefauthors}%
+Efron, B.%
+\BCBT {}\ \BBA {} Tibshirani, R\BPBI J.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYear{1993}.
+\newblock
+\APACrefbtitle {An Introduction to the Bootstrap} {An introduction to the
+  bootstrap}.
+\newblock
+\APACaddressPublisher{New York}{Chapman \& Hall}.
+\newblock
+\begin{APACrefDOI} \doi{10.1007/978-1-4899-4541-9} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Bron et~al.(2021)Bron, Klein, Papma, et~al.]{bron2021crosscohort}
-Esther~E. Bron, Stefan Klein, Janne~M. Papma, et~al.
-\newblock Cross-cohort generalizability of deep and conventional machine
-  learning for {MRI}-based diagnosis and prediction of {Alzheimer's} disease.
-\newblock \emph{NeuroImage: Clinical}, 31:\penalty0 102712, 2021.
-\newblock \doi{10.1016/j.nicl.2021.102712}.
+\bibitem [\protect \citeauthoryear {%
+Fotenos%
+, Snyder%
+, Girton%
+, Morris%
+\BCBL {}\ \BBA {} Buckner%
+}{%
+Fotenos%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2005}}%
+}]{%
+fotenos2005nwbv}
+\APACinsertmetastar {%
+fotenos2005nwbv}%
+\begin{APACrefauthors}%
+Fotenos, A\BPBI F.%
+, Snyder, A\BPBI Z.%
+, Girton, L\BPBI E.%
+, Morris, J\BPBI C.%
+\BCBL {}\ \BBA {} Buckner, R\BPBI L.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2005}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Normative Estimates of Cross-sectional and Longitudinal
+  Brain Volume Decline in Aging and {AD}} {Normative estimates of
+  cross-sectional and longitudinal brain volume decline in aging and
+  {AD}}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Neurology}{64}{6}{1032--1039}.
+\newblock
+\begin{APACrefDOI} \doi{10.1212/01.WNL.0000154530.72969.11} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Roberts et~al.(2021)Roberts, Driggs, Thorpe,
-  et~al.]{roberts2021pitfalls}
-Michael Roberts, Derek Driggs, Matthew Thorpe, et~al.
-\newblock Common pitfalls and recommendations for using machine learning to
-  detect and prognosticate for {COVID-19} using chest radiographs and {CT}
-  scans.
-\newblock \emph{Nature Machine Intelligence}, 3:\penalty0 199--217, 2021.
-\newblock \doi{10.1038/s42256-021-00307-0}.
+\bibitem [\protect \citeauthoryear {%
+Franke%
+\ \BBA {} Gaser%
+}{%
+Franke%
+\ \BBA {} Gaser%
+}{%
+{\protect \APACyear {2019}}%
+}]{%
+franke2019brainage}
+\APACinsertmetastar {%
+franke2019brainage}%
+\begin{APACrefauthors}%
+Franke, K.%
+\BCBT {}\ \BBA {} Gaser, C.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2019}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Ten Years of {BrainAGE} as a Neuroimaging Biomarker of
+  Brain Aging: What Insights Have We Gained?} {Ten years of {BrainAGE} as a
+  neuroimaging biomarker of brain aging: What insights have we gained?}{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Frontiers in Neurology}{10}{}{789}.
+\newblock
+\begin{APACrefDOI} \doi{10.3389/fneur.2019.00789} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Varoquaux and Cheplygina(2022)]{varoquaux2022failures}
-Ga{\"e}l Varoquaux and Veronika Cheplygina.
-\newblock Machine learning for medical imaging: Methodological failures and
-  recommendations for the future.
-\newblock \emph{npj Digital Medicine}, 5:\penalty0 48, 2022.
-\newblock \doi{10.1038/s41746-022-00592-y}.
+\bibitem [\protect \citeauthoryear {%
+Frisoni%
+, Fox%
+, Jack%
+, Scheltens%
+\BCBL {}\ \BBA {} Thompson%
+}{%
+Frisoni%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2010}}%
+}]{%
+frisoni2010clinical}
+\APACinsertmetastar {%
+frisoni2010clinical}%
+\begin{APACrefauthors}%
+Frisoni, G\BPBI B.%
+, Fox, N\BPBI C.%
+, Jack, C\BPBI R.%
+, Scheltens, P.%
+\BCBL {}\ \BBA {} Thompson, P\BPBI M.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2010}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {The Clinical Use of Structural {MRI} in {Alzheimer}
+  Disease} {The clinical use of structural {MRI} in {Alzheimer}
+  disease}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Nature Reviews Neurology}{6}{2}{67--77}.
+\newblock
+\begin{APACrefDOI} \doi{10.1038/nrneurol.2009.215} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Kapoor and Narayanan(2023)]{kapoor2023leakage}
-Sayash Kapoor and Arvind Narayanan.
-\newblock Leakage and the reproducibility crisis in machine-learning-based
-  science.
-\newblock \emph{Patterns}, 4\penalty0 (9):\penalty0 100804, 2023.
-\newblock \doi{10.1016/j.patter.2023.100804}.
+\bibitem [\protect \citeauthoryear {%
+{GBD 2019 Dementia Forecasting Collaborators}%
+}{%
+{GBD 2019 Dementia Forecasting Collaborators}%
+}{%
+{\protect \APACyear {2022}}%
+}]{%
+gbd2022dementia}
+\APACinsertmetastar {%
+gbd2022dementia}%
+\begin{APACrefauthors}%
+{GBD 2019 Dementia Forecasting Collaborators}.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2022}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Estimation of the Global Prevalence of Dementia in 2019
+  and Forecasted Prevalence in 2050: An Analysis for the {Global Burden of
+  Disease Study} 2019} {Estimation of the global prevalence of dementia in 2019
+  and forecasted prevalence in 2050: An analysis for the {Global Burden of
+  Disease Study} 2019}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{The Lancet Public Health}{7}{2}{e105--e125}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/S2468-2667(21)00249-8} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Yagis et~al.(2021)Yagis, Atnafu, Garc{\'i}a Seco~de Herrera, Marzi,
-  Scheda, Giannelli, Tessa, Citi, and Diciotti]{yagis2021leakage}
-Ekin Yagis, Selamawet~Workalemahu Atnafu, Alba Garc{\'i}a Seco~de Herrera,
-  Chiara Marzi, Riccardo Scheda, Marco Giannelli, Carlo Tessa, Luca Citi, and
-  Stefano Diciotti.
-\newblock Effect of data leakage in brain {MRI} classification using {2D}
-  convolutional neural networks.
-\newblock \emph{Scientific Reports}, 11:\penalty0 22544, 2021.
-\newblock \doi{10.1038/s41598-021-01681-w}.
+\bibitem [\protect \citeauthoryear {%
+Geirhos%
+\ \protect \BOthers {.}}{%
+Geirhos%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2020}}%
+}]{%
+geirhos2020shortcut}
+\APACinsertmetastar {%
+geirhos2020shortcut}%
+\begin{APACrefauthors}%
+Geirhos, R.%
+, Jacobsen, J\BHBI H.%
+, Michaelis, C.%
+, Zemel, R.%
+, Brendel, W.%
+, Bethge, M.%
+\BCBL {}\ \BBA {} Wichmann, F\BPBI A.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2020}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Shortcut Learning in Deep Neural Networks} {Shortcut
+  learning in deep neural networks}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Nature Machine Intelligence}{2}{}{665--673}.
+\newblock
+\begin{APACrefDOI} \doi{10.1038/s42256-020-00257-z} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Geirhos et~al.(2020)Geirhos, Jacobsen, Michaelis, Zemel, Brendel,
-  Bethge, and Wichmann]{geirhos2020shortcut}
-Robert Geirhos, J{\"o}rn-Henrik Jacobsen, Claudio Michaelis, Richard Zemel,
-  Wieland Brendel, Matthias Bethge, and Felix~A. Wichmann.
-\newblock Shortcut learning in deep neural networks.
-\newblock \emph{Nature Machine Intelligence}, 2:\penalty0 665--673, 2020.
-\newblock \doi{10.1038/s42256-020-00257-z}.
+\bibitem [\protect \citeauthoryear {%
+Guo%
+, Pleiss%
+, Sun%
+\BCBL {}\ \BBA {} Weinberger%
+}{%
+Guo%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2017}}%
+}]{%
+guo2017calibration}
+\APACinsertmetastar {%
+guo2017calibration}%
+\begin{APACrefauthors}%
+Guo, C.%
+, Pleiss, G.%
+, Sun, Y.%
+\BCBL {}\ \BBA {} Weinberger, K\BPBI Q.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2017}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {On Calibration of Modern Neural Networks} {On
+  calibration of modern neural networks}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {Proceedings of the 34th International Conference on
+  Machine Learning (ICML)} {Proceedings of the 34th international conference on
+  machine learning (icml)}\ (\BPGS\ 1321--1330).
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Jack et~al.(2008)Jack, Bernstein, Fox, et~al.]{jack2008adni}
-Clifford~R. Jack, Matt~A. Bernstein, Nick~C. Fox, et~al.
-\newblock The {Alzheimer's} disease neuroimaging initiative ({ADNI}): {MRI}
-  methods.
-\newblock \emph{Journal of Magnetic Resonance Imaging}, 27\penalty0
-  (4):\penalty0 685--691, 2008.
-\newblock \doi{10.1002/jmri.21049}.
+\bibitem [\protect \citeauthoryear {%
+He%
+, Zhang%
+, Ren%
+\BCBL {}\ \BBA {} Sun%
+}{%
+He%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2016}}%
+}]{%
+he2016resnet}
+\APACinsertmetastar {%
+he2016resnet}%
+\begin{APACrefauthors}%
+He, K.%
+, Zhang, X.%
+, Ren, S.%
+\BCBL {}\ \BBA {} Sun, J.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2016}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Deep Residual Learning for Image Recognition} {Deep
+  residual learning for image recognition}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {Proceedings of the IEEE Conference on Computer Vision
+  and Pattern Recognition (CVPR)} {Proceedings of the ieee conference on
+  computer vision and pattern recognition (cvpr)}\ (\BPGS\ 770--778).
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Basaia et~al.(2019)Basaia, Agosta, Wagner, Canu, Magnani, Santangelo,
-  and Filippi]{basaia2019automated}
-Silvia Basaia, Federica Agosta, Luca Wagner, Elisa Canu, Giuseppe Magnani,
-  Roberto Santangelo, and Massimo Filippi.
-\newblock Automated classification of {Alzheimer's} disease and mild cognitive
-  impairment using a single {MRI} and deep neural networks.
-\newblock \emph{NeuroImage: Clinical}, 21:\penalty0 101645, 2019.
-\newblock \doi{10.1016/j.nicl.2018.101645}.
+\bibitem [\protect \citeauthoryear {%
+Huang%
+, Liu%
+, van~der Maaten%
+\BCBL {}\ \BBA {} Weinberger%
+}{%
+Huang%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2017}}%
+}]{%
+huang2017densenet}
+\APACinsertmetastar {%
+huang2017densenet}%
+\begin{APACrefauthors}%
+Huang, G.%
+, Liu, Z.%
+, van~der Maaten, L.%
+\BCBL {}\ \BBA {} Weinberger, K\BPBI Q.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2017}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Densely Connected Convolutional Networks} {Densely
+  connected convolutional networks}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {Proceedings of the IEEE Conference on Computer Vision
+  and Pattern Recognition (CVPR)} {Proceedings of the ieee conference on
+  computer vision and pattern recognition (cvpr)}\ (\BPGS\ 4700--4708).
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Liu et~al.(2022)Liu, Masurkar, Rusinek, Chen, Zhang, Zhu,
-  Fernandez-Granda, and Razavian]{liu2022generalizable}
-Sheng Liu, Arjun~V. Masurkar, Henry Rusinek, Jingyun Chen, Ben Zhang, Weicheng
-  Zhu, Carlos Fernandez-Granda, and Narges Razavian.
-\newblock Generalizable deep learning model for early {Alzheimer's} disease
-  detection from structural {MRIs}.
-\newblock \emph{Scientific Reports}, 12:\penalty0 17106, 2022.
-\newblock \doi{10.1038/s41598-022-20674-x}.
+\bibitem [\protect \citeauthoryear {%
+Jack%
+\ \protect \BOthers {.}}{%
+Jack%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2008}}%
+}]{%
+jack2008adni}
+\APACinsertmetastar {%
+jack2008adni}%
+\begin{APACrefauthors}%
+Jack, C\BPBI R.%
+, Bernstein, M\BPBI A.%
+, Fox, N\BPBI C.%
+, Thompson, P.%
+, Alexander, G.%
+, Harvey, D.%
+\BDBL {}Weiner, M\BPBI W.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2008}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {The {Alzheimer's} Disease Neuroimaging Initiative
+  ({ADNI}): {MRI} Methods} {The {Alzheimer's} disease neuroimaging initiative
+  ({ADNI}): {MRI} methods}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Journal of Magnetic Resonance
+  Imaging}{27}{4}{685--691}.
+\newblock
+\begin{APACrefDOI} \doi{10.1002/jmri.21049} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Samper-Gonz{\'a}lez et~al.(2018)Samper-Gonz{\'a}lez, Burgos, Bottani,
-  et~al.]{samper2018reproducible}
-Jorge Samper-Gonz{\'a}lez, Ninon Burgos, Simona Bottani, et~al.
-\newblock Reproducible evaluation of classification methods in {Alzheimer's}
-  disease: Framework and application to {MRI} and {PET} data.
-\newblock \emph{NeuroImage}, 183:\penalty0 504--521, 2018.
-\newblock \doi{10.1016/j.neuroimage.2018.08.042}.
+\bibitem [\protect \citeauthoryear {%
+Jack%
+\ \protect \BOthers {.}}{%
+Jack%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2013}}%
+}]{%
+jack2013tracking}
+\APACinsertmetastar {%
+jack2013tracking}%
+\begin{APACrefauthors}%
+Jack, C\BPBI R.%
+, Knopman, D\BPBI S.%
+, Jagust, W\BPBI J.%
+, Petersen, R\BPBI C.%
+, Weiner, M\BPBI W.%
+, Aisen, P\BPBI S.%
+\BDBL {}Trojanowski, J\BPBI Q.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2013}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Tracking Pathophysiological Processes in {Alzheimer's}
+  Disease: An Updated Hypothetical Model of Dynamic Biomarkers} {Tracking
+  pathophysiological processes in {Alzheimer's} disease: An updated
+  hypothetical model of dynamic biomarkers}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{The Lancet Neurology}{12}{2}{207--216}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/S1474-4422(12)70291-0} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[He et~al.(2016)He, Zhang, Ren, and Sun]{he2016resnet}
-Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
-\newblock Deep residual learning for image recognition.
-\newblock In \emph{Proceedings of the IEEE Conference on Computer Vision and
-  Pattern Recognition (CVPR)}, pages 770--778, 2016.
+\bibitem [\protect \citeauthoryear {%
+Jo%
+, Nho%
+\BCBL {}\ \BBA {} Saykin%
+}{%
+Jo%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2019}}%
+}]{%
+jo2019deep}
+\APACinsertmetastar {%
+jo2019deep}%
+\begin{APACrefauthors}%
+Jo, T.%
+, Nho, K.%
+\BCBL {}\ \BBA {} Saykin, A\BPBI J.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2019}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Deep Learning in {Alzheimer's} Disease: Diagnostic
+  Classification and Prognostic Prediction Using Neuroimaging Data} {Deep
+  learning in {Alzheimer's} disease: Diagnostic classification and prognostic
+  prediction using neuroimaging data}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Frontiers in Aging Neuroscience}{11}{}{220}.
+\newblock
+\begin{APACrefDOI} \doi{10.3389/fnagi.2019.00220} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Huang et~al.(2017)Huang, Liu, van~der Maaten, and
-  Weinberger]{huang2017densenet}
-Gao Huang, Zhuang Liu, Laurens van~der Maaten, and Kilian~Q. Weinberger.
-\newblock Densely connected convolutional networks.
-\newblock In \emph{Proceedings of the IEEE Conference on Computer Vision and
-  Pattern Recognition (CVPR)}, pages 4700--4708, 2017.
+\bibitem [\protect \citeauthoryear {%
+Kapoor%
+\ \BBA {} Narayanan%
+}{%
+Kapoor%
+\ \BBA {} Narayanan%
+}{%
+{\protect \APACyear {2023}}%
+}]{%
+kapoor2023leakage}
+\APACinsertmetastar {%
+kapoor2023leakage}%
+\begin{APACrefauthors}%
+Kapoor, S.%
+\BCBT {}\ \BBA {} Narayanan, A.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2023}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Leakage and the Reproducibility Crisis in
+  Machine-Learning-Based Science} {Leakage and the reproducibility crisis in
+  machine-learning-based science}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Patterns}{4}{9}{100804}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.patter.2023.100804} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Tan and Le(2019)]{tan2019efficientnet}
-Mingxing Tan and Quoc~V. Le.
-\newblock {EfficientNet}: Rethinking model scaling for convolutional neural
-  networks.
-\newblock In \emph{Proceedings of the 36th International Conference on Machine
-  Learning (ICML)}, pages 6105--6114, 2019.
+\bibitem [\protect \citeauthoryear {%
+Litjens%
+\ \protect \BOthers {.}}{%
+Litjens%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2017}}%
+}]{%
+litjens2017survey}
+\APACinsertmetastar {%
+litjens2017survey}%
+\begin{APACrefauthors}%
+Litjens, G.%
+, Kooi, T.%
+, Bejnordi, B\BPBI E.%
+, Setio, A\BPBI A\BPBI A.%
+, Ciompi, F.%
+, Ghafoorian, M.%
+\BDBL {}S{\'a}nchez, C\BPBI I.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2017}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {A Survey on Deep Learning in Medical Image Analysis} {A
+  survey on deep learning in medical image analysis}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Medical Image Analysis}{42}{}{60--88}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.media.2017.07.005} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Dosovitskiy et~al.(2021)Dosovitskiy, Beyer, Kolesnikov, Weissenborn,
-  Zhai, Unterthiner, Dehghani, Minderer, Heigold, Gelly, Uszkoreit, and
-  Houlsby]{dosovitskiy2021vit}
-Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn,
-  Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg
-  Heigold, Sylvain Gelly, Jakob Uszkoreit, and Neil Houlsby.
-\newblock An image is worth 16x16 words: Transformers for image recognition at
-  scale.
-\newblock In \emph{International Conference on Learning Representations
-  (ICLR)}, 2021.
+\bibitem [\protect \citeauthoryear {%
+Liu%
+\ \protect \BOthers {.}}{%
+Liu%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2022}}%
+}]{%
+liu2022generalizable}
+\APACinsertmetastar {%
+liu2022generalizable}%
+\begin{APACrefauthors}%
+Liu, S.%
+, Masurkar, A\BPBI V.%
+, Rusinek, H.%
+, Chen, J.%
+, Zhang, B.%
+, Zhu, W.%
+\BDBL {}Razavian, N.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2022}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Generalizable Deep Learning Model for Early
+  {Alzheimer's} Disease Detection from Structural {MRIs}} {Generalizable deep
+  learning model for early {Alzheimer's} disease detection from structural
+  {MRIs}}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Scientific Reports}{12}{}{17106}.
+\newblock
+\begin{APACrefDOI} \doi{10.1038/s41598-022-20674-x} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Rosenblatt et~al.(2024)Rosenblatt, Tejavibulya, Jiang, Noble, and
-  Scheinost]{rosenblatt2024leakage}
-Matthew Rosenblatt, Link Tejavibulya, Rongtao Jiang, Stephanie Noble, and
-  Dustin Scheinost.
-\newblock Data leakage inflates prediction performance in connectome-based
-  machine learning models.
-\newblock \emph{Nature Communications}, 15:\penalty0 1829, 2024.
-\newblock \doi{10.1038/s41467-024-46150-w}.
+\bibitem [\protect \citeauthoryear {%
+Loshchilov%
+\ \BBA {} Hutter%
+}{%
+Loshchilov%
+\ \BBA {} Hutter%
+}{%
+{\protect \APACyear {2019}}%
+}]{%
+loshchilov2019adamw}
+\APACinsertmetastar {%
+loshchilov2019adamw}%
+\begin{APACrefauthors}%
+Loshchilov, I.%
+\BCBT {}\ \BBA {} Hutter, F.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2019}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Decoupled Weight Decay Regularization} {Decoupled weight
+  decay regularization}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {International Conference on Learning Representations
+  (ICLR).} {International conference on learning representations (iclr).}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Varoquaux(2018)]{varoquaux2018cv}
-Ga{\"e}l Varoquaux.
-\newblock Cross-validation failure: Small sample sizes lead to large error
-  bars.
-\newblock \emph{NeuroImage}, 180:\penalty0 68--77, 2018.
-\newblock \doi{10.1016/j.neuroimage.2017.06.061}.
+\bibitem [\protect \citeauthoryear {%
+Marcus%
+\ \protect \BOthers {.}}{%
+Marcus%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2007}}%
+}]{%
+marcus2007oasis}
+\APACinsertmetastar {%
+marcus2007oasis}%
+\begin{APACrefauthors}%
+Marcus, D\BPBI S.%
+, Wang, T\BPBI H.%
+, Parker, J.%
+, Csernansky, J\BPBI G.%
+, Morris, J\BPBI C.%
+\BCBL {}\ \BBA {} Buckner, R\BPBI L.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2007}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Open Access Series of Imaging Studies ({OASIS}):
+  Cross-sectional {MRI} Data in Young, Middle Aged, Nondemented, and Demented
+  Older Adults} {Open access series of imaging studies ({OASIS}):
+  Cross-sectional {MRI} data in young, middle aged, nondemented, and demented
+  older adults}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Journal of Cognitive Neuroscience}{19}{9}{1498--1507}.
+\newblock
+\begin{APACrefDOI} \doi{10.1162/jocn.2007.19.9.1498} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Poldrack et~al.(2020)Poldrack, Huckins, and
-  Varoquaux]{poldrack2020bestpractices}
-Russell~A. Poldrack, Grace Huckins, and Ga{\"e}l Varoquaux.
-\newblock Establishment of best practices for evidence for prediction: A
-  review.
-\newblock \emph{JAMA Psychiatry}, 77\penalty0 (5):\penalty0 534--540, 2020.
-\newblock \doi{10.1001/jamapsychiatry.2019.3671}.
+\bibitem [\protect \citeauthoryear {%
+Morris%
+}{%
+Morris%
+}{%
+{\protect \APACyear {1993}}%
+}]{%
+morris1993cdr}
+\APACinsertmetastar {%
+morris1993cdr}%
+\begin{APACrefauthors}%
+Morris, J\BPBI C.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{1993}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {The {Clinical Dementia Rating} ({CDR}): Current Version
+  and Scoring Rules} {The {Clinical Dementia Rating} ({CDR}): Current version
+  and scoring rules}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Neurology}{43}{11}{2412--2414}.
+\newblock
+\begin{APACrefDOI} \doi{10.1212/WNL.43.11.2412-a} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[DeGrave et~al.(2021)DeGrave, Janizek, and Lee]{degrave2021shortcuts}
-Alex~J. DeGrave, Joseph~D. Janizek, and Su-In Lee.
-\newblock {AI} for radiographic {COVID-19} detection selects shortcuts over
-  signal.
-\newblock \emph{Nature Machine Intelligence}, 3:\penalty0 610--619, 2021.
-\newblock \doi{10.1038/s42256-021-00338-7}.
+\bibitem [\protect \citeauthoryear {%
+Nadeau%
+\ \BBA {} Bengio%
+}{%
+Nadeau%
+\ \BBA {} Bengio%
+}{%
+{\protect \APACyear {2003}}%
+}]{%
+nadeau2003inference}
+\APACinsertmetastar {%
+nadeau2003inference}%
+\begin{APACrefauthors}%
+Nadeau, C.%
+\BCBT {}\ \BBA {} Bengio, Y.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2003}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Inference for the Generalization Error} {Inference for
+  the generalization error}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Machine Learning}{52}{3}{239--281}.
+\newblock
+\begin{APACrefDOI} \doi{10.1023/A:1024068626366} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Franke and Gaser(2019)]{franke2019brainage}
-Katja Franke and Christian Gaser.
-\newblock Ten years of {BrainAGE} as a neuroimaging biomarker of brain aging:
-  What insights have we gained?
-\newblock \emph{Frontiers in Neurology}, 10:\penalty0 789, 2019.
-\newblock \doi{10.3389/fneur.2019.00789}.
+\bibitem [\protect \citeauthoryear {%
+Nosek%
+, Ebersole%
+, DeHaven%
+\BCBL {}\ \BBA {} Mellor%
+}{%
+Nosek%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2018}}%
+}]{%
+nosek2018preregistration}
+\APACinsertmetastar {%
+nosek2018preregistration}%
+\begin{APACrefauthors}%
+Nosek, B\BPBI A.%
+, Ebersole, C\BPBI R.%
+, DeHaven, A\BPBI C.%
+\BCBL {}\ \BBA {} Mellor, D\BPBI T.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2018}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {The Preregistration Revolution} {The preregistration
+  revolution}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Proceedings of the National Academy of
+  Sciences}{115}{11}{2600--2606}.
+\newblock
+\begin{APACrefDOI} \doi{10.1073/pnas.1708274114} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Zhao et~al.(2020)Zhao, Adeli, and Pohl]{zhao2020confounder}
-Qingyu Zhao, Ehsan Adeli, and Kilian~M. Pohl.
-\newblock Training confounder-free deep learning models for medical
-  applications.
-\newblock \emph{Nature Communications}, 11:\penalty0 6010, 2020.
-\newblock \doi{10.1038/s41467-020-19784-9}.
+\bibitem [\protect \citeauthoryear {%
+Paszke%
+\ \protect \BOthers {.}}{%
+Paszke%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2019}}%
+}]{%
+paszke2019pytorch}
+\APACinsertmetastar {%
+paszke2019pytorch}%
+\begin{APACrefauthors}%
+Paszke, A.%
+, Gross, S.%
+, Massa, F.%
+, Lerer, A.%
+, Bradbury, J.%
+, Chanan, G.%
+\BDBL {}Chintala, S.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2019}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {{PyTorch}: An Imperative Style, High-Performance Deep
+  Learning Library} {{PyTorch}: An imperative style, high-performance deep
+  learning library}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {Advances in Neural Information Processing Systems
+  (NeurIPS)} {Advances in neural information processing systems (neurips)}\
+  (\BVOL~32, \BPGS\ 8024--8035).
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Dinsdale et~al.(2021)Dinsdale, Jenkinson, and
-  Namburete]{dinsdale2021unlearning}
-Nicola~K. Dinsdale, Mark Jenkinson, and Ana I.~L. Namburete.
-\newblock Deep learning-based unlearning of dataset bias for {MRI}
-  harmonisation and confound removal.
-\newblock \emph{NeuroImage}, 228:\penalty0 117689, 2021.
-\newblock \doi{10.1016/j.neuroimage.2020.117689}.
+\bibitem [\protect \citeauthoryear {%
+Pedregosa%
+\ \protect \BOthers {.}}{%
+Pedregosa%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2011}}%
+}]{%
+pedregosa2011sklearn}
+\APACinsertmetastar {%
+pedregosa2011sklearn}%
+\begin{APACrefauthors}%
+Pedregosa, F.%
+, Varoquaux, G.%
+, Gramfort, A.%
+, Michel, V.%
+, Thirion, B.%
+, Grisel, O.%
+\BDBL {}Duchesnay, {\'E}.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2011}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Scikit-learn: Machine Learning in {Python}}
+  {Scikit-learn: Machine learning in {Python}}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Journal of Machine Learning
+  Research}{12}{}{2825--2830}.
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Aithal(2023)]{aithal2023kaggle}
-Ninad Aithal.
-\newblock {OASIS} {Alzheimer's} detection.
-\newblock Kaggle dataset, version 1, Apache 2.0 licence, 2023.
-\newblock URL \url{https://www.kaggle.com/datasets/ninadaithal/imagesoasis}.
-\newblock Derived from OASIS-1 (Marcus et al., 2007).
+\bibitem [\protect \citeauthoryear {%
+Petersen%
+}{%
+Petersen%
+}{%
+{\protect \APACyear {2004}}%
+}]{%
+petersen2004mci}
+\APACinsertmetastar {%
+petersen2004mci}%
+\begin{APACrefauthors}%
+Petersen, R\BPBI C.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2004}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Mild Cognitive Impairment as a Diagnostic Entity} {Mild
+  cognitive impairment as a diagnostic entity}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Journal of Internal Medicine}{256}{3}{183--194}.
+\newblock
+\begin{APACrefDOI} \doi{10.1111/j.1365-2796.2004.01388.x} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Fotenos et~al.(2005)Fotenos, Snyder, Girton, Morris, and
-  Buckner]{fotenos2005nwbv}
-Anthony~F. Fotenos, Abraham~Z. Snyder, Laura~E. Girton, John~C. Morris, and
-  Randy~L. Buckner.
-\newblock Normative estimates of cross-sectional and longitudinal brain volume
-  decline in aging and {AD}.
-\newblock \emph{Neurology}, 64\penalty0 (6):\penalty0 1032--1039, 2005.
-\newblock \doi{10.1212/01.WNL.0000154530.72969.11}.
+\bibitem [\protect \citeauthoryear {%
+Poldrack%
+, Huckins%
+\BCBL {}\ \BBA {} Varoquaux%
+}{%
+Poldrack%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2020}}%
+}]{%
+poldrack2020bestpractices}
+\APACinsertmetastar {%
+poldrack2020bestpractices}%
+\begin{APACrefauthors}%
+Poldrack, R\BPBI A.%
+, Huckins, G.%
+\BCBL {}\ \BBA {} Varoquaux, G.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2020}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Establishment of Best Practices for Evidence for
+  Prediction: A Review} {Establishment of best practices for evidence for
+  prediction: A review}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{JAMA Psychiatry}{77}{5}{534--540}.
+\newblock
+\begin{APACrefDOI} \doi{10.1001/jamapsychiatry.2019.3671} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Buckner et~al.(2004)Buckner, Head, Parker, Fotenos, Marcus, Morris,
-  and Snyder]{buckner2004etiv}
-Randy~L. Buckner, Denise Head, Jamie Parker, Anthony~F. Fotenos, Daniel Marcus,
-  John~C. Morris, and Abraham~Z. Snyder.
-\newblock A unified approach for morphometric and functional data analysis in
-  young, old, and demented adults using automated atlas-based head size
-  normalization: Reliability and validation against manual measurement of total
-  intracranial volume.
-\newblock \emph{NeuroImage}, 23\penalty0 (2):\penalty0 724--738, 2004.
-\newblock \doi{10.1016/j.neuroimage.2004.06.018}.
+\bibitem [\protect \citeauthoryear {%
+Roberts%
+\ \protect \BOthers {.}}{%
+Roberts%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2021}}%
+}]{%
+roberts2021pitfalls}
+\APACinsertmetastar {%
+roberts2021pitfalls}%
+\begin{APACrefauthors}%
+Roberts, M.%
+, Driggs, D.%
+, Thorpe, M.%
+, Gilbey, J.%
+, Yeung, M.%
+, Ursprung, S.%
+\BDBL {}Sch{\"o}nlieb, C\BHBI B.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2021}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Common Pitfalls and Recommendations for Using Machine
+  Learning to Detect and Prognosticate for {COVID-19} Using Chest Radiographs
+  and {CT} Scans} {Common pitfalls and recommendations for using machine
+  learning to detect and prognosticate for {COVID-19} using chest radiographs
+  and {CT} scans}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Nature Machine Intelligence}{3}{}{199--217}.
+\newblock
+\begin{APACrefDOI} \doi{10.1038/s42256-021-00307-0} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Deng et~al.(2009)Deng, Dong, Socher, Li, Li, and
-  Fei-Fei]{deng2009imagenet}
-Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, and Li~Fei-Fei.
-\newblock {ImageNet}: A large-scale hierarchical image database.
-\newblock In \emph{Proceedings of the IEEE Conference on Computer Vision and
-  Pattern Recognition (CVPR)}, pages 248--255, 2009.
-\newblock \doi{10.1109/CVPR.2009.5206848}.
+\bibitem [\protect \citeauthoryear {%
+Rosenblatt%
+, Tejavibulya%
+, Jiang%
+, Noble%
+\BCBL {}\ \BBA {} Scheinost%
+}{%
+Rosenblatt%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2024}}%
+}]{%
+rosenblatt2024leakage}
+\APACinsertmetastar {%
+rosenblatt2024leakage}%
+\begin{APACrefauthors}%
+Rosenblatt, M.%
+, Tejavibulya, L.%
+, Jiang, R.%
+, Noble, S.%
+\BCBL {}\ \BBA {} Scheinost, D.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2024}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Data Leakage Inflates Prediction Performance in
+  Connectome-based Machine Learning Models} {Data leakage inflates prediction
+  performance in connectome-based machine learning models}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Nature Communications}{15}{}{1829}.
+\newblock
+\begin{APACrefDOI} \doi{10.1038/s41467-024-46150-w} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Paszke et~al.(2019)Paszke, Gross, Massa, et~al.]{paszke2019pytorch}
-Adam Paszke, Sam Gross, Francisco Massa, et~al.
-\newblock {PyTorch}: An imperative style, high-performance deep learning
-  library.
-\newblock In \emph{Advances in Neural Information Processing Systems
-  (NeurIPS)}, volume~32, pages 8024--8035, 2019.
+\bibitem [\protect \citeauthoryear {%
+Samper-Gonz{\'a}lez%
+\ \protect \BOthers {.}}{%
+Samper-Gonz{\'a}lez%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2018}}%
+}]{%
+samper2018reproducible}
+\APACinsertmetastar {%
+samper2018reproducible}%
+\begin{APACrefauthors}%
+Samper-Gonz{\'a}lez, J.%
+, Burgos, N.%
+, Bottani, S.%
+, Fontanella, S.%
+, Lu, P.%
+, Marcoux, A.%
+\BDBL {}Colliot, O.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2018}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Reproducible Evaluation of Classification Methods in
+  {Alzheimer's} Disease: Framework and Application to {MRI} and {PET} Data}
+  {Reproducible evaluation of classification methods in {Alzheimer's} disease:
+  Framework and application to {MRI} and {PET} data}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{NeuroImage}{183}{}{504--521}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.neuroimage.2018.08.042} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Loshchilov and Hutter(2019)]{loshchilov2019adamw}
-Ilya Loshchilov and Frank Hutter.
-\newblock Decoupled weight decay regularization.
-\newblock In \emph{International Conference on Learning Representations
-  (ICLR)}, 2019.
+\bibitem [\protect \citeauthoryear {%
+Scheltens%
+\ \protect \BOthers {.}}{%
+Scheltens%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2021}}%
+}]{%
+scheltens2021alzheimers}
+\APACinsertmetastar {%
+scheltens2021alzheimers}%
+\begin{APACrefauthors}%
+Scheltens, P.%
+, De~Strooper, B.%
+, Kivipelto, M.%
+, Holstege, H.%
+, Ch{\'e}telat, G.%
+, Teunissen, C\BPBI E.%
+\BDBL {}van~der Flier, W\BPBI M.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2021}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Alzheimer's Disease} {Alzheimer's disease}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{The Lancet}{397}{10284}{1577--1590}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/S0140-6736(20)32205-4} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Smith and Topin(2019)]{smith2019onecycle}
-Leslie~N. Smith and Nicholay Topin.
-\newblock Super-convergence: Very fast training of neural networks using large
-  learning rates.
-\newblock In \emph{Artificial Intelligence and Machine Learning for
-  Multi-Domain Operations Applications}, volume 11006 of \emph{Proc. SPIE},
-  page 1100612, 2019.
+\bibitem [\protect \citeauthoryear {%
+Selvaraju%
+\ \protect \BOthers {.}}{%
+Selvaraju%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2017}}%
+}]{%
+selvaraju2017gradcam}
+\APACinsertmetastar {%
+selvaraju2017gradcam}%
+\begin{APACrefauthors}%
+Selvaraju, R\BPBI R.%
+, Cogswell, M.%
+, Das, A.%
+, Vedantam, R.%
+, Parikh, D.%
+\BCBL {}\ \BBA {} Batra, D.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2017}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {{Grad-CAM}: Visual Explanations from Deep Networks via
+  Gradient-based Localization} {{Grad-CAM}: Visual explanations from deep
+  networks via gradient-based localization}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {Proceedings of the IEEE International Conference on
+  Computer Vision (ICCV)} {Proceedings of the ieee international conference on
+  computer vision (iccv)}\ (\BPGS\ 618--626).
+\newblock
+\begin{APACrefDOI} \doi{10.1109/ICCV.2017.74} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Pedregosa et~al.(2011)Pedregosa, Varoquaux, Gramfort,
-  et~al.]{pedregosa2011sklearn}
-Fabian Pedregosa, Ga{\"e}l Varoquaux, Alexandre Gramfort, et~al.
-\newblock Scikit-learn: Machine learning in {Python}.
-\newblock \emph{Journal of Machine Learning Research}, 12:\penalty0 2825--2830,
-  2011.
+\bibitem [\protect \citeauthoryear {%
+Sims%
+\ \protect \BOthers {.}}{%
+Sims%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2023}}%
+}]{%
+sims2023donanemab}
+\APACinsertmetastar {%
+sims2023donanemab}%
+\begin{APACrefauthors}%
+Sims, J\BPBI R.%
+, Zimmer, J\BPBI A.%
+, Evans, C\BPBI D.%
+, Lu, M.%
+, Ardayfio, P.%
+, Sparks, J.%
+\BDBL {}{TRAILBLAZER-ALZ 2 Investigators}%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2023}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Donanemab in Early Symptomatic {Alzheimer} Disease: The
+  {TRAILBLAZER-ALZ} 2 Randomized Clinical Trial} {Donanemab in early
+  symptomatic {Alzheimer} disease: The {TRAILBLAZER-ALZ} 2 randomized clinical
+  trial}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{JAMA}{330}{6}{512--527}.
+\newblock
+\begin{APACrefDOI} \doi{10.1001/jama.2023.13239} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Nosek et~al.(2018)Nosek, Ebersole, DeHaven, and
-  Mellor]{nosek2018preregistration}
-Brian~A. Nosek, Charles~R. Ebersole, Alexander~C. DeHaven, and David~T. Mellor.
-\newblock The preregistration revolution.
-\newblock \emph{Proceedings of the National Academy of Sciences}, 115\penalty0
-  (11):\penalty0 2600--2606, 2018.
-\newblock \doi{10.1073/pnas.1708274114}.
+\bibitem [\protect \citeauthoryear {%
+Smilkov%
+, Thorat%
+, Kim%
+, Vi{\'e}gas%
+\BCBL {}\ \BBA {} Wattenberg%
+}{%
+Smilkov%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2017}}%
+}]{%
+smilkov2017smoothgrad}
+\APACinsertmetastar {%
+smilkov2017smoothgrad}%
+\begin{APACrefauthors}%
+Smilkov, D.%
+, Thorat, N.%
+, Kim, B.%
+, Vi{\'e}gas, F.%
+\BCBL {}\ \BBA {} Wattenberg, M.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2017}{}{}.
+\newblock
+\APACrefbtitle {{SmoothGrad}: Removing Noise by Adding Noise.} {{SmoothGrad}:
+  Removing noise by adding noise.}
+\newblock
+\APAChowpublished {arXiv:1706.03825}.
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Efron and Tibshirani(1993)]{efron1993bootstrap}
-Bradley Efron and Robert~J. Tibshirani.
-\newblock \emph{An Introduction to the Bootstrap}.
-\newblock Chapman \& Hall, New York, 1993.
-\newblock \doi{10.1007/978-1-4899-4541-9}.
+\bibitem [\protect \citeauthoryear {%
+Smith%
+\ \BBA {} Topin%
+}{%
+Smith%
+\ \BBA {} Topin%
+}{%
+{\protect \APACyear {2019}}%
+}]{%
+smith2019onecycle}
+\APACinsertmetastar {%
+smith2019onecycle}%
+\begin{APACrefauthors}%
+Smith, L\BPBI N.%
+\BCBT {}\ \BBA {} Topin, N.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2019}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Super-convergence: Very Fast Training of Neural Networks
+  Using Large Learning Rates} {Super-convergence: Very fast training of neural
+  networks using large learning rates}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {Artificial Intelligence and Machine Learning for
+  Multi-Domain Operations Applications} {Artificial intelligence and machine
+  learning for multi-domain operations applications}\ (\BVOL\ 11006,
+  \BPG~1100612).
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Guo et~al.(2017)Guo, Pleiss, Sun, and Weinberger]{guo2017calibration}
-Chuan Guo, Geoff Pleiss, Yu~Sun, and Kilian~Q. Weinberger.
-\newblock On calibration of modern neural networks.
-\newblock In \emph{Proceedings of the 34th International Conference on Machine
-  Learning (ICML)}, pages 1321--1330, 2017.
+\bibitem [\protect \citeauthoryear {%
+Tan%
+\ \BBA {} Le%
+}{%
+Tan%
+\ \BBA {} Le%
+}{%
+{\protect \APACyear {2019}}%
+}]{%
+tan2019efficientnet}
+\APACinsertmetastar {%
+tan2019efficientnet}%
+\begin{APACrefauthors}%
+Tan, M.%
+\BCBT {}\ \BBA {} Le, Q\BPBI V.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2019}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {{EfficientNet}: Rethinking Model Scaling for
+  Convolutional Neural Networks} {{EfficientNet}: Rethinking model scaling for
+  convolutional neural networks}.{\BBCQ}
+\newblock
+\BIn{} \APACrefbtitle {Proceedings of the 36th International Conference on
+  Machine Learning (ICML)} {Proceedings of the 36th international conference on
+  machine learning (icml)}\ (\BPGS\ 6105--6114).
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Smilkov et~al.(2017)Smilkov, Thorat, Kim, Vi{\'e}gas, and
-  Wattenberg]{smilkov2017smoothgrad}
-Daniel Smilkov, Nikhil Thorat, Been Kim, Fernanda Vi{\'e}gas, and Martin
-  Wattenberg.
-\newblock {SmoothGrad}: Removing noise by adding noise.
-\newblock arXiv:1706.03825, 2017.
+\bibitem [\protect \citeauthoryear {%
+van Dyck%
+\ \protect \BOthers {.}}{%
+van Dyck%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2023}}%
+}]{%
+vandyck2023lecanemab}
+\APACinsertmetastar {%
+vandyck2023lecanemab}%
+\begin{APACrefauthors}%
+van Dyck, C\BPBI H.%
+, Swanson, C\BPBI J.%
+, Aisen, P.%
+, Bateman, R\BPBI J.%
+, Chen, C.%
+, Gee, M.%
+\BDBL {}Iwatsubo, T.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2023}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Lecanemab in Early {Alzheimer's} Disease} {Lecanemab in
+  early {Alzheimer's} disease}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{New England Journal of Medicine}{388}{1}{9--21}.
+\newblock
+\begin{APACrefDOI} \doi{10.1056/NEJMoa2212948} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Selvaraju et~al.(2017)Selvaraju, Cogswell, Das, Vedantam, Parikh, and
-  Batra]{selvaraju2017gradcam}
-Ramprasaath~R. Selvaraju, Michael Cogswell, Abhishek Das, Ramakrishna Vedantam,
-  Devi Parikh, and Dhruv Batra.
-\newblock {Grad-CAM}: Visual explanations from deep networks via gradient-based
-  localization.
-\newblock In \emph{Proceedings of the IEEE International Conference on Computer
-  Vision (ICCV)}, pages 618--626, 2017.
-\newblock \doi{10.1109/ICCV.2017.74}.
+\bibitem [\protect \citeauthoryear {%
+Varoquaux%
+}{%
+Varoquaux%
+}{%
+{\protect \APACyear {2018}}%
+}]{%
+varoquaux2018cv}
+\APACinsertmetastar {%
+varoquaux2018cv}%
+\begin{APACrefauthors}%
+Varoquaux, G.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2018}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Cross-validation Failure: Small Sample Sizes Lead to
+  Large Error Bars} {Cross-validation failure: Small sample sizes lead to large
+  error bars}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{NeuroImage}{180}{}{68--77}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.neuroimage.2017.06.061} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[Adebayo et~al.(2018)Adebayo, Gilmer, Muelly, Goodfellow, Hardt, and
-  Kim]{adebayo2018sanity}
-Julius Adebayo, Justin Gilmer, Michael Muelly, Ian Goodfellow, Moritz Hardt,
-  and Been Kim.
-\newblock Sanity checks for saliency maps.
-\newblock In \emph{Advances in Neural Information Processing Systems
-  (NeurIPS)}, volume~31, pages 9505--9515, 2018.
+\bibitem [\protect \citeauthoryear {%
+Varoquaux%
+\ \BBA {} Cheplygina%
+}{%
+Varoquaux%
+\ \BBA {} Cheplygina%
+}{%
+{\protect \APACyear {2022}}%
+}]{%
+varoquaux2022failures}
+\APACinsertmetastar {%
+varoquaux2022failures}%
+\begin{APACrefauthors}%
+Varoquaux, G.%
+\BCBT {}\ \BBA {} Cheplygina, V.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2022}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Machine Learning for Medical Imaging: Methodological
+  Failures and Recommendations for the Future} {Machine learning for medical
+  imaging: Methodological failures and recommendations for the future}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{npj Digital Medicine}{5}{}{48}.
+\newblock
+\begin{APACrefDOI} \doi{10.1038/s41746-022-00592-y} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
-\bibitem[B{\"o}hle et~al.(2019)B{\"o}hle, Eitel, Weygandt, and
-  Ritter]{bohle2019lrp}
-Moritz B{\"o}hle, Fabian Eitel, Martin Weygandt, and Kerstin Ritter.
-\newblock Layer-wise relevance propagation for explaining deep neural network
-  decisions in {MRI}-based {Alzheimer's} disease classification.
-\newblock \emph{Frontiers in Aging Neuroscience}, 11:\penalty0 194, 2019.
-\newblock \doi{10.3389/fnagi.2019.00194}.
+\bibitem [\protect \citeauthoryear {%
+Wen%
+\ \protect \BOthers {.}}{%
+Wen%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2020}}%
+}]{%
+wen2020reproducible}
+\APACinsertmetastar {%
+wen2020reproducible}%
+\begin{APACrefauthors}%
+Wen, J.%
+, Thibeau-Sutre, E.%
+, Diaz-Melo, M.%
+, Samper-Gonz{\'a}lez, J.%
+, Routier, A.%
+, Bottani, S.%
+\BDBL {}Colliot, O.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2020}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Convolutional Neural Networks for Classification of
+  {Alzheimer's} Disease: Overview and Reproducible Evaluation} {Convolutional
+  neural networks for classification of {Alzheimer's} disease: Overview and
+  reproducible evaluation}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Medical Image Analysis}{63}{}{101694}.
+\newblock
+\begin{APACrefDOI} \doi{10.1016/j.media.2020.101694} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
+
+\bibitem [\protect \citeauthoryear {%
+Yagis%
+\ \protect \BOthers {.}}{%
+Yagis%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2021}}%
+}]{%
+yagis2021leakage}
+\APACinsertmetastar {%
+yagis2021leakage}%
+\begin{APACrefauthors}%
+Yagis, E.%
+, Atnafu, S\BPBI W.%
+, Garc{\'i}a Seco~de Herrera, A.%
+, Marzi, C.%
+, Scheda, R.%
+, Giannelli, M.%
+\BDBL {}Diciotti, S.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2021}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Effect of Data Leakage in Brain {MRI} Classification
+  Using {2D} Convolutional Neural Networks} {Effect of data leakage in brain
+  {MRI} classification using {2D} convolutional neural networks}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Scientific Reports}{11}{}{22544}.
+\newblock
+\begin{APACrefDOI} \doi{10.1038/s41598-021-01681-w} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
+
+\bibitem [\protect \citeauthoryear {%
+Zhao%
+, Adeli%
+\BCBL {}\ \BBA {} Pohl%
+}{%
+Zhao%
+\ \protect \BOthers {.}}{%
+{\protect \APACyear {2020}}%
+}]{%
+zhao2020confounder}
+\APACinsertmetastar {%
+zhao2020confounder}%
+\begin{APACrefauthors}%
+Zhao, Q.%
+, Adeli, E.%
+\BCBL {}\ \BBA {} Pohl, K\BPBI M.%
+\end{APACrefauthors}%
+\unskip\
+\newblock
+\APACrefYearMonthDay{2020}{}{}.
+\newblock
+{\BBOQ}\APACrefatitle {Training Confounder-free Deep Learning Models for
+  Medical Applications} {Training confounder-free deep learning models for
+  medical applications}.{\BBCQ}
+\newblock
+\APACjournalVolNumPages{Nature Communications}{11}{}{6010}.
+\newblock
+\begin{APACrefDOI} \doi{10.1038/s41467-020-19784-9} \end{APACrefDOI}
+\PrintBackRefs{\CurrentBib}
 
 \end{thebibliography}
 
