@@ -39,8 +39,8 @@ close but not identical numbers; report the agreement.
 Two conditions need training changes that `src/train.py` and `src/data.py`
 do not support. Both go in new Paper 4 modules that import the shared code:
 
-- **Age-only model:** non-demented subjects of the full cohort, label = age
-  >= 60. Same grouped folds (subjects keep their fold), so its maps can be
+- **Age-only model:** a regressor of age (one output, standardised age),
+  trained on the non-demented subjects of the full cohort. Same grouped folds (subjects keep their fold), so its maps can be
   computed on the same held-out subjects as the disease models.
 - **Planted artefact:** a label-correlated mark added on the GPU after
   augmentation, in training images only, with a known correlation; test

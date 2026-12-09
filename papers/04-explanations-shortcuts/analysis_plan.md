@@ -42,7 +42,7 @@ EfficientNet-B0, ViT-B/16. Leaked models are an experimental condition only.
 | M | leaked_matched (leaked split, grouped recipe) | age >= 60 | repeat 0, 5 folds |
 | P | grouped + planted artefact (positive control) | age >= 60 | repeat 0, 5 folds |
 | GF | subject-grouped | full | repeat 0, 5 folds |
-| A | age-only: non-demented, label age >= 60 | full | repeat 0, 5 folds |
+| A | age-only: regressor of age, non-demented subjects only | full | repeat 0, 5 folds |
 | LF, MF | leaked, leaked_matched (secondary) | full | repeat 0, 5 folds |
 
 Planted artefact P: a small bright square at a fixed position outside the
@@ -55,9 +55,14 @@ Reliance is confirmed behaviourally: the share of non-demented test images
 predicted CDR >= 0.5 with the mark added vs without (after Adebayo et al.
 2022), and balanced accuracy with the mark on all test images vs on none.
 
-Age-only model A: see section 9 for the choice between a classifier
-(label age >= 60) and a regressor of age; in either case it sees no
-dementia participant in training.
+Age-only model A (decided 2026-12-09): a regressor of chronological age,
+the usual brain-age model, trained on the non-demented subjects of the full
+cohort only, so it sees no dementia participant. Same architectures and
+grouped folds; the classification head is replaced by one output
+(standardised age, smooth L1 loss; the loss is a pilot default). Its maps
+explain the predicted age. Because its target differs from the disease
+models' class logit, H2 compares maps after normalisation (sum to 1), and
+its accuracy is reported as mean absolute error in years.
 
 Check on retraining: each retrained run's metrics are compared with Paper 1's
 logged run; agreement is reported.
@@ -220,11 +225,6 @@ Pilot numbers are used only to set parameters, and are reported as pilot.
 
 ## 9. Open decisions
 
-- Age-only model A as a classifier on non-demented subjects (label
-  age >= 60, explained like the disease models: logit of the predicted
-  class) or as a regressor of age (the usual brain-age model; explained on
-  the predicted age). The regressor is the cleaner model of ageing; the
-  classifier keeps the explanation target identical to the disease models.
 - Scope: the core set (216 runs, about 15 GPU-hours) first. Full 5 × 5 for
   every condition (about 39 GPU-hours, estimated in the second check) only
   if the pilot shows the core set lacks power.
