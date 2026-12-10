@@ -24,6 +24,7 @@ LOC = ["background_share", "rim_share", "brain_share"]
 ENR = ["hippocampus_enrich", "lateral_ventricles_enrich"]
 MARK_AREA = 100 / 224 ** 2
 RETRAIN = [("G", "G1"), ("G", "G2"), ("G1", "G2")]
+H2A_MARGINS = [0.15, 0.30]  # hippocampus, lateral ventricles (analysis_plan.md, section 6)
 
 
 def boot_hi(d, rng, n=2000, q=0.95):
@@ -133,6 +134,28 @@ def main():
     b = bg.groupby(["model", "kind", "subject"])[["drop", "flip"]].mean().groupby(["model", "kind"]).mean()
     L += ["## Background ablation (scalp, skull, eyes and mark set to background)", "",
           table(b.unstack("kind"), 2), ""]
+
+    # H2a pilot: age regressor A vs GF (grouped, full cohort), run with --kinds GF A G --tag _gf
+    f = IN / "measures_gf.csv"
+    if f.exists():
+        g = pd.read_csv(f)
+        g = g[~((g["model"] == "efficientnet_b0") & (g["method"] == "lrp"))]  # LRP not used for EfficientNet-B0
+        w = g.groupby(["model", "method", "kind", "subject"])[ENR].mean().unstack("kind")
+        rows = []
+        for (model, method), x in w.groupby(level=["model", "method"]):
+            for meas, margin in zip(ENR, H2A_MARGINS):
+                d = (x[(meas, "A")] - x[(meas, "GF")]).dropna().to_numpy()
+                lo = float(np.quantile(rng.choice(d, (2000, len(d))).mean(1), 0.05))
+                rows.append({"model": model, "method": method, "measure": meas,
+                             "G": x[(meas, "G")].mean(), "GF": x[(meas, "GF")].mean(), "A": x[(meas, "A")].mean(),
+                             "A-GF": d.mean(), "90% CI low": lo, "margin": margin,
+                             "non-inferior": bool(lo > -margin)})
+        h = pd.DataFrame(rows).set_index(["measure", "model", "method"]).sort_index()
+        L += ["## H2a in the pilot: age regressor A vs GF, enrichment on the audit images", "",
+              "One-sided 90% bound of A - GF over subjects (2000 resamples); non-inferior if above",
+              "minus the margin. LRP rows for EfficientNet-B0 dropped (not used).", "", table(h, 2), "",
+              "Non-inferior cells: " + ", ".join(f"{k} {v.sum()} of {len(v)}" for k, v in
+                                                 h.groupby(level="measure")["non-inferior"]), ""]
 
     (IN / "summary.md").write_text("\n".join(L) + "\n")
     print("written", IN / "summary.md")

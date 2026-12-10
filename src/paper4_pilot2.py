@@ -51,7 +51,7 @@ MAPS = ROOT / "runs" / "paper4" / "pilot2" / "maps"
 OUT = ROOT / "reports" / "paper4" / "pilot2"
 RETRAIN_SEEDS = [20261210, 20261211]
 PAIRS = [("G", "G1"), ("G", "G2"), ("G1", "G2"), ("G", "L"), ("G", "P"), ("G", "Pm"), ("G", "A"),
-         ("L", "G1"), ("L", "G2")]
+         ("L", "G1"), ("L", "G2"), ("GF", "A"), ("G", "GF")]
 
 
 def model_paths(name):
@@ -61,7 +61,8 @@ def model_paths(name):
             "G1": (r / "paper4" / "retrain" / "grouped" / "age60" / name / f"s{RETRAIN_SEEDS[0]}_r0_f0", 3),
             "G2": (r / "paper4" / "retrain" / "grouped" / "age60" / name / f"s{RETRAIN_SEEDS[1]}_r0_f0", 3),
             "P": (r / "paper4" / "artefact" / "age60" / name / "r0_f0", 3),
-            "A": (r / "paper4" / "age" / "full" / name / "r0_f0", 1)}
+            "A": (r / "paper4" / "age" / "full" / name / "r0_f0", 1),
+            "GF": (r / "paper4" / "gf" / "grouped" / "full" / name / "r0_f0", 3)}
 
 
 def load(path, n_classes, name, dev):
@@ -94,6 +95,9 @@ def main():
     ap.add_argument("--batch", type=int, default=24)
     ap.add_argument("--models", nargs="+", default=MODELS)
     ap.add_argument("--smoke", action="store_true", help="24 images, nothing written")
+    ap.add_argument("--kinds", nargs="+", default=["G", "L", "G1", "G2", "P", "A"],
+                    help="models to explain (GF added 2026-12-10, run separately with --tag gf)")
+    ap.add_argument("--tag", default="", help="suffix for the output files")
     args = ap.parse_args()
     dev = torch.device(f"cuda:{args.gpu}")
     torch.backends.cudnn.benchmark = False
@@ -115,8 +119,9 @@ def main():
     recs, stab, det, bg, timing = [], [], [], [], []
     for name in args.models:
         paths = model_paths(name)
-        nets = {k: load(p, n, name, dev) for k, (p, n) in paths.items()}
-        runs = [(k, k, False) for k in nets] + [("Pm", "P", True)]
+        nets = {k: load(p, n, name, dev) for k, (p, n) in paths.items() if k in args.kinds}
+        runs = [(k, k, False) for k in nets] + ([("Pm", "P", True)] if "P" in nets else [])
+        kinds = {k for k, _, _ in runs}
         maps = {}
         for kind, key, add in runs:
             net = nets[key]
@@ -149,7 +154,7 @@ def main():
         for method in methods_for(name):
             P56 = {k: pooled(maps[(k, method)]) for k, _, _ in runs}
             P28 = {k: pooled(maps[(k, method)], 8) for k, _, _ in runs}
-            for a, b in PAIRS:
+            for a, b in [(a, b) for a, b in PAIRS if a in kinds and b in kinds]:
                 rho = [spearmanr(P56[a][j], P56[b][j]).statistic for j in range(len(ids))]
                 iou = topk_iou(P56[a], P56[b])
                 for j, rid in enumerate(ids):
@@ -162,7 +167,7 @@ def main():
 
         with torch.no_grad():
             for kind, key, add in runs:
-                if key == "A":
+                if key == "A" or args.tag:
                     continue
                 net = nets[key]
                 for i in range(0, len(ids), args.batch):
@@ -189,11 +194,11 @@ def main():
         print(pd.DataFrame(det).to_string())
         return
     OUT.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(recs).to_csv(OUT / "measures.csv", index=False, float_format="%.6g")
-    pd.DataFrame(stab).to_csv(OUT / "stability.csv", index=False, float_format="%.5g")
-    pd.DataFrame(det).to_csv(OUT / "detection.csv", index=False, float_format="%.4f")
-    pd.DataFrame(bg).to_csv(OUT / "background_ablation.csv", index=False, float_format="%.5g")
-    pd.DataFrame(timing).to_csv(OUT / "timing.csv", index=False, float_format="%.2f")
+    pd.DataFrame(recs).to_csv(OUT / f"measures{args.tag}.csv", index=False, float_format="%.6g")
+    pd.DataFrame(stab).to_csv(OUT / f"stability{args.tag}.csv", index=False, float_format="%.5g")
+    pd.DataFrame(det).to_csv(OUT / f"detection{args.tag}.csv", index=False, float_format="%.4f")
+    pd.DataFrame(bg).to_csv(OUT / f"background_ablation{args.tag}.csv", index=False, float_format="%.5g")
+    pd.DataFrame(timing).to_csv(OUT / f"timing{args.tag}.csv", index=False, float_format="%.2f")
     print("written", OUT)
 
 

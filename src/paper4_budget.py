@@ -54,8 +54,10 @@ def main():
         add("core", "grouped full r0", m, 5, hours(r0("grouped", "full")), "measured (Paper 1)")
         add("core", "age-only model (ND, full) r0", m, 5, hours(r0("grouped", "full")),
             "proxy: grouped full (upper bound; fewer subjects)")
-        add("core", "planted artefact, grouped age60 r0", m, 5, hours(r0("grouped", "age60")),
+        add("core", "planted artefact, full (0.90/0.05), grouped age60 r0", m, 5, hours(r0("grouped", "age60")),
             "proxy: grouped age60")
+        add("core", "planted artefact, partial (0.70/0.30), grouped age60 r0", m, 5,
+            hours(r0("grouped", "age60")), "proxy: grouped age60")
         rep = rt[(rt.protocol == "grouped") & (rt.cohort == "age60") & (rt.model == m) & (rt.repeat > 0)]
         add("core", "grouped age60 r1-r4 (retrain stability)", m, len(rep), hours(rep), "measured (Paper 1)")
         add("core", f"grouped age60 r0 f0, {EXTRA_SEEDS} new seeds", m, EXTRA_SEEDS,

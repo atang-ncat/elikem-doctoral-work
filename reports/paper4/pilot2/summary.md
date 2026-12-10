@@ -227,3 +227,44 @@ Median over architectures and methods:
 | vit_b_16 | 0.24 | 0.30 | 0.27 | 0.40 | 0.07 | 0.54 | 0.29 | 0.39 | 0.42 | 0.42 | 0.07 | 0.98 |
 
 
+## H2a in the pilot: age regressor A vs GF, enrichment on the audit images
+
+One-sided 90% bound of A - GF over subjects (2000 resamples); non-inferior if above
+minus the margin. LRP rows for EfficientNet-B0 dropped (not used).
+
+| measure | model | method | G | GF | A | A-GF | 90% CI low | margin | non-inferior |
+|---|---|---|---|---|---|---|---|---|---|
+| hippocampus_enrich | densenet121 | gradcam | 1.06 | 0.98 | 1.19 | 0.21 | 0.15 | 0.15 | True |
+| hippocampus_enrich | densenet121 | ig | 0.44 | 0.37 | 0.53 | 0.16 | 0.14 | 0.15 | True |
+| hippocampus_enrich | densenet121 | lrp | 0.78 | 0.80 | 0.78 | -0.02 | -0.28 | 0.15 | False |
+| hippocampus_enrich | densenet121 | smoothgrad | 1.07 | 1.01 | 0.97 | -0.03 | -0.05 | 0.15 | True |
+| hippocampus_enrich | efficientnet_b0 | gradcam | 1.34 | 1.31 | 1.09 | -0.22 | -0.34 | 0.15 | False |
+| hippocampus_enrich | efficientnet_b0 | ig | 0.45 | 0.38 | 0.45 | 0.08 | 0.05 | 0.15 | True |
+| hippocampus_enrich | efficientnet_b0 | smoothgrad | 1.03 | 1.04 | 0.99 | -0.05 | -0.09 | 0.15 | True |
+| hippocampus_enrich | resnet18 | gradcam | 1.10 | 1.15 | 1.19 | 0.05 | -0.03 | 0.15 | True |
+| hippocampus_enrich | resnet18 | ig | 0.52 | 0.45 | 0.54 | 0.09 | 0.06 | 0.15 | True |
+| hippocampus_enrich | resnet18 | lrp | 0.80 | 1.06 | 1.01 | -0.05 | -0.17 | 0.15 | False |
+| hippocampus_enrich | resnet18 | smoothgrad | 0.93 | 1.00 | 1.00 | 0.00 | -0.03 | 0.15 | True |
+| hippocampus_enrich | vit_b_16 | gradcam | 1.00 | 0.98 | 0.96 | -0.01 | -0.11 | 0.15 | True |
+| hippocampus_enrich | vit_b_16 | ig | 0.49 | 0.56 | 0.49 | -0.07 | -0.11 | 0.15 | True |
+| hippocampus_enrich | vit_b_16 | rollout | 0.82 | 0.83 | 1.02 | 0.18 | 0.11 | 0.15 | True |
+| hippocampus_enrich | vit_b_16 | smoothgrad | 1.01 | 1.12 | 1.04 | -0.08 | -0.13 | 0.15 | True |
+| lateral_ventricles_enrich | densenet121 | gradcam | 1.10 | 1.07 | 1.24 | 0.16 | 0.08 | 0.30 | True |
+| lateral_ventricles_enrich | densenet121 | ig | 1.59 | 1.65 | 2.29 | 0.64 | 0.56 | 0.30 | True |
+| lateral_ventricles_enrich | densenet121 | lrp | 1.23 | 0.92 | 1.26 | 0.34 | 0.06 | 0.30 | True |
+| lateral_ventricles_enrich | densenet121 | smoothgrad | 1.18 | 0.99 | 1.06 | 0.08 | 0.05 | 0.30 | True |
+| lateral_ventricles_enrich | efficientnet_b0 | gradcam | 1.41 | 1.13 | 1.21 | 0.08 | -0.01 | 0.30 | True |
+| lateral_ventricles_enrich | efficientnet_b0 | ig | 2.42 | 2.07 | 2.15 | 0.08 | -0.06 | 0.30 | True |
+| lateral_ventricles_enrich | efficientnet_b0 | smoothgrad | 1.16 | 0.93 | 0.74 | -0.19 | -0.22 | 0.30 | True |
+| lateral_ventricles_enrich | resnet18 | gradcam | 1.13 | 1.19 | 1.20 | 0.02 | -0.06 | 0.30 | True |
+| lateral_ventricles_enrich | resnet18 | ig | 2.03 | 1.68 | 1.98 | 0.31 | 0.22 | 0.30 | True |
+| lateral_ventricles_enrich | resnet18 | lrp | 1.69 | 1.59 | 2.88 | 1.29 | 1.00 | 0.30 | True |
+| lateral_ventricles_enrich | resnet18 | smoothgrad | 0.94 | 1.06 | 0.99 | -0.07 | -0.09 | 0.30 | True |
+| lateral_ventricles_enrich | vit_b_16 | gradcam | 0.91 | 0.89 | 0.89 | -0.01 | -0.08 | 0.30 | True |
+| lateral_ventricles_enrich | vit_b_16 | ig | 2.05 | 2.01 | 1.92 | -0.10 | -0.20 | 0.30 | True |
+| lateral_ventricles_enrich | vit_b_16 | rollout | 0.98 | 0.96 | 1.37 | 0.41 | 0.32 | 0.30 | True |
+| lateral_ventricles_enrich | vit_b_16 | smoothgrad | 1.47 | 1.50 | 1.44 | -0.07 | -0.15 | 0.30 | True |
+
+
+Non-inferior cells: hippocampus_enrich 12 of 15, lateral_ventricles_enrich 15 of 15
+
