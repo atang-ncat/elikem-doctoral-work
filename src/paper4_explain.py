@@ -183,9 +183,8 @@ def lrp(name, model, x, t):
            "densenet121": []}[name]
     comp = EpsilonGammaBox(low=torch.full_like(x, float(x.min())), high=torch.full_like(x, float(x.max())),
                            canonizers=can)
-    onehot = F.one_hot(t, 3).float()
-    with Gradient(model=model, composite=comp) as attr:
-        out, rel = attr(x.clone().requires_grad_(True), lambda o: o * onehot)  # relevance starts at the logit
+    with Gradient(model=model, composite=comp) as attr:  # relevance starts at the logit (any output width)
+        out, rel = attr(x.clone().requires_grad_(True), lambda o: o * F.one_hot(t, o.shape[1]).float())
     logit = out.gather(1, t[:, None])[:, 0].detach()
     conservation = (rel.sum((1, 2, 3)) / logit).detach()
     return rel.abs()[:, 0].detach(), conservation
