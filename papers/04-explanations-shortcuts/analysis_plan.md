@@ -1,7 +1,8 @@
-# Paper 4 analysis plan (DRAFT, not yet fixed)
+# Paper 4 analysis plan
 
-Status: draft, 2026-12-10, with the pilot decisions written in (section 8).
-It will be fixed with the git tag `prereg-paper4` before any main run.
+Status: final draft, 2026-12-10, with the pilot decisions written in
+(sections 8 and 9). It is fixed with the git tag `prereg-paper4` before any
+main run.
 Values set from the pilot are marked *(pilot)*. Anything added after the tag
 is labelled post hoc.
 
@@ -44,7 +45,7 @@ EfficientNet-B0, ViT-B/16. Leaked models are an experimental condition only.
 | Pp | grouped + planted artefact, partial strength | age >= 60 | repeat 0, 5 folds |
 | GF | subject-grouped | full | repeat 0, 5 folds |
 | A | age-only: regressor of age, non-demented subjects only | full | repeat 0, 5 folds |
-| LF, MF | leaked, leaked_matched (secondary) | full | repeat 0, 5 folds |
+| LF, MF | leaked, leaked_matched, full cohort | full | not run (decided 2026-12-10) |
 
 Planted artefact (`src/paper4_train.py --condition artefact`): a small
 bright square at a fixed position outside the head, added after
@@ -121,7 +122,8 @@ are made non-negative and normalised to sum to 1 per image.
    input of the last block's attention, average-pooled to 7 × 7 so all four
    share one resolution. (At the final encoder output only the class token
    reaches the head, so patch-token gradients there are zero; found in the
-   pilot.)
+   pilot.) The ViT version is not a standard Grad-CAM: it is reported as a
+   labelled variant, and rollout (method 5) is the primary ViT method.
 2. **Integrated Gradients:** baseline = zero input (the background value
    after normalisation), 64 steps. Kept, though it fails the randomisation
    check in the pilot (its maps follow the input image), as a flagged
@@ -248,6 +250,14 @@ more within an architecture (across the 25 retrains) than between
 architectures; and within-architecture agreement across retrains is below
 Spearman 0.5 for the gradient methods (SmoothGrad, Integrated Gradients).
 
+**H5 (secondary, readers).** People shown the maps cannot tell a leaked
+model from a grouped one, but can tell the planted-artefact model when the
+map tracks reliance (section 7a).
+- H5a: pooled reader accuracy on leaked-vs-grouped pairs lies within
+  0.50 ± 0.15 (equivalence, 90% exact binomial CI).
+- H5b: pooled reader accuracy on planted-vs-grouped pairs shown with
+  occlusion maps is above 0.50 (one-sided exact binomial test).
+
 ## 7. Statistics
 
 - Unit of inference: the subject. Image measures are averaged per subject
@@ -268,6 +278,36 @@ Spearman 0.5 for the gradient methods (SmoothGrad, Integrated Gradients).
   architectures where a hypothesis is stated per architecture).
 - Effect sizes and intervals reported for every cell, not only p-values.
 - Anything not listed here is post hoc and labelled so.
+
+## 7a. Reader test (secondary)
+
+Two readers from the group who have not seen the pilot or main maps, named
+in the paper, each do the same 60 trials without time limit. A trial shows
+one audit image twice, side by side, each overlaid with a map, in random
+left/right order; the reader is told that one map comes from a model that
+scores by a shortcut and picks which. No feedback is given.
+
+- 40 leaked-vs-grouped trials: L and G of the same fold; 20 with Grad-CAM
+  and 20 with SmoothGrad, 5 per architecture for each.
+- 20 planted-vs-grouped trials on marked images: P and G of the same fold;
+  10 with Grad-CAM and 10 with occlusion, spread over architectures.
+
+Images: one per subject, drawn from the audit set with a fixed seed;
+trial order shuffled per reader. Scored by script; analysed as in H5,
+per reader and pooled, with agreement between readers (Cohen's kappa).
+
+## 7b. Literature extraction (descriptive)
+
+From Paper 2's 100 extracted studies
+(`papers/02-evaluation-review/search/labels/extraction.csv`), each full
+text is read again for: whether explanation maps are shown (y/n); the
+methods; how maps were evaluated (none, qualitative against anatomy,
+quantitative overlap with regions, sanity check, perturbation or
+faithfulness test, reader study); and whether a shortcut is discussed.
+Cross-tabulated with `E17_leakage_risk`. One extractor (this project's
+assistant session), with a second reader checking a random 20% sample;
+disagreements are reported. Descriptive only, no hypothesis; new columns
+go in a Paper 4 file, and Paper 2's files are not changed.
 
 ## 8. Pilot (before the tag, no main runs)
 
@@ -337,16 +377,16 @@ Decided 2026-12-10, after the pilot: the margins above; the graded H0;
 occlusion added; the planted artefact at two strengths; Integrated
 Gradients kept and flagged; LRP for ResNet18 and DenseNet121 only.
 
-Still open:
+Decided 2026-12-10, before the tag:
 
-- Scope: the core set (236 runs, about 16 GPU-hours,
-  `reports/paper4/budget.md`) first. Full 5 × 5 for every condition only
-  if the core set lacks power.
-- Whether LF and MF (full-cohort leaked conditions, about 9 GPU-hours) are
-  in.
-- Whether to add a blinded reader test (a reader shown pairs of maps guesses
-  which came from a leaked model).
-- Whether to run the short Paper 2 extraction on how studies evaluated
-  explanations.
-- The ViT Grad-CAM variant is not standard; it could instead be reported
-  only with the transformer-specific method.
+- Scope: the core set only (236 runs, about 16 GPU-hours,
+  `reports/paper4/budget.md`). Full 5 × 5 for every condition is not run.
+- LF and MF (full-cohort leaked conditions) are not run: they add about 9
+  GPU-hours and no new question.
+- A blinded reader test is added (H5, section 7a).
+- The short Paper 2 extraction is added (section 7b).
+- The ViT Grad-CAM variant is kept and labelled; rollout is the primary ViT
+  method.
+
+Nothing is open. Changes after the tag `prereg-paper4` are listed in a
+deviations section of the paper and labelled post hoc.
