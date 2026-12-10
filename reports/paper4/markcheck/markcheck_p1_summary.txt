@@ -1,0 +1,50 @@
+                                       mark_enrich  mark_top1  argmax_on_mark  occl_mark_drop
+model           method    kind marked                                                        
+densenet121     gradcam14 G    False         0.526      0.008             0.0             NaN
+                               True          0.760      0.012             0.0             NaN
+                          P    False         1.207      0.031             0.0             NaN
+                               True          4.687      0.216             0.0             NaN
+                gradcam7  G    False         0.346      0.000             0.0             NaN
+                               True          0.496      0.000             0.0             NaN
+                          P    False         4.866      0.000             0.0             NaN
+                               True          4.533      0.013             0.0             NaN
+                occlusion G    False         0.163      0.000             0.0           0.003
+                               True          0.500      0.000             0.0           0.004
+                          P    False         0.448      0.000             0.0           0.002
+                               True         55.740      0.966             0.0           0.612
+efficientnet_b0 gradcam14 G    False         1.709      0.057             0.0             NaN
+                               True          2.714      0.250             0.0             NaN
+                          P    False         2.768      0.108             0.0             NaN
+                               True          0.791      0.063             0.0             NaN
+                gradcam7  G    False         0.016      0.000             0.0             NaN
+                               True          0.010      0.000             0.0             NaN
+                          P    False         2.906      0.088             0.0             NaN
+                               True          0.366      0.000             0.0             NaN
+                occlusion G    False         0.392      0.000             0.0           0.018
+                               True          0.397      0.000             0.0           0.014
+                          P    False         0.295      0.328             0.0          -0.022
+                               True         15.542      0.909             0.0           0.668
+resnet18        gradcam14 G    False         1.189      0.033             0.0             NaN
+                               True          1.254      0.123             0.0             NaN
+                          P    False         1.265      0.044             0.0             NaN
+                               True          3.363      0.315             0.0             NaN
+                gradcam7  G    False         0.460      0.000             0.0             NaN
+                               True          0.582      0.000             0.0             NaN
+                          P    False         1.812      0.000             0.0             NaN
+                               True          3.369      0.000             0.0             NaN
+                occlusion G    False         0.102      0.000             0.0          -0.000
+                               True          0.451      0.000             0.0           0.006
+                          P    False         0.058      0.000             0.0          -0.001
+                               True         27.463      0.802             0.0           0.587
+vit_b_16        gradcam14 G    False         1.027      0.012             0.0             NaN
+                               True          0.481      0.000             0.0             NaN
+                          P    False         0.333      0.000             0.0             NaN
+                               True          1.601      0.037             0.0             NaN
+                gradcam7  G    False         0.721      0.000             0.0             NaN
+                               True          0.548      0.000             0.0             NaN
+                          P    False         0.547      0.003             0.0             NaN
+                               True          1.458      0.040             0.0             NaN
+                occlusion G    False         0.109      0.000             0.0           0.000
+                               True          0.921      0.000             0.0          -0.001
+                          P    False         0.037      0.000             0.0          -0.000
+                               True         49.450      0.952             0.0           0.521

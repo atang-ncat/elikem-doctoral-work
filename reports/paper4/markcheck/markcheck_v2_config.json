@@ -1,0 +1,15 @@
+{
+  "gpu": 0,
+  "batch": 24,
+  "models": [
+    "resnet18",
+    "densenet121",
+    "efficientnet_b0",
+    "vit_b_16"
+  ],
+  "variants": [
+    "P90=runs/paper4/artefact_v2/p90/age60",
+    "P70=runs/paper4/artefact_v2/p70/age60"
+  ],
+  "out": "markcheck_v2"
+}

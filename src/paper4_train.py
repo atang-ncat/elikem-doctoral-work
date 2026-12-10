@@ -8,7 +8,9 @@
                          and inner-validation images with probability 0.90 for
                          CDR >= 0.5 and 0.05 for CDR 0 (inner-validation marks
                          drawn once, fixed seed). Test images are scored clean
-                         and with the mark on all of them.
+                         and with the mark on all of them. --p-case, --p-control
+                         and --select (checkpoint on marked or clean inner
+                         validation) were added after the first pilot.
   --condition age        A: regressor of chronological age, one output
                          (standardised with training-subject mean and SD),
                          smooth L1 loss, trained and early-stopped on the
@@ -51,8 +53,8 @@ def add_mark(x, on):
     return x.expand(-1, 3, -1, -1)
 
 
-def mark_draw(labels, gen_np):
-    p = np.where(np.asarray(labels) == "ND", P_MARK_CONTROL, P_MARK_CASE)
+def mark_draw(labels, gen_np, p_case=P_MARK_CASE, p_control=P_MARK_CONTROL):
+    p = np.where(np.asarray(labels) == "ND", p_control, p_case)
     return gen_np.random(len(p)) < p
 
 
@@ -81,6 +83,12 @@ def main():
     ap.add_argument("--per-subject", type=int, default=64)
     ap.add_argument("--seed", type=int, default=20261102)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--p-case", type=float, default=P_MARK_CASE, help="artefact: mark probability, CDR >= 0.5")
+    ap.add_argument("--p-control", type=float, default=P_MARK_CONTROL, help="artefact: mark probability, CDR 0")
+    ap.add_argument("--select", choices=["marked", "clean"], default="marked",
+                    help="artefact: checkpoint chosen on inner-validation images marked as in training "
+                         "(default, first pilot) or on the same images clean (added 2026-12-10: with "
+                         "marked validation the first pilot stopped at epoch 0 or 1)")
     args = ap.parse_args()
 
     cohort = "age60" if args.condition == "artefact" else "full"
@@ -117,8 +125,8 @@ def main():
         model = build_model(args.model)
         loss_fn = nn.CrossEntropyLoss(weight=w)
         mark_rng = np.random.default_rng(args.seed + 7 + args.repeat * 100 + args.fold)
-        val_on = mark_draw(val["label"], mark_rng)
-        mark_of = pd.Series(np.where(idx["label"] == "ND", P_MARK_CONTROL, P_MARK_CASE), index=idx.index)
+        val_on = mark_draw(val["label"], mark_rng, args.p_case, args.p_control)
+        mark_of = pd.Series(np.where(idx["label"] == "ND", args.p_control, args.p_case), index=idx.index)
 
     imgs = GPUImages(open_cache(meta), [train, val, test], device)
     model = model.to(device).to(memory_format=torch.channels_last)
@@ -134,7 +142,7 @@ def main():
         config.update({"age_mean_train": mu, "age_sd_train": sd})
     else:
         config.update({"mark_rows": [6, 15], "mark_cols": [6, 15], "mark_value": MARK_VALUE,
-                       "p_mark_case": P_MARK_CASE, "p_mark_control": P_MARK_CONTROL,
+                       "p_mark_case": args.p_case, "p_mark_control": args.p_control,
                        "val_marked_share": float(val_on.mean())})
     (out / "config.json").write_text(json.dumps(config, indent=2))
     log = (out / "log.jsonl").open("w")
@@ -144,7 +152,8 @@ def main():
             z = predict(model, imgs, val)
             pred = pd.Series(np.asarray(z)[:, 0] * sd + mu, index=val.index).groupby(val["subject"]).mean()
             return -float((pred - age.reindex(pred.index)).abs().mean())  # higher is better
-        logits = predict_marked(model, imgs, val, val_on)
+        on = val_on if args.select == "marked" else np.zeros(len(val), bool)
+        logits = predict_marked(model, imgs, val, on)
         return score(aggregate(val, logits), label_of)["3class_macro_f1"]
 
     best, best_state, bad, sched = -np.inf, None, 0, None
