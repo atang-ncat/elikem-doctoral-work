@@ -1,5 +1,8 @@
 # Paper 4: explanations and known shortcuts
 
+Working title: *Can Explanation Maps Catch a Shortcut? Leakage, Age and
+Planted Artefacts in Dementia MRI Classifiers*
+
 Can explanation methods tell a valid dementia-MRI classifier from one whose
 performance comes from a known shortcut (participant leakage, age)? Paper 1's
 leaked, grouped and matched-control models, and its two cohorts, supply the

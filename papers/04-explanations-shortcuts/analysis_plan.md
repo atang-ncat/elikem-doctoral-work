@@ -5,8 +5,8 @@ Status: draft for discussion, 2026-12-09. It will be fixed with the git tag
 the pilot (section 8) and written in before the tag. Anything added after
 the tag is labelled post hoc.
 
-Working title: *Do explanation maps reveal known shortcuts in dementia MRI
-classifiers?*
+Working title (chosen 2026-12-10): *Can Explanation Maps Catch a Shortcut?
+Leakage, Age and Planted Artefacts in Dementia MRI Classifiers*
 
 ## 1. Question and ground truth
 
