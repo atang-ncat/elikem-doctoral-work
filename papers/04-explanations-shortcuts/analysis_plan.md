@@ -250,7 +250,7 @@ more within an architecture (across the 25 retrains) than between
 architectures; and within-architecture agreement across retrains is below
 Spearman 0.5 for the gradient methods (SmoothGrad, Integrated Gradients).
 
-**H5 (secondary, readers).** People shown the maps cannot tell a leaked
+**H5 (secondary, readers; dropped after the tag, see section 10).** People shown the maps cannot tell a leaked
 model from a grouped one, but can tell the planted-artefact model when the
 map tracks reliance (section 7a).
 - H5a: pooled reader accuracy on leaked-vs-grouped pairs lies within
@@ -279,7 +279,7 @@ map tracks reliance (section 7a).
 - Effect sizes and intervals reported for every cell, not only p-values.
 - Anything not listed here is post hoc and labelled so.
 
-## 7a. Reader test (secondary)
+## 7a. Reader test (secondary; dropped after the tag, see section 10)
 
 Two readers from the group who have not seen the pilot or main maps, named
 in the paper, each do the same 60 trials without time limit. A trial shows
@@ -390,3 +390,10 @@ Decided 2026-12-10, before the tag:
 
 Nothing is open. Changes after the tag `prereg-paper4` are listed in a
 deviations section of the paper and labelled post hoc.
+
+## 10. Deviations after the tag
+
+- 2026-12-11: the reader test (H5, section 7a) is dropped before any
+  trial was built or shown, because no readers were available. No maps
+  had been produced from the main runs at that point. The paper reports
+  H5 as planned and not run.
