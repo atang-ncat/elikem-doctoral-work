@@ -425,3 +425,8 @@ deviations section of the paper and labelled post hoc.
   (`src/paper4_posthoc.py`, `reports/paper4/analysis/posthoc_matched.csv`).
   The plan reports D(M, G) but sets no test for it. M uses the plain split,
   the null the crossed one.
+- 2026-12-16, post hoc: the H1a comparison is repeated with a two-level
+  bootstrap over outer folds (with their networks) and participants, from the
+  stored scores (`src/paper4_posthoc_models.py`,
+  `reports/paper4/analysis/posthoc_models.csv`). Detectors are not refitted;
+  five folds make it a rough check.

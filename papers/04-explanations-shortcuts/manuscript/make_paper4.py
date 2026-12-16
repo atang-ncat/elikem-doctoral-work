@@ -204,6 +204,27 @@ grs = [det.loc[(*c, f"Gr{r}"), "auroc"] for c in CE for r in range(1, 5)]
 mac("grLo", num(min(grs))), mac("grHi", num(max(grs)))
 
 
+nw = rd("posthoc_models").set_index(["model", "method"])
+mac("netLRef", sum(nw.loc[c, "L_exceeds_margin"] for c in ref)), mac("netLAll", int(nw["L_exceeds_margin"].sum()))
+mac("netLZero", sum(nw.loc[c, "L_exceeds_zero"] for c in ref))
+mac("netLRefUnflag", sum(nw.loc[c, "L_exceeds_margin"] and c not in FLAG for c in ref))
+mac("netMAll", int(nw["M_exceeds_margin"].sum())), mac("netMZero", int(nw["M_exceeds_zero"].sum()))
+print("network-level, L:", [c for c in CE if nw.loc[c, "L_exceeds_margin"]], "\n  M:", [c for c in CE if nw.loc[c, "M_exceeds_margin"]])
+mac("rollFoldLo", num(nw.loc[("vit_b_16", "rollout"), "L_fold_min"])), mac("rollFoldHi", num(nw.loc[("vit_b_16", "rollout"), "L_fold_max"]))
+
+
+def fn(m, k):
+    x, o = nw.loc[(m, k)], []
+    for c in "LM":
+        e = f"{num(x[c + '_null'])} {ci(x[c + '_lo'], x[c + '_hi'])}"
+        o += [r"\textbf{%s}" % e if x[c + "_exceeds_margin"] else e,
+              f"{num(x[c + '_fold_min'])} to {num(x[c + '_fold_max'])}", f"{x[c + '_folds_above']:.0f}"]
+    return " & ".join(o)
+
+
+rows("networks", grouped(fn))
+
+
 def f1(m, k):
     a, p = h1a.loc[(m, k)], ph.loc[(m, k)]
     v = "refutes" if a.refutes_H1 else ("equivalent" if a.equivalent else "neither")
@@ -246,6 +267,8 @@ for h, t in [("H2a", "Htwoa"), ("H2b", "Htwob"), ("H2c", "Htwoc")]:
 a = h2[h2["hyp"] == "H2a"]
 fl = a[a["holds"] != True]  # noqa: E712
 mac("HtwoaCamFail", int((fl["method"] == "gradcam").sum())), mac("HtwoaOtherFail", int((fl["method"] != "gradcam").sum()))
+uf = a[[(m, k) not in FLAG for m, k in zip(a["model"], a["method"])]]
+mac("HtwoaUnflag", int((uf["holds"] == True).sum())), mac("HtwoaUnflagN", len(uf))  # noqa: E712
 print("H2a fails:", fl[["model", "method", "measure"]].to_numpy().tolist())
 mac("HtwoaGreater", int((a["ci95_lo"] > 0).sum()))
 ms_ = pd.concat([pd.read_csv(f).assign(model=Path(f).parents[1].name) for f in

@@ -49,27 +49,25 @@ Artefacts in Dementia MRI Classifiers}
 \begin{abstract}
 Papers on dementia classification often show heatmaps as evidence that a
 network looks at the right anatomy. We ask whether such maps would warn a
-reader when the network is in fact using a shortcut. We trained
-\nRuns{} networks (four architectures) on OASIS-1 slices under conditions
-where the shortcut is known: subject-grouped splits, image-level splits that
-leak participants, a training set with a planted bright mark, and a model
-that predicts age and never sees dementia. Six explanation methods were
-compared with a plan fixed in advance. The maps found the planted mark in
-\HzerocFull{} of \nCells{} method and architecture pairs. Leakage was
-different. Leaked networks scored near-perfect balanced accuracy, against
-\baccGLo{} to \baccGHi{} for grouped ones, yet the share of their maps on
-background, head rim and brain stayed within 0.05 of the grouped networks in
-\HonbEq{} of \HonbN{} comparisons. A classifier trained on the maps did
-better: it separated leaked from grouped networks beyond retraining noise in
-\HonaRef{} of \nCells{} pairs, which refutes our main hypothesis that maps
-carry no trace of leakage. When the leaked networks were trained with the
-grouped recipe, \refKeep{} of those \HonaRef{} remained. Maps of the age
-model put no less weight on the hippocampus and ventricles than those of the
-disease model in \Htwoa{} of \HtwoaN{} comparisons, so weight on the
-expected anatomy does not show that a network detects disease. Maps that
-look normal can still carry a trace of leakage, but finding it took a
-trained detector and networks known to be clean. Maps should not be offered
-as evidence that a result is free of shortcuts.
+reader when the network uses a shortcut. We trained \nRuns{} networks (four
+architectures) on OASIS-1 slices under conditions where the shortcut is
+known: splits that leak participants, a planted bright mark, and a model that
+predicts age and never sees dementia. Six explanation methods were compared
+with a plan fixed in advance. The maps found the mark in \HzerocFull{} of
+\nCells{} method and architecture pairs. Leakage raised balanced accuracy from
+about \baccGLo{}--\baccGHi{} to almost 1, yet the share of the maps on
+background, head rim and brain was equivalent to that of clean networks in
+\HonbEq{} of \HonbN{} comparisons. A classifier trained on the maps separated
+leaked from clean networks beyond retraining noise in \HonaRef{} of \nCells{}
+pairs, which refutes our hypothesis that maps carry no trace of leakage. Part
+of that trace came from the training recipe: with the recipe matched,
+\refKeep{} of the \HonaRef{} remained. Maps of the age model weighted the
+hippocampus and ventricles no less than those of the disease model in
+\Htwoa{} of \HtwoaN{} comparisons, so weight on the expected anatomy does not
+show that a network detects disease. Maps that look normal can still carry a
+trace of leakage, but finding it took a trained detector and networks known
+to be clean. Maps should not be offered as evidence that a result is free of
+shortcuts.
 \end{abstract}
 
 \keywords{explainable AI \and saliency maps \and shortcut learning \and data
@@ -103,7 +101,9 @@ something other than the map. An earlier study of ours supplies them
 \citep{tang2026paper1}. On the OASIS-1 slice release, the same architecture
 and images give almost perfect scores under an image-level split and modest
 ones under a subject-grouped split, and age separates the classes in the
-full release but not among participants aged 60 or over. We retrained those
+full release but not among participants aged 60 or over. That study measured
+how much the split and age inflate scores. Here the inflated scores are taken
+as given, and the object under test is the explanation. We retrained those
 networks with their weights saved, added two kinds of network with a known
 cue (a planted mark, and chronological age as the only target), and asked
 three questions:
@@ -156,7 +156,14 @@ Relevance maps have been used to inspect dementia networks for several years
 ten identical networks and reported that attributions varied between them,
 which motivates our retraining null. \citet{tinauer2025skull} used relevance
 maps to show that skull stripping lets a network read the contour of the
-brain mask. \citet{daghigh2026evidence} tested regional enrichment together
+brain mask. \citet{guo2024anatomic} compared seven attribution methods on 3D brain-age
+networks. Judged against known ageing anatomy and an artificial enlargement
+of the ventricles, Integrated Gradients was the most reliable, while three
+gradient methods put saliency outside the brain. That comparison asks which
+method best shows a feature that is there. We ask in addition whether the
+maps depend on the trained weights, how much they change on retraining, and
+whether they expose a network that should not be trusted.
+\citet{daghigh2026evidence} tested regional enrichment together
 with ablation, and found Grad-CAM concentrated at the cortical rim and image
 border. In a systematic review of interpretable models for dementia, 41 of 58
 imaging studies judged maps qualitatively against known neuroanatomy
@@ -375,7 +382,13 @@ relevance) and maps for the true class.
 \item Post hoc, after all results were known: the matched networks
 \cond{M} were planned, and $D(\cond{M},\cond{G})$ was to be reported, but
 without a test. We compare it with the null by the rule of H1a
-(Table~\ref{tab:h1a}, right).
+(Section~\ref{sec:matched}).
+\item Post hoc: the planned intervals resample participants only. To
+reflect the choice of networks as well, we repeated the H1a comparison with
+a two-level bootstrap that first resamples the five folds, each with its
+networks and participants, and then participants within folds
+(Section~\ref{sec:networks}). The detectors are not refitted and five folds
+are few, so these intervals are rough and probably too narrow.
 \end{itemize}
 
 % ===========================================================================
@@ -503,19 +516,9 @@ EfficientNet-B0 (\dLEffSg{}) and DenseNet121 (\dLDenseSg{}).
 Grad-CAM, the method most often shown in the literature, detected leakage
 only in EfficientNet-B0 (\dLEffCam{}).
 
-Two checks limit this result. First, \HonaRefPerm{} of the \HonaRef{} cells
-also had an uncorrected permutation $p$ below 0.05, and two of those seven are
-methods flagged as insensitive to the network's weights, which leaves
-\HonaRefPermUnflag{}. Second, part of the signal belongs to the recipe and not to the
-leak. With the recipe matched (post hoc test), \refKeep{} of the \HonaRef{} cells
-still exceeded the margin. Both SmoothGrad scores above
-fell to \dMEffSg{} and \dMDenseSg{}, and rollout on ViT-B/16 fell from
-\dLVitRoll{} to \dMVitRoll{}. In the other direction, SmoothGrad on ResNet18
-rose from \dLResSg{} to \dMResSg{}. Overall \permMN{} of \nCells{} matched
-cells had an uncorrected permutation $p$ below 0.05, with scores of
-\sigMLo{} to \sigMHi{}. A trace of the split itself therefore remains in
-some cells, but it is weaker and no single method shows it in every
-architecture.
+Of the \HonaRef{} cells, \HonaRefPerm{} also had an uncorrected permutation
+$p$ below 0.05. Two of those seven involve methods flagged as insensitive to
+the network's weights, which leaves \HonaRefPermUnflag{}.
 
 \begin{figure}[t]
 \centering
@@ -551,6 +554,46 @@ Architecture & Method & Null & Score & $p$ & Minus null [90\% CI] & Verdict & Sc
 \end{tabular}}
 \end{table}
 
+\subsection{Matched Control: the Split or the Recipe?}
+\label{sec:matched}
+
+The leaked networks differ from the grouped ones in their split and in how
+they were trained. The matched networks \cond{M} keep the leaked split and
+drop the second difference, and they still scored
+\baccMLo{}--\baccMHi{}. If maps reveal leakage as such, detection should
+survive.
+
+It survived in part (Table~\ref{tab:h1a}, right; post hoc test). Of the
+\HonaRef{} cells that refuted H1, \refKeep{} still exceeded the margin: LRP on
+ResNet18, Integrated Gradients on EfficientNet-B0, and SmoothGrad and rollout
+on ViT-B/16. The two highest scores did not hold. SmoothGrad fell from
+\dLEffSg{} to \dMEffSg{} on EfficientNet-B0 and from \dLDenseSg{} to
+\dMDenseSg{} on DenseNet121. The change was not always downward: on ResNet18,
+SmoothGrad rose from \dLResSg{} to \dMResSg{}. Overall \permMN{} of
+\nCells{} matched cells had an uncorrected permutation $p$ below 0.05, with
+scores of \sigMLo{} to \sigMHi{}. Some trace of the split itself therefore
+remains, but it is weaker, and no single method shows it in every
+architecture.
+
+\subsection{Uncertainty Between Networks}
+\label{sec:networks}
+
+When networks were resampled along with participants (post hoc,
+Table~\ref{tab:networks}), \netLRef{} of the \HonaRef{} cells still exceeded
+the margin, \netLRefUnflag{} of them from methods that were not flagged, and
+all \netLZero{} stayed above zero. The result for \cond{L} thus does not rest on one
+unusual network, although single folds varied widely. For rollout on ViT-B/16
+the score within a fold ranged from \rollFoldLo{} to \rollFoldHi{}.
+
+The matched result is more fragile. Only \netMAll{} of \nCells{} cells
+exceeded the margin: Integrated Gradients on EfficientNet-B0 and LRP on
+ResNet18, which are both flagged, and SmoothGrad on ResNet18, which had not
+detected the leaked networks in the first place. The lower limit was above zero in \netMZero{}
+cells. We read this as evidence that a trace of the split exists in some
+maps, and not as support for any particular method.
+
+\subsection{The Mark Against Leakage (H1c)}
+
 As predicted in H1c, the planted mark was easier to detect than leakage in
 \HoncYes{} of the \HoncN{} cells that had responded to it. The exceptions
 were SmoothGrad on ResNet18 and DenseNet121 and Grad-CAM on EfficientNet-B0.
@@ -563,7 +606,8 @@ those of the disease networks in \Htwoa{} of \HtwoaN{} comparisons
 (Figure~\ref{fig:age}). Grad-CAM on the three convolutional networks accounts
 for \HtwoaCamFail{} of the 8 exceptions. Among the age-matched participants,
 where younger people no longer contribute, the count was
-\HtwoaM{} of \HtwoaN{}. In absolute terms neither kind of network favoured the
+\HtwoaM{} of \HtwoaN{}. Leaving out the flagged methods, whose maps hardly
+depend on the network, it was \HtwoaUnflag{} of \HtwoaUnflagN{}. In absolute terms neither kind of network favoured the
 hippocampus. Median enrichment over cells was \absAHipMed{} for the age
 networks and \absGFHipMed{} for the disease networks, where 1 means no
 preference; for the ventricles it was \absAVenMed{} and \absGFVenMed{}.
@@ -639,7 +683,7 @@ leakage risk as rated in our systematic review \citep{tang2026paper2}.}
 \midrule
 H0a, b & Occlusion orders \cond{P} $>$ \cond{P$_{\mathrm{part}}$} $>$ \cond{G} & Held in all architectures \\
 H0c & Each method finds the mark & \HzerocFull{} of \nCells{} (full), \HzerocPart{} of \nCells{} (partial) \\
-H1a & Leakage not detected beyond retraining & \textbf{Refuted} in \HonaRef{} of \nCells{} cells \\
+H1a & Leakage not detected beyond retraining & \textbf{Refuted} in \HonaRef{} of \nCells{} cells; \refKeep{} of these remain with the recipe matched (post hoc) \\
 H1b & Equivalent location, no consistent sign & \HonbEq{} of \HonbN{} equivalent; sign part failed \\
 H1c & Mark easier to detect than leakage & \HoncYes{} of \HoncN{} \\
 H2a & Age network as plausible as disease network & \Htwoa{} of \HtwoaN{} \\
@@ -681,6 +725,19 @@ epoch length and model selection, and those differences leave their own
 trace. \cond{M} also leaks slightly less than \cond{L}, so the fall in
 detection cannot be assigned to the recipe alone.
 
+\paragraph{Integrated Gradients.}
+\citet{guo2024anatomic} found this method the most reliable for brain age. In
+our networks it also responded to the planted mark in every architecture, but
+its maps were nearly the same when the weights were random. The two
+findings are compatible. The method multiplies gradients by the difference
+between the input and a baseline. Our baseline of zero is the mean intensity of
+the head after normalisation, so the maps favour pixels that are much darker or
+brighter than average, and the ventricles and a bright square are both. A map can therefore
+land on the right structure for a reason that has little to do with training.
+The two studies differ in task, dimension and data, so this explanation is a
+proposal. It does suggest that comparisons against expected anatomy should
+carry a random-weight check.
+
 \paragraph{One consistent hint.}
 Occlusion and the ablation of non-brain tissue both suggest that leaked
 networks lean more on the head outside the brain. Skull and scalp differ
@@ -717,7 +774,10 @@ the cue. Adding the mark, or covering it, answered that question directly.
 \paragraph{Limitations.}
 The study uses one data set of 2D slices and modest sample sizes; 3D networks
 and other cohorts may behave differently. Each contrast has five networks per
-condition, so the permutation test is coarse, and some detection scores fell
+condition. This is the main limit on the detection results: the permutation
+test is coarse, the network-level intervals rest on five folds, and more
+leaked networks would be needed to estimate variation between networks well.
+Some detection scores fell
 below 0.5 (\nullLo{} at the lowest for the null), as can happen when a
 classifier is tested on networks it has not seen with so few to learn from.
 A null below chance inflates the difference in H1a. The detector is linear;
@@ -751,11 +811,21 @@ reacts to interventions. Maps can illustrate that case but cannot make it.
 \section*{Funding}
 \todo{confirm funding statement and award number}
 
-\section*{Data and Code Availability}
-OASIS-1 is available from \url{https://www.oasis-brains.org}. The plan (git
-tag \texttt{prereg-paper4}), the list of deviations, code, fold assignments,
-per-image measures and the literature extraction are in the project
-repository, \url{https://github.com/atang-ncat/elikem-doctoral-work}.
+\section*{Data Availability}
+The images are from OASIS-1, available at \url{https://www.oasis-brains.org};
+the slice release is on Kaggle \citep{aithal2023kaggle}. No new images were
+acquired.
+
+\section*{Information Sharing Statement}
+The project repository,
+\url{https://github.com/atang-ncat/elikem-doctoral-work}, holds the analysis
+plan (git tag \texttt{prereg-paper4}) and the list of deviations, the training
+and explanation code, fold assignments, per-image measures, the detection
+scores, the literature extraction, and the script that generates every number,
+table and figure of this paper. Trained weights and full-size maps are too
+large for the repository. \todo{decide: deposit weights and maps (for example
+on Zenodo) or state that they are available on request; confirm the
+repository is public and licensed at submission}
 
 \section*{Acknowledgment}
 Data were provided by OASIS-1: Cross-Sectional. Principal Investigators:
@@ -791,6 +861,27 @@ architecture.}
 Architecture & Method & Difference [95\% CI] & $p$ & Found & Difference [95\% CI] & $p$ & Found \\
 \midrule
 \tabrows{tab_h0c}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Detection of leakage with networks resampled (post hoc). Difference
+from the retraining null with a 90\% interval from a two-level bootstrap over
+folds and participants; bold: above the 0.10 margin. Within folds: range of the
+AUROC for one leaked against one grouped network, and number of the five folds
+above 0.5.}
+\label{tab:networks}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Leaked (\cond{L})} & \multicolumn{3}{c}{Recipe matched (\cond{M})} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Architecture & Method & Minus null [90\% CI] & Within folds & $>$0.5 & Minus null [90\% CI] & Within folds & $>$0.5 \\
+\midrule
+\tabrows{tab_networks}
 \bottomrule
 \end{tabular}
 \end{table}
