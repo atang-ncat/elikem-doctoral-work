@@ -1,0 +1,7 @@
+kind,marked,n_images,balanced_acc,nd_called_case
+G,False,7747,0.36593,0.58454
+G,True,7747,0.36203,0.57494
+P,False,7747,0.32187,0.08548
+P,True,7747,0.29952,0.99087
+Pp,False,7747,0.36967,0.60867
+Pp,True,7747,0.36571,0.64614

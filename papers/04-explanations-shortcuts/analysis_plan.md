@@ -394,6 +394,24 @@ deviations section of the paper and labelled post hoc.
 ## 10. Deviations after the tag
 
 - 2026-12-11: the reader test (H5, section 7a) is dropped before any
-  trial was built or shown, because no readers were available. No maps
+  trial was built or shown, by decision of the project lead. No maps
   had been produced from the main runs at that point. The paper reports
-  H5 as planned and not run.
+  H5 as planned and not run. (Corrected 2026-12-16: this entry first gave
+  "no readers were available" as the reason; no reason had been stated.)
+- 2026-12-14: detection score of the retraining null. The four grouped
+  repeats spread each outer fold over all five of their fold models, so
+  the planned split (leave one fold-model of each condition out) leaves no
+  G' maps to train on. D(G', G) therefore uses a crossed split: the test
+  set is the images of outer fold f whose repeat-r fold is k, and training
+  uses neither fold f nor fold k. H1a compares it with D(L, G) under the
+  same crossed split; the planned split is reported for D(L, G) too.
+  Chosen after the first version failed to run and before any detection
+  score had been seen.
+- 2026-12-14: the confidence intervals of the detection scores resample
+  subjects, as planned, and so do not carry variation between models. The
+  planned permutation null over fold-models is reported next to H1a.
+- 2026-12-16: LRP on EfficientNet-B0. The map script computed it although
+  section 4 excludes it, and the first analysis (2026-12-14) counted it.
+  It is now excluded from every analysis, after those results were seen.
+- 2026-12-16: not computed: AttnLRP (sensitivity), CRP (exploratory) and
+  maps for the true class as target (sensitivity).

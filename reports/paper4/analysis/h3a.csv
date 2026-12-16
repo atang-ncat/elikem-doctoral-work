@@ -1,0 +1,39 @@
+model,method,measure,n_images,rho,ci90_lo,ci90_hi,weak
+densenet121,gradcam,hippocampus_enrich,177,-0.0725,-0.2156,0.0897,True
+densenet121,gradcam,lateral_ventricles_enrich,266,-0.1721,-0.2818,-0.0541,True
+densenet121,ig (flagged),hippocampus_enrich,177,-0.0886,-0.2247,0.0513,True
+densenet121,ig (flagged),lateral_ventricles_enrich,266,-0.0726,-0.1798,0.0360,True
+densenet121,lrp,hippocampus_enrich,177,0.1024,-0.0201,0.2195,True
+densenet121,lrp,lateral_ventricles_enrich,266,0.0924,-0.0258,0.2088,True
+densenet121,occlusion,hippocampus_enrich,177,0.1564,0.0140,0.2952,True
+densenet121,occlusion,lateral_ventricles_enrich,266,-0.1052,-0.2307,0.0231,True
+densenet121,smoothgrad,hippocampus_enrich,177,-0.0677,-0.1908,0.0626,True
+densenet121,smoothgrad,lateral_ventricles_enrich,266,-0.0594,-0.1729,0.0498,True
+efficientnet_b0,gradcam,hippocampus_enrich,177,0.0200,-0.1007,0.1439,True
+efficientnet_b0,gradcam,lateral_ventricles_enrich,266,0.0763,-0.0250,0.1832,True
+efficientnet_b0,ig (flagged),hippocampus_enrich,177,0.0567,-0.0934,0.1964,True
+efficientnet_b0,ig (flagged),lateral_ventricles_enrich,266,0.1237,0.0207,0.2250,True
+efficientnet_b0,occlusion,hippocampus_enrich,177,-0.0713,-0.2020,0.0555,True
+efficientnet_b0,occlusion,lateral_ventricles_enrich,266,0.0350,-0.0870,0.1601,True
+efficientnet_b0,smoothgrad,hippocampus_enrich,177,0.0768,-0.0586,0.1982,True
+efficientnet_b0,smoothgrad,lateral_ventricles_enrich,266,-0.0156,-0.1202,0.0856,True
+resnet18,gradcam,hippocampus_enrich,177,0.1817,0.0367,0.3228,False
+resnet18,gradcam,lateral_ventricles_enrich,266,0.0459,-0.0715,0.1577,True
+resnet18,ig (flagged),hippocampus_enrich,177,0.0241,-0.1032,0.1454,True
+resnet18,ig (flagged),lateral_ventricles_enrich,266,-0.0694,-0.1654,0.0298,True
+resnet18,lrp,hippocampus_enrich,177,-0.0555,-0.1879,0.0623,True
+resnet18,lrp,lateral_ventricles_enrich,266,-0.1431,-0.2544,-0.0283,True
+resnet18,occlusion,hippocampus_enrich,177,-0.1169,-0.2490,0.0245,True
+resnet18,occlusion,lateral_ventricles_enrich,266,-0.0673,-0.1924,0.0586,True
+resnet18,smoothgrad,hippocampus_enrich,177,0.0399,-0.0750,0.1537,True
+resnet18,smoothgrad,lateral_ventricles_enrich,266,-0.0934,-0.2046,0.0180,True
+vit_b_16,gradcam (ViT variant),hippocampus_enrich,177,0.0328,-0.1097,0.1741,True
+vit_b_16,gradcam (ViT variant),lateral_ventricles_enrich,266,-0.0011,-0.1108,0.1080,True
+vit_b_16,ig (flagged),hippocampus_enrich,177,-0.0005,-0.1222,0.1228,True
+vit_b_16,ig (flagged),lateral_ventricles_enrich,266,0.0504,-0.0686,0.1676,True
+vit_b_16,occlusion,hippocampus_enrich,177,-0.0584,-0.1812,0.0698,True
+vit_b_16,occlusion,lateral_ventricles_enrich,266,-0.1854,-0.2882,-0.0755,True
+vit_b_16,rollout,hippocampus_enrich,177,-0.0671,-0.1810,0.0461,True
+vit_b_16,rollout,lateral_ventricles_enrich,266,-0.2861,-0.3895,-0.1781,False
+vit_b_16,smoothgrad,hippocampus_enrich,177,0.0450,-0.0987,0.1738,True
+vit_b_16,smoothgrad,lateral_ventricles_enrich,266,-0.0822,-0.1854,0.0255,True

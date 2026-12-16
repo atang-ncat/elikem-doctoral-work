@@ -1,0 +1,3 @@
+kind,check,value
+G,rollout attention max |logit diff|,5.126e-06
+random,rollout attention max |logit diff|,1.2517e-06
