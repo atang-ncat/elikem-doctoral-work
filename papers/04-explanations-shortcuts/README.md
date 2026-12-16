@@ -19,8 +19,9 @@ set, artefact starting values, Adebayo test conditions, control region).
 Its unverified statements are listed in `lit_check.md`.
 
 Code: `src/paper4_*.py` (Paper 1 to 3 code is not modified). Reports:
-`reports/paper4/`. Manuscript (later): LaTeX with Paper 1's `arxiv.sty`,
-built with tectonic.
+`reports/paper4/`. Manuscript: `manuscript/main.tex` (Paper 1's `arxiv.sty`).
+Run `python make_paper4.py` there for all numbers, tables and figures, then
+`tectonic main.tex`.
 
 Runs: one job at a time, detached (`nohup setsid nice -n 19 ionice -c3`),
 `OMP_NUM_THREADS=2`; nothing runs without asking first.

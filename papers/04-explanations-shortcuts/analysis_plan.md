@@ -420,3 +420,8 @@ deviations section of the paper and labelled post hoc.
   again from start to end, and figures were judged from captions and text
   (`extraction/README.md`). The second reader's 20% sample is prepared but
   not done.
+- 2026-12-16, post hoc, after all H0 to H4 results were seen: D(M, G) is
+  compared with the retraining null by the rule of H1a
+  (`src/paper4_posthoc.py`, `reports/paper4/analysis/posthoc_matched.csv`).
+  The plan reports D(M, G) but sets no test for it. M uses the plain split,
+  the null the crossed one.
