@@ -413,7 +413,7 @@ itself.
 
 \begin{figure}[!tp]
 \centering
-\makebox[\linewidth][c]{\includegraphics[width=\widew]{fig_examples.pdf}}
+\makebox[\textwidth][c]{\includegraphics[width=\widew]{fig_examples.pdf}}
 \caption{Maps of one test slice (participant \exSubject, slice \exSlice,
 \exLabel{}; the first eligible image in the first fold, not selected by
 appearance) for DenseNet121. The second row is a retrain of the first with
@@ -435,7 +435,7 @@ network.
 
 \begin{figure}[!tp]
 \centering
-\makebox[\linewidth][c]{\includegraphics[width=\widew]{fig_location.pdf}}
+\makebox[\textwidth][c]{\includegraphics[width=\widew]{fig_location.pdf}}
 \caption{Where leaked maps fall, relative to grouped maps. Filled: the 90\%
 interval lies within $\pm$0.05 (shaded), which counts as equivalent. Open:
 not equivalent. $^{a}$: flagged by the random-weight check; $^{b}$:
@@ -468,7 +468,7 @@ the network's weights, which leaves \HonaRefPermUnflag{}.
 
 \begin{figure}[!tp]
 \centering
-\makebox[\linewidth][c]{\includegraphics[width=\widew]{fig_detection.pdf}}
+\makebox[\textwidth][c]{\includegraphics[width=\widew]{fig_detection.pdf}}
 \caption{Can a classifier trained on maps recognise the condition?
 (a)~Detection score for networks and participants it has not seen; the dashed
 line is chance. The planted mark is scored with the mark present in all images.
@@ -562,7 +562,7 @@ preference; for the ventricles it was \absAVenMed{} and \absGFVenMed{}.
 
 \begin{figure}[!tp]
 \centering
-\makebox[\linewidth][c]{\includegraphics[width=\widew]{fig_age.pdf}}
+\makebox[\textwidth][c]{\includegraphics[width=\widew]{fig_age.pdf}}
 \caption{Anatomical enrichment of the age network minus that of the disease
 network, on the same images. Filled: non-inferior, that is, the 90\%
 interval lies to the right of the margin (solid line)}
@@ -622,7 +622,10 @@ leakage risk as rated in our systematic review \companionB{}}
 
 \subsection{Summary of the Hypotheses}
 
-\begin{table}[H]
+Table~\ref{tab:summary} sets every planned hypothesis beside its outcome,
+including those that failed and the one that was not tested.
+
+\begin{table}[!tp]
 \centering
 \caption{Outcome of each planned hypothesis}
 \label{tab:summary}

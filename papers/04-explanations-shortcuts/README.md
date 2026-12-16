@@ -22,7 +22,7 @@ Code: `src/paper4_*.py` (Paper 1 to 3 code is not modified). Reports:
 `reports/paper4/`. Manuscript: `manuscript/main.tex` (Paper 1's `arxiv.sty`).
 Run `python make_paper4.py` there for all numbers, tables and figures, then
 `tectonic main.tex`. The journal version is `manuscript/neuroinformatics/`
-(Springer Nature `sn-jnl`, December 2024, APA). Both versions share
+(Springer Nature `sn-jnl`, December 2024, APA, two columns with `iicol`). Both versions share
 `abstract.tex`, `body.tex`, `statements.tex`, `ack.tex` and `appendix.tex`:
 edit those, then build both. The methodology figure is
 `manuscript/diagrams/pipeline.tex`.

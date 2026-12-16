@@ -1,7 +1,9 @@
 % Neuroinformatics version: Springer Nature template (sn-jnl, December 2024), APA references.
 % The text is shared with ../main.tex: edit ../abstract.tex, ../body.tex, ../statements.tex,
 % ../ack.tex and ../appendix.tex. Build here with:  tectonic main.tex
-\documentclass[pdflatex,sn-apa]{sn-jnl}
+% iicol: the template's two-column layout, close to the printed journal. For a one-column
+% manuscript delete iicol here; for double line spacing (review) add the option referee.
+\documentclass[pdflatex,sn-apa,iicol]{sn-jnl}
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb}
@@ -32,15 +34,24 @@
 \newcommand{\methodnote}{\par\vskip3pt{\footnotesize $^{a}$Flagged by the random-weight check\quad $^{b}$Transformer variant of Grad-CAM}}
 \input{../numbers_paper4}
 \raggedbottom
-\renewcommand{\topfraction}{.95}\renewcommand{\bottomfraction}{.6}
+\renewcommand{\topfraction}{.95}\renewcommand{\dbltopfraction}{.95}\renewcommand{\dblfloatpagefraction}{.6}\renewcommand{\bottomfraction}{.6}
 \renewcommand{\textfraction}{.05}\renewcommand{\floatpagefraction}{.6}
 % APA 7: "et al." from three authors on, also at the first citation.
 \makeatletter\AtBeginDocument{\let\NAT@longnamestrue\NAT@longnamesfalse\NAT@longnamesfalse}\makeatother
 % The class wraps tables in threeparttable, which fails on scaled tables; use the plain
 % float (same caption style). Table notes are set by \methodnote.
 \let\table\tableorg\let\endtable\endtableorg
+% In two columns every figure and table spans the page.
+\makeatletter
+\if@iicol
+  \renewenvironment{figure}[1][tp]{\begin{figure*}[!tp]}{\end{figure*}}
+  \renewenvironment{table}[1][tp]{\begin{table*}[!tp]}{\end{table*}}
+\fi\makeatother
 
+% Web addresses in the reference list: a link that can break, without "Retrieved from" (APA 7).
+\AtBeginDocument{\RenewDocumentEnvironment{APACrefURL}{o +b}{\url#2}{}}
 \begin{document}
+\Urlmuskip=0mu plus 0.5mu\relax
 
 \title[Can Explanation Maps Catch a Shortcut?]{Can Explanation Maps Catch a
 Shortcut? Leakage, Age and Planted Artefacts in Dementia MRI Classifiers}
@@ -81,6 +92,7 @@ age, Dementia, MRI}
 \input{../appendix}
 \end{appendices}
 
+\sloppy
 \bibliography{../refs}
 
 \end{document}
