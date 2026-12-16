@@ -49,8 +49,8 @@ analysis fixed and time-stamped before the main runs. (ii) A null
 distribution built from same-recipe retrains, which many comparisons of maps
 lack, and a matched control that separates leakage from the training recipe
 that usually accompanies it. (iii) Evidence that a common plausibility check
-cannot tell disease from ageing. (iv) A description of how \exN{} published
-studies of MRI dementia classification evaluated their maps.
+cannot tell disease from ageing. \ifliterature (iv) A description of how \exN{} published
+studies of MRI dementia classification evaluated their maps.\fi
 
 The short answer is that maps found a visible, local artefact but gave no
 readable warning of leakage. A statistical trace of leakage was present in
@@ -298,6 +298,7 @@ among the ten networks of a contrast. It has 252 assignments and a smallest
 possible $p$ of 0.004. These $p$-values are not corrected for the \nCells{}
 cells, and none could remain below 0.05 after such a correction.
 
+\ifliterature
 \subsection{Use of Maps in Published Studies}
 
 From the 100 studies sampled in our systematic review
@@ -309,6 +310,7 @@ not read again from start to end. A co-author then coded a random sample of
 20 studies without seeing the first extraction. \todo{agreement between the
 two, from paper4\_extraction.py once the sheet is filled; confirm the wording
 on the AI assistant}
+\fi
 
 % ===========================================================================
 \section{Results}
@@ -437,7 +439,7 @@ with at least one in each architecture; \HonaEq{} cells were equivalent
 and \HonaRest{} undecided (Figure~\ref{fig:detection},
 Table~\ref{tab:h1a}). The strongest scores came from SmoothGrad on
 EfficientNet-B0 (\dLEffSg{}) and DenseNet121 (\dLDenseSg{}).
-Grad-CAM, the method most often shown in the literature, detected leakage
+Grad-CAM\ifliterature, the method most often shown in the literature,\fi{} detected leakage
 only in EfficientNet-B0 (\dLEffCam{}).
 
 Of the \HonaRef{} cells, \HonaRefPerm{} also had an uncorrected permutation
@@ -575,6 +577,7 @@ below 0.5 held in \HfourGradYes{} of \HfourGradN{} cells. The high
 agreement of Integrated Gradients is not a strength: its maps
 also agreed with those of random networks (\sanIgLo{} to \sanIgHi{}).
 
+\ifliterature
 \subsection{How Published Studies Use Maps}
 
 Published studies that show maps rarely test them. Of \exN{} studies, \exMaps{} showed explanation maps, most often Grad-CAM
@@ -601,6 +604,7 @@ leakage risk as rated in our systematic review \companionB{}}
 \end{tabular}
 \end{adjustbox}
 \end{table}
+\fi
 
 Table~\ref{tab:summary} sets every planned hypothesis beside its outcome,
 including those that failed and the one that was not tested.
@@ -694,9 +698,10 @@ artefact and does not represent subtle ones. Location results describe our
 measures and not human judgement, because the reader test was not run. The
 age network has another output than the disease network, which normalised maps
 address only in part. EfficientNet-B0, where leakage was most detectable, is
-also the architecture that did not retrain deterministically. Finally, the
+also the architecture that did not retrain deterministically.
+\ifliterature Finally, the
 literature extraction was made with an AI assistant, with a human check on
-a fifth of the studies, and is descriptive.
+a fifth of the studies, and is descriptive.\fi
 
 % ===========================================================================
 \section{Conclusion}
