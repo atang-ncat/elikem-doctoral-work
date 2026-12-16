@@ -1,18 +1,18 @@
 Papers on dementia classification often show heatmaps as evidence that a
 network looks at the right anatomy. We ask whether such maps would warn a
 reader when the network uses a shortcut. We trained \nRuns{} networks (four
-architectures) on public brain scans under conditions where the shortcut is
-known: splits that leak participants, a planted bright mark, and a model that
-predicts age and never sees dementia. Six explanation methods were compared
+architectures) on public brain scans with known shortcuts: splits that leak participants, a planted bright mark, and a model that
+predicts only age. Six explanation methods were compared
 with a plan fixed in advance. The maps found the mark in \HzerocFull{} of
 \nCells{} method and architecture pairs. Leakage raised balanced accuracy from
-about \baccGLo{}--\baccGHi{} to almost 1, yet the share of the maps on
-background, head rim and brain was equivalent to that of clean networks in
+\baccGLo{}--\baccGHi{} to almost 1, yet the maps' shares on
+background, head rim and brain were equivalent to those of clean networks in
 \HonbEq{} of \HonbN{} comparisons. A classifier trained on the maps separated
 leaked from clean networks beyond retraining noise in \HonaRef{} of \nCells{}
-pairs, which refutes our hypothesis that maps carry no trace of leakage. Part
+pairs, which refutes our hypothesis of no trace. Part
 of that trace came from the training recipe: with the recipe matched,
-\refKeep{} of the \HonaRef{} remained. Maps of the age model weighted the
+\refKeep{} of the \HonaRef{} remained, and \netMAll{} of \nCells{} pairs once variation
+between networks was counted. Maps of the age model weighted the
 hippocampus and ventricles no less than those of the disease model in
 \Htwoa{} of \HtwoaN{} comparisons, so weight on the expected anatomy does not
 show that a network detects disease. Maps that look normal can still carry a

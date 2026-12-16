@@ -115,7 +115,8 @@ The plan (conditions, images, methods, measures, hypotheses, margins and
 tests) was fixed with the git tag \texttt{prereg-paper4} after a pilot and
 before any main run, in the spirit of preregistration
 \citep{nosek2018preregistration}. It was not deposited in a public registry.
-Section~\ref{sec:deviations} lists what changed afterwards.
+Appendix~\ref{sec:deviations} lists what changed afterwards, and analyses
+added after the results were known are marked post hoc where they appear.
 Figure~\ref{fig:pipeline} gives an overview.
 
 \begin{figure}[!tp]
@@ -142,7 +143,8 @@ participants, labelled by Clinical Dementia Rating
 \citep{morris1993cdr}: Non-Demented (0 or unrated), Very Mild (0.5), Mild
 (1) and Moderate (2). The two Moderate participants are not used for training
 or for maps. Preprocessing, folds, learning rates and seeds are those of the
-earlier study \companionA{}. In brief, slices are cropped to the
+earlier study \companionA{}, and Table~\ref{tab:settings} gives the
+training settings. In brief, slices are cropped to the
 head, padded, resized to 224$\times$224 pixels and normalised within the
 head; skull and scalp are kept.
 
@@ -301,37 +303,12 @@ cells, and none could remain below 0.05 after such a correction.
 From the 100 studies sampled in our systematic review
 \companionB{}, we recorded whether maps were shown, how they
 were evaluated and whether leakage was discussed, and crossed this with the
-leakage risk assigned in that review. One extractor located passages by
-term search and read them in context. \todo{second reader for the 20-study
-sample; until then state that it is not done}
-
-\subsection{Deviations from the Plan}
-\label{sec:deviations}
-
-\begin{itemize}[leftmargin=*,itemsep=1pt]
-\item A planned reader test, in which people would have picked the shortcut
-network from pairs of maps, was dropped before any trial was built. We
-therefore have no data on human readers.
-\item $D(\cond{G}',\cond{G})$ could not be computed with the planned
-cross-validation, which left no training maps for \cond{G}$'$. A crossed
-split over both partitions is used instead, for both terms of H1a. This was
-decided before any detection score had been seen.
-\item LRP maps for EfficientNet-B0 were computed and counted in a first
-analysis although the plan excludes them. They were removed after those
-results had been seen.
-\item Not computed: two further relevance methods (AttnLRP and concept
-relevance) and maps for the true class.
-\item Post hoc, after all results were known: the matched networks
-\cond{M} were planned, and $D(\cond{M},\cond{G})$ was to be reported, but
-without a test. We compare it with the null by the rule of H1a
-(Section~\ref{sec:matched}).
-\item Post hoc: the planned intervals resample participants only. To
-reflect the choice of networks as well, we repeated the H1a comparison with
-a two-level bootstrap that first resamples the five folds, each with its
-networks and participants, and then participants within folds
-(Section~\ref{sec:networks}). The detectors are not refitted and five folds
-are few, so these intervals are rough and probably too narrow.
-\end{itemize}
+leakage risk assigned in that review. The first extraction was made with an AI assistant (Claude, Anthropic),
+which located passages by term search and read them in context; papers were
+not read again from start to end. A co-author then coded a random sample of
+20 studies without seeing the first extraction. \todo{agreement between the
+two, from paper4\_extraction.py once the sheet is filled; confirm the wording
+on the AI assistant}
 
 % ===========================================================================
 \section{Results}
@@ -395,7 +372,7 @@ Architecture & Clean & Marked & Clean & Marked & Clean & Marked \\
 
 \subsection{A Planted Mark Is Found (H0)}
 
-H0 held for occlusion, the direct measure of reliance: the order
+Every architecture used the planted mark, and most methods showed it. H0 held for occlusion, the direct measure of reliance: the order
 \cond{P}~$>$~\cond{P$_{\mathrm{part}}$}~$>$~\cond{G} was significant in every
 architecture, both for the drop in probability when the mark is covered and
 for enrichment on the mark. Across methods, \HzerocFull{} of \nCells{} cells
@@ -406,7 +383,8 @@ convolutional networks by only \camMarkLo{} to \camMarkHi{}.
 
 \subsection{Leaked Maps Fall in the Same Places (H1b)}
 
-Figure~\ref{fig:examples} shows one image, chosen by rule, under five
+Leaked and grouped networks put their maps on the same broad parts of the
+image. Figure~\ref{fig:examples} shows one image, chosen by rule, under five
 networks. Two grouped networks trained with the same recipe already disagree
 visibly, so a difference between a grouped and a leaked map means little by
 itself.
@@ -526,6 +504,8 @@ architecture.
 \subsection{Uncertainty Between Networks}
 \label{sec:networks}
 
+The detection of the leaked networks held when the choice of networks was
+treated as a source of uncertainty, and the matched result mostly did not.
 When networks were resampled along with participants (post hoc,
 Table~\ref{tab:networks}), \netLRef{} of the \HonaRef{} cells still exceeded
 the margin, \netLRefUnflag{} of them from methods that were not flagged, and
@@ -577,6 +557,8 @@ no visible mark on this measure either.
 
 \subsection{Plausibility, Faithfulness and Stability (H3, H4)}
 
+A map on the expected anatomy was no more faithful for it, and maps changed
+more from one architecture to another than from one retrain to the next.
 Across images, anatomical enrichment said little about faithfulness: the
 correlation was weak in \HthreeaW{} of \HthreeaN{} comparisons and never
 exceeded \HthreeaMax{} in size (Table~\ref{tab:h4}). Grad-CAM was the least faithful
@@ -595,7 +577,7 @@ also agreed with those of random networks (\sanIgLo{} to \sanIgHi{}).
 
 \subsection{How Published Studies Use Maps}
 
-Of \exN{} studies, \exMaps{} showed explanation maps, most often Grad-CAM
+Published studies that show maps rarely test them. Of \exN{} studies, \exMaps{} showed explanation maps, most often Grad-CAM
 (\exCam{} studies). Table~\ref{tab:extraction} shows how they were judged: by
 eye alone in \exQual{}, and never with a randomisation check or a reader
 study. Maps appeared in \exMapsHigh{} of the \exHigh{} studies at high risk
@@ -620,37 +602,8 @@ leakage risk as rated in our systematic review \companionB{}}
 \end{adjustbox}
 \end{table}
 
-\subsection{Summary of the Hypotheses}
-
 Table~\ref{tab:summary} sets every planned hypothesis beside its outcome,
 including those that failed and the one that was not tested.
-
-\begin{table}[!tp]
-\centering
-\caption{Outcome of each planned hypothesis}
-\label{tab:summary}
-\small
-\begin{adjustbox}{max width=\widew,center}
-\begin{tabular}{@{}lp{0.48\linewidth}p{0.36\linewidth}@{}}
-\toprule
- & Prediction & Outcome \\
-\midrule
-H0a, b & Occlusion orders \cond{P} $>$ \cond{P$_{\mathrm{part}}$} $>$ \cond{G} & Held in all architectures \\
-H0c & Each method finds the mark & \HzerocFull{} of \nCells{} (full), \HzerocPart{} of \nCells{} (partial) \\
-H1a & Leakage not detected beyond retraining & \textbf{Refuted} in \HonaRef{} of \nCells{} cells; \refKeep{} of these remain with the recipe matched (post hoc) \\
-H1b & Equivalent location, no consistent sign & \HonbEq{} of \HonbN{} equivalent; sign part failed \\
-H1c & Mark easier to detect than leakage & \HoncYes{} of \HoncN{} \\
-H2a & Age network as plausible as disease network & \Htwoa{} of \HtwoaN{} \\
-H2b & Access to age raises enrichment & Failed (\Htwob{} of \HtwobN{}) \\
-H2c & Enrichment rises with age & Failed (\Htwoc{} of \HtwocN{}) \\
-H3a & Plausibility unrelated to faithfulness & \HthreeaW{} of \HthreeaN{} \\
-H3b & Grad-CAM: highest rim share, lowest faithfulness & Rim part failed; lowest faithfulness in 3 of 3, significant in 2 \\
-H4 & More agreement within architectures; gradient methods below 0.5 & \HfourYes{} of \HfourN{}; \HfourGradYes{} of \HfourGradN{} \\
-H5 & Readers cannot pick the leaked network & Not run \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
 
 % ===========================================================================
 \section{Discussion}
@@ -742,7 +695,8 @@ measures and not human judgement, because the reader test was not run. The
 age network has another output than the disease network, which normalised maps
 address only in part. EfficientNet-B0, where leakage was most detectable, is
 also the architecture that did not retrain deterministically. Finally, the
-literature extraction was made by one extractor and is descriptive.
+literature extraction was made with an AI assistant, with a human check on
+a fifth of the studies, and is descriptive.
 
 % ===========================================================================
 \section{Conclusion}

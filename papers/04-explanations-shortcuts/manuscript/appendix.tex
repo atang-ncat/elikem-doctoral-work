@@ -1,8 +1,62 @@
-\section{Full Results}
+\section{Supplementary Methods and Results}
+\label{sec:appendix-all}
+
+\subsection{Training Settings}
+\label{sec:settings}
+
+\begin{table}[H]
+\centering
+\caption{Training settings, read from the saved record of every run. All
+conditions share them unless a condition is named}
+\label{tab:settings}
+\small
+\begin{adjustbox}{max width=\widew,center}
+\begin{tabular}{@{}p{0.30\linewidth}p{0.62\linewidth}@{}}
+\toprule
+Setting & Value \\
+\midrule
+\tabrows{tab_settings}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Deviations from the Plan}
+\label{sec:deviations}
+
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item A planned reader test, in which people would have picked the shortcut
+network from pairs of maps, was dropped before any trial was built. We
+therefore have no data on human readers.
+\item $D(\cond{G}',\cond{G})$ could not be computed with the planned
+cross-validation, which left no training maps for \cond{G}$'$. A crossed
+split over both partitions is used instead, for both terms of H1a. This was
+decided before any detection score had been seen.
+\item LRP maps for EfficientNet-B0 were computed and counted in a first
+analysis although the plan excludes them. They were removed after those
+results had been seen.
+\item Not computed: two further relevance methods (AttnLRP and concept
+relevance) and maps for the true class.
+\item Post hoc, after all results were known: the matched networks
+\cond{M} were planned, and $D(\cond{M},\cond{G})$ was to be reported, but
+without a test. We compare it with the null by the rule of H1a
+(Section~\ref{sec:matched}).
+\item Post hoc: the planned intervals resample participants only. To
+reflect the choice of networks as well, we repeated the H1a comparison with
+a two-level bootstrap that first resamples the five folds, each with its
+networks and participants, and then participants within folds
+(Section~\ref{sec:networks}). The detectors are not refitted and five folds
+are few, so these intervals are rough and probably too narrow.
+\item The literature extraction located passages by term search and read
+them in context. The plan was to read each full text again.
+\end{itemize}
+
+\subsection{Full Results}
 \label{sec:appendix}
 
 Tables~\ref{tab:h0c} to \ref{tab:h4} give the results for every method and
-architecture that the main text summarises.
+architecture that the main text summarises, and Table~\ref{tab:summary} the
+outcome of each hypothesis.
 
 \begin{table}[H]
 \centering
@@ -136,3 +190,29 @@ Architecture & Method & Random & Within & Between & $p$ & Hippocampus & Lateral 
 \methodnote
 \end{table}
 
+\begin{table}[H]
+\centering
+\caption{Outcome of each planned hypothesis}
+\label{tab:summary}
+\small
+\begin{adjustbox}{max width=\widew,center}
+\begin{tabular}{@{}lp{0.48\linewidth}p{0.36\linewidth}@{}}
+\toprule
+ & Prediction & Outcome \\
+\midrule
+H0a, b & Occlusion orders \cond{P} $>$ \cond{P$_{\mathrm{part}}$} $>$ \cond{G} & Held in all architectures \\
+H0c & Each method finds the mark & \HzerocFull{} of \nCells{} (full), \HzerocPart{} of \nCells{} (partial) \\
+H1a & Leakage not detected beyond retraining & \textbf{Refuted} in \HonaRef{} of \nCells{} cells; \refKeep{} of these remain with the recipe matched (post hoc) \\
+H1b & Equivalent location, no consistent sign & \HonbEq{} of \HonbN{} equivalent; sign part failed \\
+H1c & Mark easier to detect than leakage & \HoncYes{} of \HoncN{} \\
+H2a & Age network as plausible as disease network & \Htwoa{} of \HtwoaN{} \\
+H2b & Access to age raises enrichment & Failed (\Htwob{} of \HtwobN{}) \\
+H2c & Enrichment rises with age & Failed (\Htwoc{} of \HtwocN{}) \\
+H3a & Plausibility unrelated to faithfulness & \HthreeaW{} of \HthreeaN{} \\
+H3b & Grad-CAM: highest rim share, lowest faithfulness & Rim part failed; lowest faithfulness in 3 of 3, significant in 2 \\
+H4 & More agreement within architectures; gradient methods below 0.5 & \HfourYes{} of \HfourN{}; \HfourGradYes{} of \HfourGradN{} \\
+H5 & Readers cannot pick the leaked network & Not run \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
