@@ -1,0 +1,135 @@
+\section{Full Results}
+\label{sec:appendix}
+
+\begin{table}[H]
+\centering
+\caption{Enrichment on the planted mark, network with the mark minus grouped
+network, on marked images (H0c). $p$: one-sided, Holm-corrected within
+architecture}
+\label{tab:h0c}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\widew,center}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Full (\cond{P})} & \multicolumn{3}{c}{Partial (\cond{P$_{\mathrm{part}}$})} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Architecture & Method & Difference [95\% CI] & $p$ & Found & Difference [95\% CI] & $p$ & Found \\
+\midrule
+\tabrows{tab_h0c}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\methodnote
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Detection of leakage with networks resampled (post hoc). Difference
+from the retraining null with a 90\% interval from a two-level bootstrap over
+folds and participants; bold: above the 0.10 margin. Within folds: range of the
+AUROC for one leaked against one grouped network, and number of the five folds
+above 0.5}
+\label{tab:networks}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\widew,center}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Leaked (\cond{L})} & \multicolumn{3}{c}{Recipe matched (\cond{M})} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Architecture & Method & Minus null [90\% CI] & Within folds & $>$0.5 & Minus null [90\% CI] & Within folds & $>$0.5 \\
+\midrule
+\tabrows{tab_networks}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\methodnote
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Effect of setting everything outside the brain to background: mean
+drop in the probability of the predicted class, and percentage of predictions
+that change}
+\label{tab:ablation}
+\small
+\begin{adjustbox}{max width=\widew,center}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Drop in probability} & \multicolumn{4}{c}{Predictions changed (\%)} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Architecture & \cond{G} & \cond{L} & \cond{M} & \cond{GF} & \cond{G} & \cond{L} & \cond{M} & \cond{GF} \\
+\midrule
+\tabrows{tab_ablation}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Grad-CAM among the methods (H3b). Rank 1 is the highest rim share and
+the lowest faithfulness. Difference: faithfulness of the next-ranked method
+minus that of Grad-CAM; $p$ one-sided, Holm-corrected}
+\label{tab:h3b}
+\small
+\begin{adjustbox}{max width=\widew,center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Architecture & Rim share, rank & Faithfulness, rank & Next method & Difference [95\% CI] & $p$ \\
+\midrule
+\tabrows{tab_h3b}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Age and anatomical enrichment (H2). H2a: \cond{A} minus \cond{GF};
+H2b: \cond{GF} minus \cond{G}, both with 90\% intervals; H2c: rank correlation
+of enrichment with age. Bold: the prediction held (H2a by non-inferiority, H2b
+and H2c after Holm correction)}
+\label{tab:h2}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\widew,center}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Hippocampus} & \multicolumn{3}{c}{Lateral ventricles} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Architecture & Method & H2a & H2b & H2c & H2a & H2b & H2c \\
+\midrule
+\tabrows{tab_h2}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\methodnote
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Random-weight check, stability and plausibility against faithfulness.
+Random: median rank correlation of trained and random-weight maps (first
+fold). Within, between: agreement of maps from networks of the same or of
+different architectures; $p$ for within greater than between, Holm-corrected.
+Last columns (H3a): rank correlation of enrichment with deletion
+faithfulness [90\% CI]}
+\label{tab:h4}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\widew,center}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Stability} & \multicolumn{2}{c}{Enrichment vs faithfulness} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-8}
+Architecture & Method & Random & Within & Between & $p$ & Hippocampus & Lateral ventricles \\
+\midrule
+\tabrows{tab_h4}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\methodnote
+\end{table}
+

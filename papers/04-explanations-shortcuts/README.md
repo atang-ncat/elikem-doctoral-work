@@ -21,7 +21,11 @@ Its unverified statements are listed in `lit_check.md`.
 Code: `src/paper4_*.py` (Paper 1 to 3 code is not modified). Reports:
 `reports/paper4/`. Manuscript: `manuscript/main.tex` (Paper 1's `arxiv.sty`).
 Run `python make_paper4.py` there for all numbers, tables and figures, then
-`tectonic main.tex`.
+`tectonic main.tex`. The journal version is `manuscript/neuroinformatics/`
+(Springer Nature `sn-jnl`, December 2024, APA). Both versions share
+`abstract.tex`, `body.tex`, `statements.tex`, `ack.tex` and `appendix.tex`:
+edit those, then build both. The methodology figure is
+`manuscript/diagrams/pipeline.tex`.
 
 Runs: one job at a time, detached (`nohup setsid nice -n 19 ionice -c3`),
 `OMP_NUM_THREADS=2`; nothing runs without asking first.

@@ -1,0 +1,21 @@
+Papers on dementia classification often show heatmaps as evidence that a
+network looks at the right anatomy. We ask whether such maps would warn a
+reader when the network uses a shortcut. We trained \nRuns{} networks (four
+architectures) on OASIS-1 slices under conditions where the shortcut is
+known: splits that leak participants, a planted bright mark, and a model that
+predicts age and never sees dementia. Six explanation methods were compared
+with a plan fixed in advance. The maps found the mark in \HzerocFull{} of
+\nCells{} method and architecture pairs. Leakage raised balanced accuracy from
+about \baccGLo{}--\baccGHi{} to almost 1, yet the share of the maps on
+background, head rim and brain was equivalent to that of clean networks in
+\HonbEq{} of \HonbN{} comparisons. A classifier trained on the maps separated
+leaked from clean networks beyond retraining noise in \HonaRef{} of \nCells{}
+pairs, which refutes our hypothesis that maps carry no trace of leakage. Part
+of that trace came from the training recipe: with the recipe matched,
+\refKeep{} of the \HonaRef{} remained. Maps of the age model weighted the
+hippocampus and ventricles no less than those of the disease model in
+\Htwoa{} of \HtwoaN{} comparisons, so weight on the expected anatomy does not
+show that a network detects disease. Maps that look normal can still carry a
+trace of leakage, but finding it took a trained detector and networks known
+to be clean. Maps should not be offered as evidence that a result is free of
+shortcuts.

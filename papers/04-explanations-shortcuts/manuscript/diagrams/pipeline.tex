@@ -1,0 +1,113 @@
+% Methodology overview for Paper 4, in the style of the Paper 1 and Paper 3 figures.
+% Thumbnails (figures/th_*.png) are real slices and maps written by make_paper4.py.
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize, x=1cm, y=1cm,
+  panel/.style={draw=ink2!70, dashed, rounded corners=6pt, fill=#1, line width=0.6pt},
+  panel/.default=paper!45,
+  ptitle/.style={anchor=north west, font=\sffamily\small\bfseries, text=ink2, inner sep=0},
+  box/.style={draw=ink2, rounded corners=2pt, fill=#1, align=center, inner sep=3pt},
+  box/.default=white,
+  lab/.style={align=center, text=ink2, inner sep=1pt},
+  code/.style={anchor=north, font=\sffamily\footnotesize\bfseries, inner sep=0},
+  arr/.style={-{Stealth[length=1.8mm]}, draw=ink2, line width=0.6pt},
+  bigarr/.style={-{Stealth[length=2.6mm, width=2.4mm]}, draw=ink2!80, line width=1.4pt},
+  img/.style={inner sep=0, draw=ink2!60, line width=0.3pt},
+  pics/split/.style={code={
+    % columns: people; cells: slices. #1 = 0 split by person, 1 split by slice
+    \foreach \c in {0,...,4} \foreach \r in {0,...,3} {
+      \pgfmathtruncatemacro{\t}{#1==0 ? (\c==3) : (mod(2*\c+3*\r,5)==1)}
+      \ifnum\t=1 \def\cf{seriesC}\else \def\cf{seriesA!35}\fi
+      \draw[ink2, line width=0.3pt, fill=\cf] (-0.65+0.26*\c,0.52-0.26*\r) rectangle ++(0.26,-0.26);
+      \ifnum\t=1 \fill[ink2] (-0.52+0.26*\c,0.39-0.26*\r) circle (0.035);\fi
+    }}},
+]
+  % ================================================================ (a) networks
+  \draw[panel] (0,0) rectangle (16.4,-4.55);
+  \node[ptitle] at (0.15,-0.15) {(a) Networks whose shortcut is known from how they were trained (4 architectures, 5 folds)};
+  \foreach \i/\c/\n/\f in {0/G/Grouped/group, 1/L/Leaked/seriesC!14, 2/M/{Leaked, matched}/seriesC!14,
+                           3/P/Planted mark/seriesB!22, 4/GF/Full cohort/white, 5/A/Age only/white} {
+    \draw[draw=ink2, rounded corners=2pt, fill=\f] (0.2+2.69*\i,-0.75) rectangle ++(2.55,-3.1);
+    \node[code] at (1.475+2.69*\i,-0.85) {\c};
+    \node[lab, anchor=north] at (1.475+2.69*\i,-1.16) {\n};
+  }
+  \pic at (1.475,-2.15) {split=0};
+  \pic at (4.165,-2.15) {split=1};
+  \pic at (6.855,-2.15) {split=1};
+  \node[img] at (9.545,-2.15) {\includegraphics[width=1.15cm]{figures/th_mark}};
+  \node[img] at (12.235,-2.15) {\includegraphics[width=1.15cm]{figures/th_slice}};
+  \node[img] at (14.925,-2.15) {\includegraphics[width=1.15cm]{figures/th_slice}};
+  \foreach \i/\t in {0/{no person on\\both sides}, 1/{can recognise\\the person}, 2/{split of L,\\recipe of G},
+                     3/{mark on 90\% of\\dementia images}, 4/{young controls:\\age is a cue}, 5/{predicts years;\\no dementia seen}}
+    \node[lab, anchor=north] at (1.475+2.69*\i,-2.95) {\t};
+  \fill[seriesA!35, draw=ink2, line width=0.3pt] (0.3,-4.08) rectangle ++(0.24,-0.24);
+  \node[lab, anchor=west] at (0.6,-4.2) {training slice};
+  \draw[ink2, line width=0.3pt, fill=seriesC] (2.75,-4.08) rectangle ++(0.24,-0.24); \fill[ink2] (2.87,-4.2) circle (0.035);
+  \node[lab, anchor=west] at (3.05,-4.2) {test slice (columns: people)};
+  \node[lab, anchor=east] at (16.2,-4.2) {G$'$: 24 more runs of G per architecture, the retraining null};
+
+  % ================================================================ (b) maps
+  \draw[panel] (0,-4.85) rectangle (16.4,-8.3);
+  \node[ptitle] at (0.15,-5.0) {(b) The same held-out images, explained by six methods};
+  \node[img] at (1.45,-6.65) {\includegraphics[width=1.25cm]{figures/th_slice}};
+  \node[img] at (1.3,-6.5) {\includegraphics[width=1.25cm]{figures/th_slice}};
+  \node[img] at (1.15,-6.35) {\includegraphics[width=1.25cm]{figures/th_slice}};
+  \node[lab, anchor=north] at (1.3,-7.35) {\nAuditImg{} images,\\\nAuditSub{} people};
+  \draw[arr] (2.15,-6.5) -- (2.6,-6.5);
+  \draw[fill=encA, draw=ink2, line width=0.5pt] (2.7,-5.75) -- (2.7,-7.25) -- (4.3,-6.95) -- (4.3,-6.05) -- cycle;
+  \node[align=center] at (3.5,-6.5) {trained\\network};
+  \draw[arr] (4.35,-6.5) -- (4.8,-6.5);
+  \foreach \i/\f/\n in {0/gradcam/Grad-CAM, 1/ig/{Integrated\\Gradients}, 2/smoothgrad/SmoothGrad, 3/lrp/{LRP\\(2 CNNs)},
+                        4/rollout/{Rollout\\(ViT)}, 5/occlusion/Occlusion} {
+    \node[img] at (5.75+1.92*\i,-6.4) {\includegraphics[width=1.5cm]{figures/th_\f}};
+    \node[lab, anchor=north] at (5.75+1.92*\i,-7.25) {\n};
+  }
+  \draw[bigarr] (8.2,-4.5) -- (8.2,-5.0);
+
+  % ================================================================ (c) measures
+  \draw[panel] (0,-8.6) rectangle (16.4,-12.1);
+  \node[ptitle] at (0.15,-8.75) {(c) What is measured on a map};
+  \draw[bigarr] (8.2,-8.25) -- (8.2,-8.75);
+  \node[img] at (1.0,-10.2) {\includegraphics[width=1.5cm]{figures/th_location}};
+  \node[lab, anchor=west, align=left] at (1.85,-10.2) {\textbf{Location}\\background,\\head rim,\\brain};
+  \node[img] at (5.0,-10.2) {\includegraphics[width=1.5cm]{figures/th_regions}};
+  \node[lab, anchor=west, align=left] at (5.85,-10.2) {\textbf{Enrichment}\\hippocampus,\\lateral\\ventricles};
+  \begin{scope}[shift={(8.5,-10.95)}]
+    \draw[ink2, line width=0.5pt] (0,1.5) -- (0,0) -- (1.5,0);
+    \draw[neutral, line width=1.1pt, densely dashed] (0,1.35) .. controls (0.6,1.25) and (1.1,1.0) .. (1.45,0.85);
+    \draw[seriesA, line width=1.3pt] (0,1.35) .. controls (0.3,0.6) and (0.7,0.35) .. (1.45,0.2);
+  \end{scope}
+  \node[lab, anchor=west, align=left] at (10.15,-10.2) {\textbf{Faithfulness}\\delete by map\\(solid) or at\\random};
+  \node[img] at (13.2,-9.95) {\includegraphics[width=1.15cm]{figures/th_smoothgrad}};
+  \node[img] at (13.55,-10.5) {\includegraphics[width=1.15cm]{figures/th_retrain}};
+  \node[lab, anchor=west, align=left] at (14.25,-10.2) {\textbf{Stability}\\agreement\\of networks};
+  \node[lab, anchor=north] at (8.2,-11.35) {check for every method: do maps change when the weights are random?};
+
+  % ================================================================ (d) detection
+  \draw[panel=group!35] (0,-12.4) rectangle (9.6,-16.6);
+  \node[ptitle] at (0.15,-12.55) {(d) Detection score: do maps betray the network?};
+  \node[img] at (0.95,-13.95) {\includegraphics[width=1.2cm]{figures/th_smoothgrad}};
+  \node[lab, anchor=west] at (1.6,-13.95) {G};
+  \node[img] at (0.95,-15.4) {\includegraphics[width=1.2cm]{figures/th_leaked}};
+  \node[lab, anchor=west] at (1.6,-15.4) {L};
+  \node[box=seriesB!30, text width=1.9cm] (lr) at (3.7,-14.7) {logistic\\regression\\on 28$\times$28\\maps};
+  \draw[arr] (1.95,-13.95) -- (lr.west |- 0,-14.4);
+  \draw[arr] (1.95,-15.4) -- (lr.west |- 0,-15.0);
+  \node[box=white, text width=1.75cm] (te) at (6.35,-14.7) {tested on\\networks and\\people not\\seen};
+  \draw[arr] (lr.east) -- (te.west);
+  \node[box=white, text width=1.15cm] (au) at (8.65,-14.7) {AUROC};
+  \draw[arr] (te.east) -- (au.west);
+  \node[lab, anchor=north] at (4.8,-16.05) {null: the same score for G$'$ against G};
+
+  % ================================================================ (e) questions
+  \draw[panel] (9.9,-12.4) rectangle (16.4,-16.6);
+  \node[ptitle] at (10.05,-12.55) {(e) Comparisons};
+  \foreach \y/\a/\b in {0/{P, P$_{\mathsf{part}}$, G}/{does a map find a mark\\that the network uses?},
+                        1/{L, G}/{does it reveal leakage,\\beyond G$'$ against G?},
+                        2/{M, G}/{is that the split or\\the training recipe?},
+                        3/{A, GF}/{does anatomy separate\\disease from age?}} {
+    \node[box=white, minimum width=1.55cm, minimum height=0.7cm] at (10.95,-13.45-0.83*\y) {\a};
+    \node[lab, anchor=west, align=left] at (11.95,-13.45-0.83*\y) {\b};
+  }
+  \draw[bigarr] (4.8,-12.05) -- (4.8,-12.5);
+  \draw[bigarr] (13.15,-12.05) -- (13.15,-12.5);
+\end{tikzpicture}

@@ -1,0 +1,86 @@
+% Neuroinformatics version: Springer Nature template (sn-jnl, December 2024), APA references.
+% The text is shared with ../main.tex: edit ../abstract.tex, ../body.tex, ../statements.tex,
+% ../ack.tex and ../appendix.tex. Build here with:  tectonic main.tex
+\documentclass[pdflatex,sn-apa]{sn-jnl}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{helvet}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[title]{appendix}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\msroot}{../}
+% Figures and wide tables use the journal's full figure width, beyond the template's text column.
+\newlength{\widew}\setlength{\widew}{174mm}
+\makeatletter\newcommand{\tabrows}[1]{\@@input ../#1.tex }\makeatother
+\newcommand{\cond}[1]{\textsf{#1}}
+\graphicspath{{../}{../figures/}}
+\input{../diagrams/colors}
+% The journal's reference list takes only published or accepted work, so the two
+% companion studies are named in the text.
+\newcommand{\companionA}{(Des-Amekudi et al., unpublished manuscript on leakage and age in four architectures)}
+\newcommand{\companionB}{(Des-Amekudi et al., unpublished systematic review)}
+\newcommand{\statement}[1]{\bmhead{#1}}
+\newcommand{\methodnote}{\par\vskip3pt{\footnotesize $^{a}$Flagged by the random-weight check\quad $^{b}$Transformer variant of Grad-CAM}}
+\input{../numbers_paper4}
+\raggedbottom
+\renewcommand{\topfraction}{.95}\renewcommand{\bottomfraction}{.6}
+\renewcommand{\textfraction}{.05}\renewcommand{\floatpagefraction}{.6}
+% APA 7: "et al." from three authors on, also at the first citation.
+\makeatletter\AtBeginDocument{\let\NAT@longnamestrue\NAT@longnamesfalse\NAT@longnamesfalse}\makeatother
+% The class wraps tables in threeparttable, which fails on scaled tables; use the plain
+% float (same caption style). Table notes are set by \methodnote.
+\let\table\tableorg\let\endtable\endtableorg
+
+\begin{document}
+
+\title[Can Explanation Maps Catch a Shortcut?]{Can Explanation Maps Catch a
+Shortcut? Leakage, Age and Planted Artefacts in Dementia MRI Classifiers}
+
+\author[1]{\fnm{Elikem R.} \sur{Des-Amekudi}}
+\author*[1]{\fnm{Andrews} \sur{Tang}}\email{atang@aggies.ncat.edu}
+\author[2]{\fnm{Bless Kwame} \sur{Akoto}}
+\author[3]{\fnm{Leroy} \sur{Roberts Jr.}}
+\author[4]{\fnm{Jim} \sur{Appiah}}
+\author[1]{\fnm{AKM} \sur{Islam}}
+
+\affil[1]{\orgdiv{Department of Computational Data Science and Engineering},
+\orgname{North Carolina A\&T State University}, \orgaddress{\city{Greensboro}, \state{NC}, \country{USA}}}
+\affil[2]{\orgname{Kwame Nkrumah University of Science and Technology},
+\orgaddress{\city{Kumasi}, \country{Ghana}}}
+\affil[3]{\orgdiv{Physician Assistant Program}, \orgname{North Carolina A\&T State
+University}, \orgaddress{\city{Greensboro}, \state{NC}, \country{USA}}}
+\affil[4]{\orgdiv{School of Business}, \orgname{Wake Forest University},
+\orgaddress{\city{Winston-Salem}, \state{NC}, \country{USA}}}
+\affil[]{ORCID: Andrews Tang, \url{https://orcid.org/0000-0002-2432-4742}}
+
+\abstract{\input{../abstract}}
+
+\keywords{Explainable AI, Saliency maps, Shortcut learning, Data leakage, Brain
+age, Dementia, MRI}
+
+\maketitle
+
+\input{../body}
+
+\backmatter
+\input{../statements}
+
+\bmhead{Acknowledgments}
+\input{../ack}
+
+\begin{appendices}
+\input{../appendix}
+\end{appendices}
+
+\bibliography{../refs}
+
+\end{document}
