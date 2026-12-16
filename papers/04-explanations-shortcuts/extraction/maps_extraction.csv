@@ -1,0 +1,101 @@
+study_id,maps_shown,map_methods,map_evaluation,leakage_discussed,other_shortcut_discussed,other_shortcut,uncertain,notes
+S001,n,,not applicable,n,n,,n,
+S002,y,Grad-CAM,qualitative,n,n,,n,"red regions said to coincide with hippocampus, amygdala, thalamus, ventricles"
+S003,n,,not applicable,n,n,,n,
+S004,n,,not applicable,n,n,,n,
+S005,n,,not applicable,n,n,,n,
+S006,n,,not applicable,n,n,,n,
+S007,n,,not applicable,n,n,,n,
+S008,n,,not applicable,n,n,,n,
+S009,n,,not applicable,n,n,,n,
+S010,n,,not applicable,n,n,,n,
+S011,y,region occlusion,qualitative,n,n,,y,"each of 93 regions shielded in turn; regions ranked by accuracy loss, not a voxel map"
+S012,n,,not applicable,n,n,,n,
+S013,y,gradient saliency,qualitative,y,n,,n,single and class-averaged maps; focus near hippocampus and ventricles
+S014,n,,not applicable,n,n,,n,
+S015,n,,not applicable,n,n,,n,
+S016,n,,not applicable,n,n,,n,
+S017,n,,not applicable,n,n,,n,
+S018,y,LRP,region-quantitative;qualitative,n,y,potential confounders,n,relevance summed over atlas regions
+S019,y,gradient saliency,none,n,y,site,y,"maps in the supplement, for a brain-age network"
+S020,y,occlusion,region-quantitative;qualitative,n,n,,n,attention areas mapped to 93 labelled regions
+S021,n,,not applicable,n,n,,n,
+S022,n,,not applicable,n,n,,n,
+S023,n,,not applicable,n,n,,n,
+S024,n,,not applicable,n,n,,n,
+S025,n,,not applicable,n,n,,n,
+S026,n,,not applicable,n,n,,n,
+S027,n,,not applicable,n,n,,n,
+S028,n,,not applicable,n,n,,n,
+S029,n,,not applicable,n,y,age,n,
+S030,n,,not applicable,n,n,,n,
+S031,n,,not applicable,y,y,covariates,n,
+S032,y,occlusion;swap test,perturbation;qualitative,y,n,,n,continuity and selectivity scores
+S033,n,,not applicable,n,n,,n,
+S034,n,,not applicable,n,n,,n,
+S035,n,,not applicable,n,n,,n,
+S036,n,,not applicable,n,n,,n,
+S037,n,,not applicable,n,n,,n,
+S038,n,,not applicable,n,n,,n,
+S039,n,,not applicable,n,n,,n,
+S040,y,linear projection of autoencoder units,qualitative,n,y,skull,y,"areas of influence of latent units, not of a class decision"
+S041,n,,not applicable,n,n,,n,
+S042,n,,not applicable,n,n,,n,
+S043,n,,not applicable,n,n,,n,
+S044,n,,not applicable,y,n,,n,
+S045,n,,not applicable,n,n,,n,
+S046,n,,not applicable,y,n,,n,
+S047,n,,not applicable,n,n,,n,
+S048,n,,not applicable,n,n,,n,
+S049,y,Grad-CAM,qualitative,n,n,,n,about half of the correct cases had nonspecific maps
+S050,n,,not applicable,n,n,,n,
+S051,claimed,Grad-CAM;SHAP,none,n,n,,y,text says attributions lie in expected regions; no map figure found in the text
+S052,y,Grad-CAM,qualitative,n,n,,n,
+S053,n,,not applicable,n,n,,n,
+S054,n,,not applicable,n,n,,n,
+S055,y,Grad-CAM,qualitative,y,y,spurious features,n,maps cited as evidence that the model does not use spurious features
+S056,y,B-cos contributions,qualitative,n,n,,n,
+S057,y,Grad-CAM,qualitative,n,n,,n,before and after fusion compared by eye
+S058,y,weighted feature maps,qualitative,n,y,scanner,n,maps of harmonised and raw images compared by eye
+S059,y,prototypes,region-quantitative,n,y,background,n,localisation consistency and region purity of prototypes
+S060,y,gradient saliency on graph features,qualitative,n,n,,y,risk regions on the brain surface; input is regional features
+S061,n,,not applicable,n,n,,n,
+S062,y,not stated,qualitative,n,n,,y,"heat map of MRI scans, method not named"
+S063,n,,not applicable,n,n,,n,
+S064,n,,not applicable,n,n,,n,
+S065,n,,not applicable,n,n,,n,
+S066,y,Layer-CAM,qualitative,n,y,"ageing, scanner",n,
+S067,y,gradient saliency;SVM p-maps,qualitative,n,n,,n,two classifiers of similar accuracy showed different regions
+S068,n,,not applicable,n,n,,n,
+S069,n,,not applicable,n,n,,n,
+S070,y,Grad-CAM;Score-CAM;RISE;LIME;SHAP,perturbation;qualitative,y,n,,n,"insertion, deletion, faithfulness correlation; states that no radiologist has checked the maps"
+S071,n,,not applicable,n,n,,n,
+S072,n,,not applicable,n,n,,n,
+S073,y,Grad-CAM,qualitative,n,y,scanner,n,
+S074,n,,not applicable,n,n,,n,
+S075,n,,not applicable,n,n,,n,
+S076,n,,not applicable,n,n,,n,
+S077,n,,not applicable,y,n,,n,
+S078,n,,not applicable,n,n,,n,
+S079,n,,not applicable,n,n,,n,
+S080,n,,not applicable,n,n,,n,
+S081,n,,not applicable,n,n,,n,
+S082,n,,not applicable,n,n,,n,
+S083,n,,not applicable,n,n,,n,
+S084,n,,not applicable,n,n,,n,
+S085,n,,not applicable,n,n,,n,
+S086,n,,not applicable,n,n,,n,
+S087,n,,not applicable,n,n,,n,
+S088,n,,not applicable,n,n,,n,
+S089,claimed,attention,none,y,n,,y,attention-based visualisation announced; none found
+S090,n,,not applicable,n,n,,n,
+S091,n,,not applicable,y,n,,n,
+S092,y,CAM,qualitative,n,n,,n,
+S093,y,Grad-CAM,qualitative,y,n,,n,
+S094,n,,not applicable,n,n,,n,
+S095,claimed,saliency;Grad-CAM;SHAP,none,n,n,,y,named as part of the pipeline; no map figure found in the text
+S096,n,,not applicable,y,n,,n,
+S097,n,,not applicable,n,n,,n,
+S098,n,,not applicable,y,n,,n,
+S099,n,,not applicable,n,n,,n,
+S100,n,,not applicable,n,n,,n,

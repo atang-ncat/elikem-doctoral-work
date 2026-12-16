@@ -1,0 +1,7 @@
+group,studies,maps shown,claimed only,evaluation: qualitative only,region-quantitative,perturbation,sanity check,reader study,none,leakage discussed,other shortcut discussed,maps shown and leakage discussed
+all,100,23,3,17,3,2,0,0,1,13,10,5
+leakage risk high,53,9,2,8,0,1,0,0,0,8,3,3
+leakage risk unclear,32,9,1,5,2,1,0,0,1,2,4,1
+leakage risk low,15,5,0,4,1,0,0,0,0,3,3,1
+2018-2020,50,9,0,5,2,1,0,0,1,5,5,2
+2021-2026,50,14,3,12,1,1,0,0,0,8,5,3

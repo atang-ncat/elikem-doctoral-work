@@ -415,3 +415,8 @@ deviations section of the paper and labelled post hoc.
   It is now excluded from every analysis, after those results were seen.
 - 2026-12-16: not computed: AttnLRP (sensitivity), CRP (exploratory) and
   maps for the true class as target (sensitivity).
+- 2026-12-16: literature extraction (section 7b). Passages were located by
+  term search in the full text and read in context; papers were not read
+  again from start to end, and figures were judged from captions and text
+  (`extraction/README.md`). The second reader's 20% sample is prepared but
+  not done.
