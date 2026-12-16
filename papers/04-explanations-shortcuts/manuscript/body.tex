@@ -17,13 +17,13 @@ controls, it can estimate age. Such shortcuts \citep{geirhos2020shortcut}
 use the same anatomy that a valid classifier would use, so it is not obvious
 that a map would look any different. For radiographs, explanations have been
 found to help mostly when the analyst already knows what to look for
-\citep{adebayo2022posthoc,degrave2021shortcuts}. For leakage in brain MRI,
+\citep{adebayo2022posthoc,degrave2021shortcuts}. For leakage in brain magnetic resonance imaging (MRI),
 the only direct comparison we know of was made by eye, on a held-out set where
 every split scheme performed at about chance \citep{rumala2023split}.
 
 Testing the inference requires networks whose shortcut is known from
 something other than the map. An earlier study of ours supplies them
-\companionA{}. On the OASIS-1 slice release, the same architecture
+\companionA{}. On the slice release of the Open Access Series of Imaging Studies (OASIS-1), the same architecture
 and images give almost perfect scores under an image-level split and modest
 ones under a subject-grouped split, and age separates the classes in the
 full release but not among participants aged 60 or over. That study measured
@@ -122,7 +122,7 @@ Figure~\ref{fig:pipeline} gives an overview.
 \centering
 \begin{adjustbox}{width=\widew,center}\input{\msroot diagrams/pipeline}\end{adjustbox}
 \caption{Overview of the method. (a)~Networks are trained so that the shortcut
-open to them is known. Blue: training slices; orange with a dot: test
+open to them is known. Plain cells: training slices; cells with a dot: test
 slices. The partial planted mark (\cond{P$_{\mathrm{part}}$}) is not drawn.
 (b)~All networks are explained on the same held-out images. (c)~Four
 properties are measured on every map. (d)~A classifier on the maps tests
@@ -155,7 +155,7 @@ them filed as Non-Demented, so age alone is informative there.
 
 Table~\ref{tab:conditions} lists the conditions. ResNet18
 \citep{he2016resnet}, DenseNet121 \citep{huang2017densenet}, EfficientNet-B0
-\citep{tan2019efficientnet} and ViT-B/16 \citep{dosovitskiy2021vit} were
+\citep{tan2019efficientnet} and the vision transformer ViT-B/16 \citep{dosovitskiy2021vit} were
 pretrained on ImageNet \citep{deng2009imagenet} and fine-tuned with AdamW
 \citep{loshchilov2019adamw}, a one-cycle schedule \citep{smith2019onecycle}
 and early stopping. There are \nRuns{} networks in total.
@@ -218,7 +218,7 @@ images per fold (\nOccImg{} images, \nOccSub{} participants).
 
 To place anatomical regions on the slices we went back to the original
 volumes. Each slice was matched to its source scan, and Harvard-Oxford
-regions \citep{desikan2006atlas}, registered to a group template with ANTs
+regions \citep{desikan2006atlas}, registered to a group template with Advanced Normalization Tools (ANTs)
 \citep{avants2008syn}, were carried into that scan and intersected with the
 participant's own tissue segmentation.
 
@@ -255,7 +255,7 @@ one image from two networks.
 The \emph{detection score} $D(X,\cond{G})$ asks whether a map betrays the
 condition that produced it. A logistic regression on maps pooled to
 28$\times$28 learns to separate condition $X$ from \cond{G}, and is tested on
-participants and networks it has not seen; the score is its AUROC. Leaving
+participants and networks it has not seen; the score is its area under the receiver operating characteristic curve (AUROC). Leaving
 out networks is essential. In the pilot, a classifier that had seen the
 networks told two retrains of the same recipe apart with a median AUROC of
 0.96, so without this step any two networks would appear different. The
@@ -271,7 +271,7 @@ network uses it.
 (a)~$D(\cond{L},\cond{G})-D(\cond{G}',\cond{G})$ is within $\pm$0.10.
 (b)~Location shares of \cond{L} and \cond{G} differ by less than 0.05, with no
 consistent sign. (c)~A planted mark is easier to detect than leakage. H1 is
-refuted if the lower 90\% confidence limit in (a) exceeds 0.10 for any method.
+refuted if the lower limit of the 90\% confidence interval (CI) in (a) exceeds 0.10 for any method.
 \item[H2] Anatomical plausibility cannot separate disease from ageing.
 (a)~Enrichment of \cond{A} is not lower than that of \cond{GF}, with margins
 0.15 (hippocampus) and 0.30 (lateral ventricles). (b)~\cond{GF}, which can
@@ -349,7 +349,7 @@ balanced accuracy.
 
 \begin{table}[!tp]
 \centering
-\caption{Three-class balanced accuracy per condition, mean (SD) over five
+\caption{Three-class balanced accuracy per condition, mean (standard deviation) over five
 folds; chance is 0.33. Last column: mean absolute error of the age network
 in years, on Non-Demented test participants. Planted-mark networks are scored
 on clean images}
